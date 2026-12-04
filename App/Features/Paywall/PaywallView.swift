@@ -22,12 +22,13 @@ struct PaywallGate: View {
     }
 }
 
-/// One paywall for onboarding's last step, the launch gate and the in-app sheet
-/// (refs: Duolingo Super's trial paywall, Savee's "Your plan expired"; decisions.md
-/// "Hard paywall"). The coach large on the edge of a board, a two-line headline with the
-/// offer in accent, one quiet line, the button, a text switch to the other plan, and
-/// Restore · Terms · Privacy. At most 25 words besides that row. No close button unless
-/// `onClose` is set.
+/// One paywall for onboarding's last step, the launch gate and the in-app sheet.
+/// Owner's picks (2026-12-04, Mobbin): The Outsiders' three plan tiles side by side, and
+/// BitePal's mascot sitting on the offer card. Every plan is on screen; the coach sits on the
+/// selected tile and hops to the one you tap; Apple's sheet opens only from the button.
+/// Lifetime at its launch price (`LaunchOffer`) is the middle tile, selected first, its regular
+/// price crossed out. At most 25 words besides Restore · Terms · Privacy. No close button
+/// unless `onClose` is set.
 struct PaywallScreen: View {
     let moment: PaywallCopy.Moment
     /// Shows a close button (the in-app sheet). Nil = blocking (onboarding, launch gate).
@@ -36,21 +37,32 @@ struct PaywallScreen: View {
     let onUnlocked: () -> Void
 
     @Environment(Entitlements.self) private var entitlements
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Namespace private var coachSpace
     @State private var selectedID: String?
     @State private var busy = false
     @State private var note: String?
     @State private var unlocked = false
     @State private var appeared = false
 
-    private var selected: Entitlements.Plan? {
-        entitlements.plans.first { $0.id == selectedID }
+    /// The plan the screen leads with: lifetime while it has its launch price, else yearly.
+    private var featured: Entitlements.Plan? {
+        entitlements.plans.first { $0.period == .lifetime && $0.wasPrice != nil }
             ?? entitlements.plans.first { $0.period == .yearly }
             ?? entitlements.plans.first
     }
 
-    /// The plan the text switch offers instead.
-    private var other: Entitlements.Plan? {
-        entitlements.plans.first { $0.id != selected?.id }
+    private var selected: Entitlements.Plan? {
+        entitlements.plans.first { $0.id == selectedID } ?? featured
+    }
+
+    /// Tiles left to right: monthly first, the featured plan in the middle, the rest after.
+    private var tiles: [Entitlements.Plan] {
+        guard let featured else { return [] }
+        let rest = entitlements.plans.filter { $0.id != featured.id }
+            .sorted { ($0.period == .monthly ? 0 : 1) < ($1.period == .monthly ? 0 : 1) }
+        guard let first = rest.first else { return [featured] }
+        return [first, featured] + rest.dropFirst()
     }
 
     private enum Phase { case pro, loading, failed, cantPay, plan(Entitlements.Plan) }
@@ -67,31 +79,59 @@ struct PaywallScreen: View {
         return PaywallCopy(moment: moment, plan: plan)
     }
 
+    /// "Lifetime 77% off." while the launch price runs (the tile says until when).
+    private var offerLine: String? {
+        guard !entitlements.isPro, let percent = entitlements.plans.first(where: { $0.period == .lifetime })?.percentOff
+        else { return nil }
+        return String(localized: "Lifetime \(percent)% off.", comment: "Paywall headline, second line: the lifetime launch discount")
+    }
+
+    private var stacked: Bool { typeSize.isAccessibilitySize }
+    private var coachSize: CGFloat { stacked ? 72 : 150 }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 if let onClose {
-                    BarButton(systemImage: "xmark", label: "Close", action: onClose)
+                    BarButton(systemImage: "xmark", label: String(localized: "Close"), action: onClose)
                 }
                 Spacer()
             }
             .frame(height: 44)
             .padding(.horizontal, DS.Spacing.s)
 
-            Spacer(minLength: 0)
-            hero
-            headline
-                .padding(.top, DS.Spacing.l)
-                .padding(.horizontal, DS.Spacing.l)
-            Spacer(minLength: DS.Spacing.l)
+            // Fills the screen; scrolls only when it can't fit (accessibility text sizes).
+            GeometryReader { viewport in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: DS.Spacing.m)
+                        headline
+                            .padding(.horizontal, DS.Spacing.l)
+                        Spacer(minLength: DS.Spacing.l)
+                        content
+                            .padding(.horizontal, DS.Spacing.m)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: viewport.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+
             actions
                 .padding(.horizontal, DS.Spacing.m)
+                .padding(.top, DS.Spacing.sm)
         }
         .background(DS.Color.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .interactiveDismissDisabled(onClose == nil)
         .task {
             if entitlements.plans.isEmpty && !entitlements.loadingPlans { await entitlements.loadPlans() }
+            #if DEBUG
+            // `-debugPlan yearly|monthly|lifetime`: screenshots of each selection.
+            if let wanted = UserDefaults.standard.string(forKey: "debugPlan") {
+                while entitlements.plans.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
+                selectedID = entitlements.plans.first { "\($0.period)" == wanted }?.id
+            }
+            #endif
         }
         .onAppear {
             withAnimation(.spring(duration: 0.7, bounce: 0.3).delay(0.1)) { appeared = true }
@@ -101,89 +141,117 @@ struct PaywallScreen: View {
         }
     }
 
-    /// The coach, as large as he appears anywhere, standing on the near edge of a board.
-    private var hero: some View {
-        VStack(spacing: 0) {
-            CoachAvatar(pose: .pleased, size: 250, grounded: true)
-                .padding(.bottom, -36)
-                .zIndex(1)
-            BoardEdge(ranks: 3, height: 120)
-        }
-        .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 16)
-        .accessibilityHidden(true)
-    }
-
     private var headline: some View {
-        VStack(spacing: DS.Spacing.sm) {
-            VStack(spacing: 2) {
-                Text(entitlements.isPro ? "You have Coach Pro." : PaywallCopy.headline(moment))
-                    .foregroundStyle(DS.Color.text)
-                if let copy {
-                    Text(copy.offer)
-                        .foregroundStyle(DS.Color.accent)
-                        .contentTransition(.opacity)
-                }
+        VStack(spacing: 2) {
+            Text(entitlements.isPro ? String(localized: "You have Coach Pro.") : PaywallCopy.headline(moment))
+                .foregroundStyle(DS.Color.text)
+            if let offerLine {
+                Text(offerLine)
+                    .foregroundStyle(DS.Color.accent)
             }
-            .font(.system(.largeTitle, weight: .bold))
-            .multilineTextAlignment(.center)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-
-            detail
-                .font(DS.Font.body)
-                .foregroundStyle(DS.Color.textSecondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
         }
+        .font(.system(.largeTitle, weight: .bold))
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
-        .animation(.snappy(duration: 0.25), value: copy)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
+    /// The tiles with the coach on the selected one, or a status line while there are none.
     @ViewBuilder
-    private var detail: some View {
+    private var content: some View {
         switch state {
-        case .pro: Text("Everything is unlocked.")
-        case .loading: Text("Loading prices…")
+        case .pro:
+            VStack(spacing: DS.Spacing.m) {
+                CoachAvatar(pose: .pleased, size: 160, grounded: true)
+                Text("Everything is unlocked.")
+                    .font(DS.Font.body)
+                    .foregroundStyle(DS.Color.textSecondary)
+            }
+        case .loading:
+            statusLine(Text("Loading prices…"))
         case .failed:
-            HStack(spacing: DS.Spacing.s) {
+            statusLine(HStack(spacing: DS.Spacing.s) {
                 Text("Couldn't load prices.")
                 Button("Try again") { Task { await entitlements.loadPlans() } }
                     .font(DS.Font.body.weight(.semibold))
                     .foregroundStyle(DS.Color.accent)
+            })
+        case .cantPay:
+            statusLine(Text("Purchases are turned off on this iPhone."))
+        case .plan:
+            VStack(spacing: DS.Spacing.sm) {
+                planPicker
+                Text(note ?? detail)
+                    .font(DS.Font.footnote)
+                    .foregroundStyle(DS.Color.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 36, alignment: .top)
+                    .contentTransition(.opacity)
+                    .animation(.snappy(duration: 0.2), value: selected?.id)
             }
-        case .cantPay: Text("Purchases are turned off on this iPhone.")
-        case .plan: Text(note ?? copy?.detail ?? "")
         }
+    }
+
+    private func statusLine(_ view: some View) -> some View {
+        VStack(spacing: DS.Spacing.l) {
+            CoachAvatar(pose: .thinking, size: 120, grounded: true)
+            view
+                .font(DS.Font.body)
+                .foregroundStyle(DS.Color.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    /// Under the tiles: what the selected plan bills ("Billed yearly. Cancel anytime."). The
+    /// lifetime tile already says "once", so it needs no line.
+    private var detail: String {
+        guard let copy, let plan = selected, plan.period != .lifetime else { return " " }
+        return copy.detail.replacingOccurrences(of: "\n", with: " ")
+    }
+
+    private var planPicker: some View {
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: DS.Spacing.s)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: DS.Spacing.s))
+        return layout {
+            ForEach(tiles) { plan in
+                PlanTile(plan: plan, selected: plan.id == selected?.id, stacked: stacked) {
+                    withAnimation(.spring(duration: 0.45, bounce: 0.35)) { selectedID = plan.id }
+                }
+                .overlay(alignment: stacked ? .trailing : .top) {
+                    if plan.id == selected?.id { coach }
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, stacked ? 0 : coachSize * 0.72)
+        .sensoryFeedback(.selection, trigger: selectedID)
+    }
+
+    /// The coach standing on the selected tile's top edge; moves when the selection does.
+    private var coach: some View {
+        CoachAvatar(pose: .pleased, size: coachSize, grounded: true)
+            .matchedGeometryEffect(id: "coach", in: coachSpace)
+            .offset(y: stacked ? 0 : -coachSize * 0.86)
+            .opacity(appeared ? 1 : 0)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var actions: some View {
         VStack(spacing: DS.Spacing.xs) {
             switch state {
             case .pro:
-                PrimaryButton(title: "Done") { if let onClose { onClose() } else { unlock() } }
+                PrimaryButton(title: String(localized: "Done")) { if let onClose { onClose() } else { unlock() } }
             case .plan(let plan):
-                PrimaryButton(title: busy ? "One moment…" : (copy?.cta ?? "Subscribe")) { buy(plan) }
+                PrimaryButton(title: busy ? String(localized: "One moment…") : (copy?.cta ?? String(localized: "Continue"))) { buy(plan) }
                     .disabled(busy)
             case .loading, .failed, .cantPay:
-                PrimaryButton(title: "Subscribe") {}
+                PrimaryButton(title: String(localized: "Continue")) {}
                     .disabled(true)
                     .opacity(0.4)
             }
-            Group {
-                if case .plan = state, let other {
-                    Button(PaywallCopy.switchLabel(to: other)) {
-                        withAnimation(.snappy(duration: 0.25)) { selectedID = other.id }
-                    }
-                    .foregroundStyle(DS.Color.text)
-                    .accessibilityHint("Switches the plan")
-                } else {
-                    Text(" ").accessibilityHidden(true)
-                }
-            }
-            .font(DS.Font.subheadline.weight(.semibold))
-            .frame(minHeight: 40)
-            .sensoryFeedback(.selection, trigger: selectedID)
 
             HStack(spacing: DS.Spacing.l) {
                 if !entitlements.isPro {
@@ -194,7 +262,7 @@ struct PaywallScreen: View {
             }
             .font(DS.Font.footnote.weight(.semibold))
             .foregroundStyle(DS.Color.textSecondary)
-            .frame(minHeight: 30)
+            .frame(minHeight: 36)
             if let note, !isPlan {
                 Text(note)
                     .font(DS.Font.footnote)
@@ -229,7 +297,7 @@ struct PaywallScreen: View {
                 if plan.trialDays != nil { Task { await TrialReminder.schedule(plan: plan) } }
                 unlock()
             case .cancelled: break
-            case .pending: note = "Waiting for approval. Pro unlocks once it's approved."
+            case .pending: note = String(localized: "Waiting for approval. Pro unlocks once it's approved.")
             case .failed(let message): note = message
             }
         }
@@ -240,11 +308,116 @@ struct PaywallScreen: View {
         note = nil
         Task {
             do {
-                if try await entitlements.restore() { unlock() } else { note = "No Coach Pro purchase on this Apple Account." }
+                if try await entitlements.restore() { unlock() } else { note = String(localized: "No Coach Pro purchase on this Apple Account.") }
             } catch {
-                note = "Couldn't reach the App Store. Try again in a moment."
+                note = String(localized: "Couldn't reach the App Store. Try again in a moment.")
             }
             busy = false
         }
+    }
+}
+
+/// One plan: its name, the price large, what the price buys ("a month", "once"). Selected:
+/// accent outline on a warm tint; the others flat on `surface`, no outline.
+private struct PlanTile: View {
+    let plan: Entitlements.Plan
+    let selected: Bool
+    let stacked: Bool
+    let action: () -> Void
+
+    private var name: String {
+        switch plan.period {
+        case .monthly: String(localized: "Monthly", comment: "Paywall plan tile")
+        case .yearly: String(localized: "Yearly", comment: "Paywall plan tile")
+        case .lifetime: String(localized: "Lifetime", comment: "Paywall plan tile")
+        }
+    }
+
+    private var unit: String {
+        if let days = plan.trialDays, days > 0, plan.freeTrial != nil {
+            return String(localized: "\(days) days free", comment: "Paywall plan tile, under the price: the free trial; plural variants by day count")
+        }
+        return switch plan.period {
+        case .monthly: String(localized: "/month", comment: "Paywall plan tile, under the price: per month")
+        case .yearly: String(localized: "/year", comment: "Paywall plan tile, under the price: per year")
+        case .lifetime: String(localized: "once", comment: "Paywall plan tile, under the price: one payment")
+        }
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Group {
+                if stacked {
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(name).font(DS.Font.headline)
+                            if plan.wasPrice != nil { deadline }
+                        }
+                        Spacer(minLength: DS.Spacing.s)
+                        VStack(alignment: .trailing, spacing: 0) {
+                            priceStack
+                        }
+                    }
+                    .padding(.trailing, 64)
+                } else {
+                    VStack(alignment: .leading, spacing: DS.Spacing.xs) {
+                        Text(name)
+                            .font(DS.Font.subheadline.weight(.semibold))
+                            .foregroundStyle(selected ? DS.Color.text : DS.Color.textSecondary)
+                        if plan.wasPrice != nil {
+                            deadline
+                        }
+                        Spacer(minLength: DS.Spacing.s)
+                        priceStack
+                    }
+                    .frame(maxWidth: .infinity, minHeight: plan.wasPrice == nil ? 104 : 124, alignment: .leading)
+                }
+            }
+            .padding(DS.Spacing.sm)
+            .background(
+                RoundedRectangle(cornerRadius: DS.Radius.large, style: .continuous)
+                    .fill(selected ? DS.Color.surface2 : DS.Color.surface)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: DS.Radius.large, style: .continuous)
+                    .strokeBorder(DS.Color.accent, lineWidth: selected ? 2 : 0)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.large, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(DS.Color.text)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [name, plan.price, unit].joined(separator: ", ")))
+        .accessibilityValue(plan.wasPrice.map { String(localized: "Was \($0)", comment: "VoiceOver, paywall tile: the regular price before the launch discount") } ?? "")
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// "until 1 Jan": when the launch price ends.
+    private var deadline: some View {
+        Text(String(localized: "until \(LaunchOffer.endLabel)", comment: "Paywall lifetime tile: the day the launch price ends (\"Jan 1\")"))
+            .font(DS.Font.footnote.weight(.semibold))
+            .foregroundStyle(DS.Color.accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+    }
+
+    @ViewBuilder
+    private var priceStack: some View {
+        if let was = plan.wasPrice {
+            Text(was)
+                .font(DS.Font.footnote)
+                .strikethrough()
+                .foregroundStyle(DS.Color.textSecondary)
+        }
+        Text(plan.price)
+            .font(.system(.title2, weight: .bold))
+            .foregroundStyle(selected ? DS.Color.accent : DS.Color.text)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+        Text(unit)
+            .font(DS.Font.footnote)
+            .foregroundStyle(DS.Color.textSecondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
     }
 }

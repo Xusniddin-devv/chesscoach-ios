@@ -10,44 +10,43 @@
     ]
   },
   "identifier" : "6C1E8B0A",
-  "nonRenewingSubscriptions" : [
-
-  ],
+  "nonRenewingSubscriptions" : [],
   "products" : [
-
+    {
+      "displayPrice" : "6.79",
+      "familyShareable" : false,
+      "internalID" : "6755000003",
+      "localizations" : [
+        {
+          "description" : "Everything in Coach Pro, paid once.",
+          "displayName" : "Coach Pro Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "uz.xq.chessc.pro.lifetime",
+      "referenceName" : "Coach Pro Lifetime",
+      "type" : "NonConsumable"
+    }
   ],
   "settings" : {
     "_failTransactionsEnabled" : false,
     "_locale" : "en_US",
     "_storefront" : "USA",
-    "_storeKitErrors" : [
-
-    ]
+    "_storeKitErrors" : []
   },
   "subscriptionGroups" : [
     {
       "id" : "21612001",
-      "localizations" : [
-
-      ],
+      "localizations" : [],
       "name" : "Coach Pro",
       "subscriptions" : [
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "29.99",
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "14.99",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "6755000001",
-          "introductoryOffer" : {
-            "internalID" : "6755000011",
-            "paymentMode" : "free",
-            "subscriptionPeriod" : "P3D"
-          },
           "localizations" : [
             {
               "description" : "Everything in Coach Pro, billed yearly.",
@@ -60,18 +59,12 @@
           "referenceName" : "Coach Pro Yearly",
           "subscriptionGroupID" : "21612001",
           "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "winbackOffers" : []
         },
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "4.99",
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "2.99",
           "familyShareable" : false,
           "groupNumber" : 2,
           "internalID" : "6755000002",
@@ -87,9 +80,7 @@
           "referenceName" : "Coach Pro Monthly",
           "subscriptionGroupID" : "21612001",
           "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "winbackOffers" : []
         }
       ]
     }

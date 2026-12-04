@@ -4,13 +4,13 @@ import OSLog
 import StoreKit
 import RevenueCat
 
-/// Who has Coach Pro, the two plans and buying / restoring them.
+/// Who has Coach Pro, the plans (yearly, monthly, lifetime) and buying / restoring them.
 ///
 /// Two back ends behind one API:
 /// - **RevenueCat** when the build setting `REVENUECAT_API_KEY` (→ Info.plist `RevenueCatAPIKey`)
-///   is set: offerings' monthly / annual packages, entitlement `pro`.
-/// - **StoreKit 2 only** when it is empty: the two product ids below, Pro = an active
-///   transaction for either. The scheme's `Config/ChessCoach.storekit` serves them in the
+///   is set: offerings' annual / monthly / lifetime packages, entitlement `pro`.
+/// - **StoreKit 2 only** when it is empty: the product ids below, Pro = an active
+///   transaction for any of them. The scheme's `Config/ChessCoach.storekit` serves them in the
 ///   Simulator, so the paywall works with no RevenueCat project.
 ///
 /// Gating principle (spec): analysis is always computed and stored; only the UI checks
@@ -21,6 +21,9 @@ final class Entitlements {
     static let entitlementID = "pro"
     static let yearlyID = "uz.xq.chessc.pro.yearly"
     static let monthlyID = "uz.xq.chessc.pro.monthly"
+    /// One-time purchase (non-consumable), Pro forever. RevenueCat package `$rc_lifetime`.
+    static let lifetimeID = "uz.xq.chessc.pro.lifetime"
+    static let productIDs = [yearlyID, monthlyID, lifetimeID]
 
     private(set) var isPro = false
     private(set) var plans: [Plan] = []
@@ -52,7 +55,8 @@ final class Entitlements {
         // DEBUG builds also accept a RevenueCat Test Store key ("test_…"): purchases work in the
         // Simulator without App Store Connect. Release never configures with a test key.
         #if DEBUG
-        let usable = key.hasPrefix("appl_") || key.hasPrefix("test_")
+        // `-storeKitOnly YES`: skip RevenueCat (screenshots with `-demoPlans` show the real prices).
+        let usable = (key.hasPrefix("appl_") || key.hasPrefix("test_")) && !UserDefaults.standard.bool(forKey: "storeKitOnly")
         #else
         let usable = key.hasPrefix("appl_")
         #endif
@@ -111,12 +115,12 @@ final class Entitlements {
     // MARK: Plans
 
     struct Plan: Identifiable, Equatable {
-        enum Period { case yearly, monthly }
+        enum Period { case yearly, monthly, lifetime }
         let id: String
         let period: Period
         /// "$29.99"
         let price: String
-        /// "$2.50" for yearly; nil for monthly.
+        /// "$2.50" for yearly; nil for monthly and lifetime.
         let perMonth: String?
         /// "7 days" when a free trial applies to this user.
         let freeTrial: String?
@@ -124,6 +128,10 @@ final class Entitlements {
         var trialDays: Int?
         /// Zero in the product's currency ("$0.00"), for "Try for $0.00".
         var free: String?
+        /// Lifetime at its launch price: the regular price, crossed out ("$29.99"). `LaunchOffer`.
+        var wasPrice: String?
+        /// Lifetime at its launch price: whole percent off the regular price (77).
+        var percentOff: Int?
     }
 
     func loadPlans() async {
@@ -136,7 +144,8 @@ final class Entitlements {
                 let offering = try await Purchases.shared.offerings().current
                 var found: [Plan] = []
                 packages = [:]
-                for (package, period) in [(offering?.annual, Plan.Period.yearly), (offering?.monthly, .monthly)] {
+                for (package, period) in [(offering?.annual, Plan.Period.yearly), (offering?.monthly, .monthly),
+                                           (offering?.lifetime, .lifetime)] {
                     guard let package else { continue }
                     packages[package.storeProduct.productIdentifier] = package
                     if let sk2 = package.storeProduct.sk2Product {
@@ -147,26 +156,42 @@ final class Entitlements {
                 }
                 plans = found
             case .storeKit:
-                let products = try await Product.products(for: [Self.yearlyID, Self.monthlyID])
+                let products = try await Product.products(for: Self.productIDs)
                 var found: [Plan] = []
                 for product in products {
-                    found.append(await Self.plan(from: product, period: product.id == Self.yearlyID ? .yearly : .monthly))
+                    let period: Plan.Period = switch product.id {
+                    case Self.yearlyID: .yearly
+                    case Self.lifetimeID: .lifetime
+                    default: .monthly
+                    }
+                    found.append(await Self.plan(from: product, period: period))
                 }
-                plans = found.sorted { $0.period == .yearly && $1.period != .yearly }  // yearly first
+                plans = found.sorted { Self.order($0.period) < Self.order($1.period) }
             }
             #if DEBUG
             // `-demoPlans YES`: StoreKit's local config only serves runs started from Xcode;
             // screenshots launched with simctl get these instead.
             if plans.isEmpty, UserDefaults.standard.bool(forKey: "demoPlans") {
-                plans = [Plan(id: Self.yearlyID, period: .yearly, price: "$29.99", perMonth: "$2.50", freeTrial: "3 days", trialDays: 3,
-                              free: "$0.00"),
-                         Plan(id: Self.monthlyID, period: .monthly, price: "$4.99", perMonth: nil, freeTrial: nil)]
+                plans = [Plan(id: Self.yearlyID, period: .yearly, price: "$14.99", perMonth: "$1.25", freeTrial: nil),
+                         Plan(id: Self.monthlyID, period: .monthly, price: "$2.99", perMonth: nil, freeTrial: nil),
+                         Plan(id: Self.lifetimeID, period: .lifetime, price: "$6.79", perMonth: nil, freeTrial: nil,
+                              wasPrice: Date.now < LaunchOffer.ends ? "$29.99" : nil,
+                              percentOff: Date.now < LaunchOffer.ends ? 77 : nil)]
             }
             #endif
             plansFailed = plans.isEmpty
         } catch {
             Self.log.error("Loading plans failed: \(error.localizedDescription, privacy: .public)")
             plansFailed = true
+        }
+    }
+
+    /// Yearly, monthly, lifetime: the order plans are listed in.
+    private static func order(_ period: Plan.Period) -> Int {
+        switch period {
+        case .yearly: 0
+        case .monthly: 1
+        case .lifetime: 2
         }
     }
 
@@ -181,8 +206,14 @@ final class Entitlements {
         let perMonth = period == .yearly
             ? (product.price / 12).formatted(product.priceFormatStyle)
             : nil
-        return Plan(id: product.id, period: period, price: product.displayPrice, perMonth: perMonth, freeTrial: trial,
-                    trialDays: trialDays, free: Decimal(0).formatted(product.priceFormatStyle))
+        var plan = Plan(id: product.id, period: period, price: product.displayPrice, perMonth: perMonth, freeTrial: trial,
+                        trialDays: trialDays, free: Decimal(0).formatted(product.priceFormatStyle))
+        if period == .lifetime,
+           let regular = LaunchOffer.regularLifetime(price: product.price, currencyCode: product.priceFormatStyle.currencyCode) {
+            plan.wasPrice = regular.formatted(product.priceFormatStyle)
+            plan.percentOff = LaunchOffer.percentOff(price: product.price, regular: regular)
+        }
+        return plan
     }
 
     /// RevenueCat's StoreProduct when no StoreKit 2 product is behind it: its
@@ -198,9 +229,15 @@ final class Entitlements {
                 trial = "\(days) day\(days == 1 ? "" : "s")"
             }
         }
-        return Plan(id: product.productIdentifier, period: period, price: product.localizedPriceString,
-                    perMonth: period == .yearly ? product.localizedPricePerMonth : nil,
-                    freeTrial: trial, trialDays: trialDays, free: product.priceFormatter?.string(from: 0))
+        var plan = Plan(id: product.productIdentifier, period: period, price: product.localizedPriceString,
+                        perMonth: period == .yearly ? product.localizedPricePerMonth : nil,
+                        freeTrial: trial, trialDays: trialDays, free: product.priceFormatter?.string(from: 0))
+        if period == .lifetime,
+           let regular = LaunchOffer.regularLifetime(price: product.price, currencyCode: product.currencyCode) {
+            plan.wasPrice = product.priceFormatter?.string(from: regular as NSDecimalNumber)
+            plan.percentOff = LaunchOffer.percentOff(price: product.price, regular: regular)
+        }
+        return plan
     }
 
     private static func days(value: Int, unit: RevenueCat.SubscriptionPeriod.Unit) -> Int {
@@ -244,19 +281,19 @@ final class Entitlements {
         do {
             switch backend {
             case .revenueCat:
-                guard let package = packages[plan.id] else { return .failed("This plan isn't available right now.") }
+                guard let package = packages[plan.id] else { return .failed(String(localized: "This plan isn't available right now.")) }
                 let result = try await Purchases.shared.purchase(package: package)
                 if result.userCancelled { return .cancelled }
                 apply(result.customerInfo)
                 return isPro ? .purchased : .pending
             case .storeKit:
                 guard let product = try await Product.products(for: [plan.id]).first else {
-                    return .failed("This plan isn't available right now.")
+                    return .failed(String(localized: "This plan isn't available right now."))
                 }
                 switch try await product.purchase() {
                 case .success(let verification):
                     guard case .verified(let transaction) = verification else {
-                        return .failed("The App Store couldn't verify this purchase.")
+                        return .failed(String(localized: "The App Store couldn't verify this purchase."))
                     }
                     await transaction.finish()
                     await refreshStoreKit()
@@ -297,7 +334,7 @@ final class Entitlements {
         guard forced == nil else { return }
         var active = false
         for await entitlement in Transaction.currentEntitlements {
-            if case .verified(let t) = entitlement, [Self.yearlyID, Self.monthlyID].contains(t.productID),
+            if case .verified(let t) = entitlement, Self.productIDs.contains(t.productID),
                t.revocationDate == nil {
                 active = true
             }

@@ -25,7 +25,7 @@ vendored Stockfish 18 build. Design rules: `docs/design/decisions.md`; grading n
 | Puzzle / lesson progress, streak rows, `TrainingStore` | `App/Persistence/TrainingModels.swift` |
 | User profile (platform, rating, goal; `platformRating` = an imported player's shown rating), training plan, imported games | `App/Persistence/ProfileModels.swift` (`ProfileStore`) |
 | Sounds, haptics (`.gameFeedback`), voice input | `App/Services/Sound.swift`, `Haptics.swift`, `Voice.swift` |
-| Pro status (RevenueCat or StoreKit, `status` for the launch gate, plans with each product's intro-offer trial, `-forcePro YES|NO`, `-demoPlans YES`) | `App/Services/Purchases.swift` (`Entitlements`) |
+| Pro status (RevenueCat or StoreKit, `status` for the launch gate, plans yearly / monthly / lifetime (`$rc_lifetime`, non-consumable `uz.xq.chessc.pro.lifetime`) with each product's intro-offer trial, `-forcePro YES|NO`, `-demoPlans YES`, `-storeKitOnly YES`) | `App/Services/Purchases.swift` (`Entitlements`) |
 | App icon | `App/Resources/Assets.xcassets/AppIcon.appiconset` |
 
 ## Board
@@ -130,12 +130,22 @@ vendored Stockfish 18 build. Design rules: `docs/design/decisions.md`; grading n
 | chess.com / Lichess clients, PGN → snapshot (`source: chesscom|lichess`) | `ChessCore/Import/*` |
 | Onboarding analysis, coach lines, goal model, 7-day plan | `ChessCore/Onboarding/*` |
 
+## Languages
+
+| What | Where |
+|---|---|
+| App languages: en (source), uz, ru, es, hi. `CFBundleLocalizations` in `App/Info.plist`; iOS per-app language picker opened from Settings › About › Language | `App/Info.plist`, `App/Features/Settings/SettingsView.swift` |
+| String Catalogs: app strings, and ChessCore's own (coach sentences, plan, lessons; `String(localized:bundle: .module)`). Lesson text (lessons.json) is looked up by its English text (`LessonLibrary.localized`), keys listed by `scripts/lesson-strings.py` | `App/Resources/Localizable.xcstrings`, `Packages/ChessCore/Sources/ChessCore/Resources/Localizable.xcstrings` |
+| Saved training plans rebuild their text in the current language on load | `TrainingPlan.localized()`, `TrainingPlanRecord.plan` (`App/Persistence/ProfileModels.swift`) |
+| Rule: never glue sentence pieces; one whole format string per variant (per piece, per period, per result) so word order can change | everywhere |
+
 ## Settings, paywall, licenses
 
 | Feature | Files |
 |---|---|
 | Settings (pushed from Profile's gear): linked account (change, unlink), auto-sync toggle (Pro), play defaults, feedback, Pro, about, re-import (Pro), reset | `App/Features/Settings/SettingsView.swift`, `SettingsRows.swift`, `Preferences.swift` (`Pref`, `AppInfo`) |
-| Paywall screen (coach on the board edge, two-line headline, one quiet line, CTA, text switch to the other plan; `PaywallScreen`, in-app sheet `PaywallView`, launch gate `PaywallGate`) | `App/Features/Paywall/PaywallView.swift` |
+| Paywall screen (owner picks 2026-12-04: three plan tiles side by side, coach standing on the selected tile and hopping when it changes, headline + launch discount line, CTA, Restore · Terms · Privacy; `-debugPlan` picks a tile in DEBUG; `PaywallScreen`, `PlanTile`, in-app sheet `PaywallView`, launch gate `PaywallGate`) | `App/Features/Paywall/PaywallView.swift` |
+| Lifetime launch price ($6.79 until 2027-01-01, then $29.99; App Store Connect schedule): launch to regular price per currency, discount %, end date | `App/Features/Paywall/LaunchOffer.swift` |
 | Hard paywall: `HARD_PAYWALL` build setting (`HardPaywall.isOn`, env `\.hardPaywall`), launch routing (`LaunchRoute`: onboarding / checking / paywall / tabs), the paywall's words from the store's product and intro offer, 25-word budget (`PaywallCopy`), day-before reminder notification (`TrialReminder`) | `App/Features/Paywall/HardPaywall.swift`, routing in `App/AppShell/RootTabView.swift`, onboarding's `.paywall` step in `OnboardingFlow.swift` |
 | `ProFeature`, `ProGate`, `UpgradeButton`, puzzle / lesson / habit allowances (`WeaknessAllowance`), the free tier when `HARD_PAYWALL=0` | `App/Features/Paywall/ProGate.swift` |
 | Licenses (GPLv3, Stockfish, chesskit, RevenueCat, Lichess CC0, Icons8) | `App/Features/Licenses/LicensesView.swift`, `App/Resources/Licenses/*.txt` |
