@@ -174,9 +174,10 @@ final class Entitlements {
             if plans.isEmpty, UserDefaults.standard.bool(forKey: "demoPlans") {
                 plans = [Plan(id: Self.yearlyID, period: .yearly, price: "$14.99", perMonth: "$1.25", freeTrial: nil),
                          Plan(id: Self.monthlyID, period: .monthly, price: "$2.99", perMonth: nil, freeTrial: nil),
-                         Plan(id: Self.lifetimeID, period: .lifetime, price: "$6.79", perMonth: nil, freeTrial: nil,
-                              wasPrice: Date.now < LaunchOffer.ends ? "$29.99" : nil,
-                              percentOff: Date.now < LaunchOffer.ends ? 77 : nil)]
+                         LaunchOffer.isRunning()
+                            ? Plan(id: Self.lifetimeID, period: .lifetime, price: "$6.79", perMonth: nil, freeTrial: nil,
+                                   wasPrice: "$29.99", percentOff: 77)
+                            : Plan(id: Self.lifetimeID, period: .lifetime, price: "$29.99", perMonth: nil, freeTrial: nil)]
             }
             #endif
             plansFailed = plans.isEmpty
@@ -213,6 +214,14 @@ final class Entitlements {
             plan.wasPrice = regular.formatted(product.priceFormatStyle)
             plan.percentOff = LaunchOffer.percentOff(price: product.price, regular: regular)
         }
+        #if DEBUG
+        // `-launchOfferOver YES`: lifetime at its regular price, as from 2027 (store screenshots).
+        if period == .lifetime, !LaunchOffer.isRunning(),
+           let regular = LaunchOffer.regularLifetime(price: product.price, currencyCode: product.priceFormatStyle.currencyCode,
+                                                     now: .distantPast, ignoringOverride: true) {
+            plan = Plan(id: plan.id, period: .lifetime, price: regular.formatted(product.priceFormatStyle), perMonth: nil, freeTrial: nil)
+        }
+        #endif
         return plan
     }
 

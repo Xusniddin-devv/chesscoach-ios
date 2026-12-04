@@ -3,14 +3,14 @@ import Foundation
 /// The lifetime launch price (owner, 2026-12-04): $6.79 until 2027, then $29.99.
 ///
 /// App Store Connect holds the real schedule (Coach Pro Lifetime, IAP 6839646352: USA $6.79
-/// ending 2027-01-01, then $29.99; other storefronts equalized from USA). StoreKit only reports
+/// ending 2027-02-01, then $29.99; other storefronts equalized from USA). StoreKit only reports
 /// today's price, so the paywall's crossed-out regular price comes from this table: Apple's
 /// equalized launch price and regular price per currency, read from App Store Connect on
 /// 2026-12-04. A price that isn't in the table (schedule changed, new storefront, 2027) shows
 /// no crossed-out price and no deadline, so a stale table never shows a wrong discount.
 enum LaunchOffer {
-    /// 2027-01-01 00:00 in California (08:00 UTC), the latest the App Store's price change lands.
-    static let ends = Date(timeIntervalSince1970: 1_798_790_400)
+    /// 2027-02-01 00:00 in California (08:00 UTC), the latest the App Store's price change lands.
+    static let ends = Date(timeIntervalSince1970: 1_801_468_800)
 
     /// Currency code: (launch price, regular price). Two or three pairs where storefronts that
     /// share a currency sit at different equalized prices (USD, EUR).
@@ -62,9 +62,19 @@ enum LaunchOffer {
 
     private static let posix = Locale(identifier: "en_US_POSIX")
 
+    /// Whether the launch price still runs. DEBUG: `-launchOfferOver YES` shows the regular
+    /// prices (store screenshots that must stay true after the launch).
+    static func isRunning(now: Date = .now) -> Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "launchOfferOver") { return false }
+        #endif
+        return now < ends
+    }
+
     /// The regular lifetime price while `price` is the launch price, else nil.
-    static func regularLifetime(price: Decimal, currencyCode: String?, now: Date = .now) -> Decimal? {
-        guard now < ends, let currencyCode, let pairs = table[currencyCode.uppercased()],
+    static func regularLifetime(price: Decimal, currencyCode: String?, now: Date = .now,
+                                ignoringOverride: Bool = false) -> Decimal? {
+        guard ignoringOverride ? now < ends : isRunning(now: now), let currencyCode, let pairs = table[currencyCode.uppercased()],
               let pair = pairs.first(where: { Decimal(string: $0.launch, locale: posix) == price })
         else { return nil }
         return Decimal(string: pair.regular, locale: posix)

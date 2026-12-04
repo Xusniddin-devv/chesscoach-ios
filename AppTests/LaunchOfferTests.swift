@@ -6,7 +6,7 @@ import Foundation
 /// Apple's real launch prices, and never after the launch ends.
 struct LaunchOfferTests {
     private let before = Date(timeIntervalSince1970: 1_796_342_400) // 2026-12-04
-    private let after = Date(timeIntervalSince1970: 1_798_790_400 + 60) // 2027-01-01 08:01 UTC
+    private let after = Date(timeIntervalSince1970: 1_801_468_800 + 60) // 2027-02-01 08:01 UTC
 
     @Test func usdLaunchPriceShowsRegular() {
         #expect(LaunchOffer.regularLifetime(price: Decimal(string: "6.79")!, currencyCode: "USD", now: before) == Decimal(string: "29.99"))
