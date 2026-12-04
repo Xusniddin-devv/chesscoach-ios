@@ -132,13 +132,13 @@ struct PlayView: View {
 
     private func status(_ model: PlayModel) -> String? {
         if let line = voiceStatus { return line }
-        if model.session.hasEngineError && !model.isOver { return "The engine stopped." }
+        if model.session.hasEngineError && !model.isOver { return String(localized: "The engine stopped.") }
         return model.statusText
     }
 
     private func statusAccessory(_ model: PlayModel) -> BoardStatusAccessory? {
         if model.viewedPly != nil { return .backToLive(hasNewMoves: model.hasNewMovesWhileViewing) }
-        if model.session.hasEngineError && !model.isOver { return .action("Retry", model.session.retry) }
+        if model.session.hasEngineError && !model.isOver { return .action(String(localized: "Retry"), model.session.retry) }
         return nil
     }
 
@@ -147,23 +147,23 @@ struct PlayView: View {
     private func actionBar(_ model: PlayModel) -> some View {
         GameActionBar {
             if model.hasUserMoves && !model.isOver {
-                GameAction(title: "Resign", icon: "resign") { confirmingResign = true }
+                GameAction(title: String(localized: "Resign"), icon: "resign") { confirmingResign = true }
             } else {
-                GameAction(title: "Close", icon: "close") { leave(model) }
+                GameAction(title: String(localized: "Close"), icon: "close") { leave(model) }
             }
             if model.session.mode == .training {
-                GameAction(title: "Hint", icon: "hint") { Task { await model.hint() } }
+                GameAction(title: String(localized: "Hint"), icon: "hint") { Task { await model.hint() } }
                     .disabled(!model.interactive || model.isHinting)
             }
             if voiceEnabled {
                 VoiceMicButton(voice: voice) { text in playSpoken(text, model) }
                     .disabled(!model.interactive)
             }
-            GameAction(title: "Back", icon: "back") { withAnimation(.snappy) { model.step(-1) } }
+            GameAction(title: String(localized: "Back", comment: "Step one move back"), icon: "back") { withAnimation(.snappy) { model.step(-1) } }
                 .disabled(!model.canStepBack)
-            GameAction(title: "Forward", icon: "forward") { withAnimation(.snappy) { model.step(1) } }
+            GameAction(title: String(localized: "Forward", comment: "Step one move forward"), icon: "forward") { withAnimation(.snappy) { model.step(1) } }
                 .disabled(!model.canStepForward)
-            GameAction(title: "Flip", icon: "flip") { withAnimation(.snappy) { model.flip() } }
+            GameAction(title: String(localized: "Flip", comment: "Flip the board"), icon: "flip") { withAnimation(.snappy) { model.flip() } }
         }
     }
 
@@ -172,8 +172,10 @@ struct PlayView: View {
     /// While the mic is held: what has been heard; after a miss: why.
     private var voiceStatus: String? {
         switch voice.phase {
-        case .listening: return voice.transcript.isEmpty ? "Listening…" : "“\(voice.transcript)”"
-        case .finishing: return voice.transcript.isEmpty ? "Listening…" : "“\(voice.transcript)”"
+        case .listening, .finishing:
+            return voice.transcript.isEmpty
+                ? String(localized: "Listening…")
+                : String(localized: "“\(voice.transcript)”", comment: "What the mic heard, in quotes")
         case .idle: return voice.message
         }
     }

@@ -14,9 +14,9 @@ struct LicensesView: View {
 
     static let software: [Entry] = [
         Entry(name: "Stockfish 18", license: "GPLv3", file: "GPLv3",
-              note: "The chess engine behind every grade, hint and bot. Copyright the Stockfish developers (see Authors).",
+              note: String(localized: "The chess engine behind every grade, hint and bot. Copyright the Stockfish developers (see Authors)."),
               url: URL(string: "https://github.com/official-stockfish/Stockfish")),
-        Entry(name: "Stockfish authors", license: "", file: "Stockfish-AUTHORS", note: nil, url: nil),
+        Entry(name: String(localized: "Stockfish authors"), license: "", file: "Stockfish-AUTHORS", note: nil, url: nil),
         Entry(name: "chesskit-swift", license: "MIT", file: "chesskit-swift-LICENSE", note: nil,
               url: URL(string: "https://github.com/chesskit-studio/chesskit-swift")),
         Entry(name: "RevenueCat purchases-ios", license: "MIT", file: "purchases-ios-LICENSE", note: nil,
@@ -24,17 +24,17 @@ struct LicensesView: View {
     ]
 
     static let data: [Entry] = [
-        Entry(name: "Lichess opening names", license: "CC0",
-              file: nil, note: "Opening names from lichess-org/chess-openings, dedicated to the public domain (CC0 1.0).",
+        Entry(name: String(localized: "Lichess opening names"), license: "CC0",
+              file: nil, note: String(localized: "Opening names from lichess-org/chess-openings, dedicated to the public domain (CC0 1.0)."),
               url: URL(string: "https://github.com/lichess-org/chess-openings")),
-        Entry(name: "Lichess puzzles", license: "CC0",
-              file: nil, note: "Puzzles from the Lichess puzzle database, dedicated to the public domain (CC0 1.0).",
+        Entry(name: String(localized: "Lichess puzzles"), license: "CC0",
+              file: nil, note: String(localized: "Puzzles from the Lichess puzzle database, dedicated to the public domain (CC0 1.0)."),
               url: URL(string: "https://database.lichess.org/#puzzles")),
     ]
 
     static let art: [Entry] = [
-        Entry(name: "Icons by Icons8 (icons8.com)", license: "Icons8",
-              file: nil, note: "Interface icons by Icons8 (icons8.com), used under the Icons8 licence with attribution.",
+        Entry(name: String(localized: "Icons by Icons8 (icons8.com)"), license: "Icons8",
+              file: nil, note: String(localized: "Interface icons by Icons8 (icons8.com), used under the Icons8 licence with attribution."),
               url: URL(string: "https://icons8.com")),
     ]
 
@@ -42,7 +42,7 @@ struct LicensesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.Spacing.l) {
                 notice
-                SettingsGroup("Software") {
+                SettingsGroup(String(localized: "Software", comment: "Licenses: third-party software")) {
                     ForEach(Self.software) { entry in
                         NavigationLink { LicenseTextView(entry: entry) } label: {
                             SettingsLinkLabel(title: entry.name, value: entry.license.isEmpty ? nil : entry.license)
@@ -50,7 +50,7 @@ struct LicensesView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                SettingsGroup("Data") {
+                SettingsGroup(String(localized: "Data", comment: "Licenses: third-party data (openings, puzzles)")) {
                     ForEach(Self.data) { entry in
                         NavigationLink { LicenseTextView(entry: entry) } label: {
                             SettingsLinkLabel(title: entry.name, value: entry.license)
@@ -58,7 +58,7 @@ struct LicensesView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                SettingsGroup("Art") {
+                SettingsGroup(String(localized: "Art", comment: "Licenses: third-party artwork (icons)")) {
                     ForEach(Self.art) { entry in
                         NavigationLink { LicenseTextView(entry: entry) } label: {
                             SettingsLinkLabel(title: entry.name)
@@ -86,7 +86,7 @@ struct LicensesView: View {
                 .foregroundStyle(DS.Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Link(destination: AppInfo.sourceURL) {
-                Text(AppInfo.sourceURL.absoluteString.replacingOccurrences(of: "https://", with: ""))
+                Text(verbatim: AppInfo.sourceURL.absoluteString.replacingOccurrences(of: "https://", with: ""))
                     .font(DS.Font.subheadline.weight(.semibold))
                     .foregroundStyle(DS.Color.accent)
             }

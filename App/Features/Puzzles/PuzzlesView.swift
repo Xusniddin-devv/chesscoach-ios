@@ -143,32 +143,84 @@ struct PuzzlesView: View {
 
     private var coachLine: String {
         let days = streak.current(now: .now)
-        let lead = days > 0 ? "**Day \(days)** of your streak." : "No streak yet. One puzzle starts it."
+        let lead = days > 0
+            ? String(localized: "**Day \(days)** of your streak.")
+            : String(localized: "No streak yet. One puzzle starts it.")
         guard let puzzle = PuzzleBank.daily(for: .now) else { return lead }
-        if dailyDone { return lead + " Today's puzzle is done. Practice keeps the board warm." }
-        return lead + " Today's puzzle is **\(Self.hook(for: puzzle))**."
+        if dailyDone { return lead + " " + String(localized: "Today's puzzle is done. Practice keeps the board warm.") }
+        return lead + " " + String(localized: "Today's puzzle is **\(Self.hook(for: puzzle))**.",
+                                   comment: "The argument is a short phrase such as “a knight fork” or “mate in two”")
     }
 
-    /// "a knight fork", "mate in two", "a bishop pin": the solution's piece and theme.
+    /// "a knight fork", "mate in two", "a bishop pin": the solution's piece and theme. Each
+    /// is a whole phrase (no piece name glued in), completing "Today's puzzle is …".
     static func hook(for puzzle: Puzzle) -> String {
         let theme = PuzzleBank.practiceThemes.first { puzzle.themes.contains($0) }
-        var piece = "move"
-        if let fen = puzzle.solvingFen, puzzle.moves.indices.contains(puzzle.firstSolverIndex),
-           let kind = Rules.piece(at: Square(String(puzzle.moves[puzzle.firstSolverIndex].prefix(2))), fen: fen)?.kind {
-            piece = LessonQuestion.glyph(kind)
+        var piece: Piece.Kind?
+        if let fen = puzzle.solvingFen, puzzle.moves.indices.contains(puzzle.firstSolverIndex) {
+            piece = Rules.piece(at: Square(String(puzzle.moves[puzzle.firstSolverIndex].prefix(2))), fen: fen)?.kind
         }
         switch theme {
-        case "mateIn1": return "mate in one"
-        case "mateIn2": return "mate in two"
-        case "mateIn3": return "mate in three"
-        case "backRankMate": return "a back-rank mate"
-        case "fork": return "a \(piece) fork"
-        case "pin": return "a \(piece) pin"
-        case "skewer": return "a \(piece) skewer"
-        case "hangingPiece": return "a free piece to take"
-        case "discoveredAttack": return "a discovered attack"
-        case "endgame": return "an endgame win"
-        default: return "a \(piece) move to find"
+        case "mateIn1": return String(localized: "mate in one")
+        case "mateIn2": return String(localized: "mate in two")
+        case "mateIn3": return String(localized: "mate in three")
+        case "backRankMate": return String(localized: "a back-rank mate")
+        case "fork": return forkHook(piece)
+        case "pin": return pinHook(piece)
+        case "skewer": return skewerHook(piece)
+        case "hangingPiece": return String(localized: "a free piece to take")
+        case "discoveredAttack": return String(localized: "a discovered attack")
+        case "endgame": return String(localized: "an endgame win")
+        default: return moveHook(piece)
+        }
+    }
+
+    private static func forkHook(_ piece: Piece.Kind?) -> String {
+        switch piece {
+        case .king?: String(localized: "a king fork")
+        case .queen?: String(localized: "a queen fork")
+        case .rook?: String(localized: "a rook fork")
+        case .bishop?: String(localized: "a bishop fork")
+        case .knight?: String(localized: "a knight fork")
+        case .pawn?: String(localized: "a pawn fork")
+        case nil: String(localized: "a move fork")
+        }
+    }
+
+    private static func pinHook(_ piece: Piece.Kind?) -> String {
+        switch piece {
+        case .king?: String(localized: "a king pin")
+        case .queen?: String(localized: "a queen pin")
+        case .rook?: String(localized: "a rook pin")
+        case .bishop?: String(localized: "a bishop pin")
+        case .knight?: String(localized: "a knight pin")
+        case .pawn?: String(localized: "a pawn pin")
+        case nil: String(localized: "a move pin")
+        }
+    }
+
+    private static func skewerHook(_ piece: Piece.Kind?) -> String {
+        switch piece {
+        case .king?: String(localized: "a king skewer")
+        case .queen?: String(localized: "a queen skewer")
+        case .rook?: String(localized: "a rook skewer")
+        case .bishop?: String(localized: "a bishop skewer")
+        case .knight?: String(localized: "a knight skewer")
+        case .pawn?: String(localized: "a pawn skewer")
+        case nil: String(localized: "a move skewer")
+        }
+    }
+
+    private static func moveHook(_ piece: Piece.Kind?) -> String {
+        switch piece {
+        case .king?: String(localized: "a king move to find")
+        case .queen?: String(localized: "a queen move to find")
+        case .rook?: String(localized: "a rook move to find")
+        case .bishop?: String(localized: "a bishop move to find")
+        case .knight?: String(localized: "a knight move to find")
+        case .pawn?: String(localized: "a pawn move to find")
+        // As before: "a move move to find" (no piece known). Kept byte-identical; reword later.
+        case nil: String(localized: "a move move to find")
         }
     }
 
@@ -181,7 +233,7 @@ struct PuzzlesView: View {
         if let puzzle = PuzzleBank.daily(for: .now) {
             let done = progressById[puzzle.id]?.lastSolved.map { Calendar.current.isDateInToday($0) } ?? false
             Button {
-                session = PuzzleSessionSetup(kind: .daily, title: "Daily puzzle", puzzles: [puzzle])
+                session = PuzzleSessionSetup(kind: .daily, title: String(localized: "Daily puzzle"), puzzles: [puzzle])
             } label: {
                 HStack(alignment: .top, spacing: DS.Spacing.m) {
                     MiniBoard(fen: puzzle.solvingFen ?? puzzle.fen, orientation: puzzle.solverColor)
@@ -190,17 +242,15 @@ struct PuzzlesView: View {
                         Text("Daily puzzle")
                             .font(DS.Font.subheadline)
                             .foregroundStyle(DS.Color.textSecondary)
-                        Text("\(puzzle.solverColor == .white ? "White" : "Black") to move")
+                        (puzzle.solverColor == .white ? Text("White to move") : Text("Black to move"))
                             .font(.system(size: 26, weight: .bold))
                             .tracking(-0.4)
                             .foregroundStyle(DS.Color.text)
                             .fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: 4) {
-                            Text("Rated")
-                            Text(verbatim: String(puzzle.rating)).monospacedDigit()
-                        }
-                        .font(DS.Font.subheadline)
-                        .foregroundStyle(DS.Color.textSecondary)
+                        Text("Rated \(String(puzzle.rating))", comment: "Puzzle rating")
+                            .monospacedDigit()
+                            .font(DS.Font.subheadline)
+                            .foregroundStyle(DS.Color.textSecondary)
                         Spacer(minLength: 0)
                         if done {
                             HStack(spacing: 6) {
@@ -222,7 +272,16 @@ struct PuzzlesView: View {
             .buttonStyle(.plain)
             .padding(.top, DS.Spacing.s)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Daily puzzle, \(puzzle.solverColor == .white ? "White" : "Black") to move, \(done ? "solved today" : "not solved yet")")
+            .accessibilityLabel(Self.dailyLabel(white: puzzle.solverColor == .white, done: done))
+        }
+    }
+
+    private static func dailyLabel(white: Bool, done: Bool) -> String {
+        switch (white, done) {
+        case (true, true): String(localized: "Daily puzzle, White to move, solved today")
+        case (true, false): String(localized: "Daily puzzle, White to move, not solved yet")
+        case (false, true): String(localized: "Daily puzzle, Black to move, solved today")
+        case (false, false): String(localized: "Daily puzzle, Black to move, not solved yet")
         }
     }
 
@@ -233,11 +292,12 @@ struct PuzzlesView: View {
     @ViewBuilder
     private var mistakes: some View {
         let due = dueReview
-        ScreenSectionTitle("From your games", trailing: due.isEmpty ? nil : String(due.count))
+        ScreenSectionTitle(String(localized: "From your games"), trailing: due.isEmpty ? nil : String(due.count))
             .padding(.top, 30)
             .padding(.bottom, DS.Spacing.sm)
         if !due.isEmpty, remainingToday == 0 {
-            Text("\(due.count) \(due.count == 1 ? "position waits" : "positions wait") for you tomorrow, or now with Pro.")
+            (due.count == 1 ? Text("1 position waits for you tomorrow, or now with Pro.")
+                            : Text("\(due.count) positions wait for you tomorrow, or now with Pro."))
                 .font(DS.Font.subheadline)
                 .foregroundStyle(DS.Color.textSecondary)
         } else if !due.isEmpty {
@@ -269,17 +329,18 @@ struct PuzzlesView: View {
 
     private func startReview(_ due: [(Puzzle, String)], at index: Int) {
         let queue = limited(Array(due[index...]) + Array(due[..<index]))
-        session = PuzzleSessionSetup(kind: .review, title: "From your games", puzzles: queue.map(\.0),
+        session = PuzzleSessionSetup(kind: .review, title: String(localized: "From your games"), puzzles: queue.map(\.0),
                                      sources: Dictionary(queue.map { ($0.0.id, $0.1) }, uniquingKeysWith: { a, _ in a }))
     }
 
     private var emptyMistakesLine: String {
         if let next = nextReviewDate {
-            return "All caught up. Next review \(next.formatted(.relative(presentation: .named)))."
+            return String(localized: "All caught up. Next review \(next.formatted(.relative(presentation: .named))).",
+                          comment: "The argument is a relative date such as “tomorrow” or “in 3 days”")
         }
         return blunders.isEmpty && games.isEmpty
-            ? "Mistakes from your games turn into puzzles here."
-            : "No mistakes to review. Nicely played."
+            ? String(localized: "Mistakes from your games turn into puzzles here.")
+            : String(localized: "No mistakes to review. Nicely played.")
     }
 
     // MARK: Practice
@@ -287,7 +348,7 @@ struct PuzzlesView: View {
     /// The level on a ruler, then one row per theme: tap a row to start ten puzzles there.
     @ViewBuilder
     private var practice: some View {
-        ScreenSectionTitle("Practice")
+        ScreenSectionTitle(String(localized: "Practice"))
             .padding(.top, 30)
             .padding(.bottom, DS.Spacing.xs)
             .id("practice")
@@ -307,7 +368,8 @@ struct PuzzlesView: View {
                 .padding(.top, DS.Spacing.s)
         }
         VStack(spacing: 0) {
-            ThemeRow(glyph: "tab-puzzle", title: "Mixed", detail: "Every theme at your level", solved: solvedCount(nil)) {
+            ThemeRow(glyph: "tab-puzzle", title: String(localized: "Mixed", comment: "Practice: puzzles of every theme"),
+                     detail: String(localized: "Every theme at your level"), solved: solvedCount(nil)) {
                 startPractice(nil)
             }
             ForEach(PuzzleBank.practiceThemes, id: \.self) { key in
@@ -343,17 +405,17 @@ struct PuzzlesView: View {
 
     static func blurb(forTheme theme: String) -> String {
         switch theme {
-        case "mateIn1": "Finish the game in one move"
-        case "mateIn2": "A check, then mate"
-        case "mateIn3": "Three moves to the king"
-        case "fork": "One piece, two targets"
-        case "pin": "Pinned to a bigger piece"
-        case "skewer": "The piece behind falls"
-        case "hangingPiece": "Take what nobody guards"
-        case "discoveredAttack": "One moves, another attacks"
-        case "backRankMate": "King trapped by its own pawns"
-        case "endgame": "Few pieces, exact moves"
-        case "opening": "Punish early mistakes"
+        case "mateIn1": String(localized: "Finish the game in one move")
+        case "mateIn2": String(localized: "A check, then mate")
+        case "mateIn3": String(localized: "Three moves to the king")
+        case "fork": String(localized: "One piece, two targets")
+        case "pin": String(localized: "Pinned to a bigger piece")
+        case "skewer": String(localized: "The piece behind falls")
+        case "hangingPiece": String(localized: "Take what nobody guards")
+        case "discoveredAttack": String(localized: "One moves, another attacks")
+        case "backRankMate": String(localized: "King trapped by its own pawns")
+        case "endgame": String(localized: "Few pieces, exact moves")
+        case "opening": String(localized: "Punish early mistakes")
         default: ""
         }
     }
@@ -373,7 +435,7 @@ struct PuzzlesView: View {
         var pool = PuzzleBank.puzzles(band: practiceBand, theme: chosen, excluding: attempted)
         if pool.isEmpty { pool = PuzzleBank.puzzles(band: practiceBand, theme: chosen) }
         guard !pool.isEmpty else { return }
-        let title = chosen.map(PuzzleBank.title(forTheme:)) ?? "Practice"
+        let title = chosen.map(PuzzleBank.title(forTheme:)) ?? String(localized: "Practice")
         session = PuzzleSessionSetup(kind: .practice, title: title, puzzles: limited(pool), theme: chosen)
     }
 }
@@ -514,7 +576,7 @@ private struct FreeLimitNote: View {
                 .font(DS.Font.subheadline)
                 .foregroundStyle(DS.Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            UpgradeButton(.unlimitedPuzzles, title: "Keep solving with Pro")
+            UpgradeButton(.unlimitedPuzzles, title: String(localized: "Keep solving with Pro"))
                 .padding(.top, DS.Spacing.xs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

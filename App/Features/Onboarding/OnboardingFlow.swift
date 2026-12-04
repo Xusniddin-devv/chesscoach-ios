@@ -36,7 +36,7 @@ struct OnboardingFlow: View {
                     model.buildPlan(completedLessons: Set(lessons.map(\.lessonId)))
                     model.go(.plan)
                 }
-                case .plan: PlanStep(model: model, startTitle: endsOnPaywall ? "Continue" : "Start day 1") {
+                case .plan: PlanStep(model: model, startTitle: endsOnPaywall ? String(localized: "Continue") : String(localized: "Start day 1")) {
                     finishPlan()
                 }
                 case .paywall: PaywallScreen(moment: .onboarding,
@@ -92,9 +92,9 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
         VStack(spacing: 0) {
             HStack {
                 if let leading {
-                    BarButton(systemImage: leadingSystemImage, label: "Close", action: leading)
+                    BarButton(systemImage: leadingSystemImage, label: String(localized: "Close"), action: leading)
                 } else if showsBack && model.canGoBack {
-                    BarButton(systemImage: "chevron.left", label: "Back", action: model.back)
+                    BarButton(systemImage: "chevron.left", label: String(localized: "Back"), action: model.back)
                 }
                 Spacer()
             }

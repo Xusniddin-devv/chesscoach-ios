@@ -117,7 +117,7 @@ struct ProfileView: View {
             theme: PuzzleBank.themes(for: motif).first)
     }
 
-    private func sectionTitle(_ text: String) -> some View {
+    private func sectionTitle(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.system(size: 20, weight: .semibold))
             .tracking(-0.3)
@@ -163,15 +163,16 @@ struct ProfileView: View {
                 .font(.system(size: 44, weight: .heavy))
                 .tracking(-1.5)
                 .foregroundStyle(DS.Color.text)
-            Text("accuracy, last \(accuracy.games) \(accuracy.games == 1 ? "game" : "games")")
+            (accuracy.games == 1 ? Text("accuracy, last 1 game") : Text("accuracy, last \(accuracy.games) games"))
                 .font(DS.Font.subheadline)
                 .foregroundStyle(DS.Color.textSecondary)
             if let delta = model.accuracyDelta, Int(delta.rounded()) != 0 {
                 let points = Int(delta.rounded())
-                Text("\(points > 0 ? "↑" : "↓") \(abs(points))")
+                Text(verbatim: "\(points > 0 ? "↑" : "↓") \(abs(points))")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(points > 0 ? DS.Color.accent : DS.Color.textSecondary)
-                    .accessibilityLabel("\(points > 0 ? "up" : "down") \(abs(points)) on the games before")
+                    .accessibilityLabel(points > 0 ? Text("up \(abs(points)) on the games before")
+                                                   : Text("down \(abs(points)) on the games before"))
             }
         }
         .padding(.bottom, 14)
@@ -325,11 +326,17 @@ private struct GoalLine: View {
 
     var body: some View {
         let toGo = goal.target - goal.current
-        HStack(spacing: 0) {
-            Text("Goal ")
-            Text(verbatim: String(goal.target)).monospacedDigit().fontWeight(.semibold).foregroundStyle(DS.Color.text)
-            if let by = goal.by { Text(" by \(by.formatted(.dateTime.month(.wide)))") }
-            Text(toGo > 0 ? " · \(toGo) to go" : " · reached")
+        let target = Text(verbatim: String(goal.target)).monospacedDigit().fontWeight(.semibold).foregroundStyle(DS.Color.text)
+        // A whole phrase per case; the target keeps its own style inside it.
+        Group {
+            if let by = goal.by {
+                let month = by.formatted(.dateTime.month(.wide))
+                toGo > 0 ? Text("Goal \(target) by \(month) · \(toGo) to go", comment: "Target rating, month, points left")
+                         : Text("Goal \(target) by \(month) · reached", comment: "Target rating, month")
+            } else {
+                toGo > 0 ? Text("Goal \(target) · \(toGo) to go", comment: "Target rating, points left")
+                         : Text("Goal \(target) · reached", comment: "Target rating")
+            }
         }
         .font(.system(size: 13))
         .foregroundStyle(DS.Color.textSecondary)
@@ -406,17 +413,35 @@ struct GameThumb: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(result.text) against \(game.botName)"
-                            + (game.accuracy.map { ", accuracy \(Int($0.rounded())) percent" } ?? ""))
+        .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(.isButton)
     }
 
     private var result: (text: String, accent: Bool) {
         switch game.outcome {
-        case .win: ("Won", true)
-        case .loss: ("Lost", false)
-        case .draw: ("Drawn", false)
-        case nil: ("Unfinished", false)
+        case .win: (String(localized: "Won", comment: "Game result tag"), true)
+        case .loss: (String(localized: "Lost", comment: "Game result tag"), false)
+        case .draw: (String(localized: "Drawn", comment: "Game result tag"), false)
+        case nil: (String(localized: "Unfinished", comment: "Game result tag"), false)
+        }
+    }
+
+    /// "Won against Pip, accuracy 82 percent": a whole sentence per result.
+    private var accessibilityText: String {
+        let bot = game.botName
+        if let accuracy = game.accuracy.map({ Int($0.rounded()) }) {
+            switch game.outcome {
+            case .win: return String(localized: "Won against \(bot), accuracy \(accuracy) percent")
+            case .loss: return String(localized: "Lost against \(bot), accuracy \(accuracy) percent")
+            case .draw: return String(localized: "Drawn against \(bot), accuracy \(accuracy) percent")
+            case nil: return String(localized: "Unfinished against \(bot), accuracy \(accuracy) percent")
+            }
+        }
+        switch game.outcome {
+        case .win: return String(localized: "Won against \(bot)")
+        case .loss: return String(localized: "Lost against \(bot)")
+        case .draw: return String(localized: "Drawn against \(bot)")
+        case nil: return String(localized: "Unfinished against \(bot)")
         }
     }
 
@@ -449,10 +474,10 @@ private struct MoveQualityRibbon: View {
 
     /// Top to bottom. Flat class colours, no gradient.
     private static let segments = [
-        Segment(name: "Blunder", color: DS.Color.moveClass(.blunder), count: \.blunders),
-        Segment(name: "Mistake", color: DS.Color.moveClass(.mistake), count: \.mistakes),
-        Segment(name: "Inaccuracy", color: DS.Color.moveClass(.inaccuracy), count: \.inaccuracies),
-        Segment(name: "Good+", color: DS.Color.moveClass(.best), count: \.good),
+        Segment(name: String(localized: "Blunder", comment: "Move class (chart legend)"), color: DS.Color.moveClass(.blunder), count: \.blunders),
+        Segment(name: String(localized: "Mistake", comment: "Move class (chart legend)"), color: DS.Color.moveClass(.mistake), count: \.mistakes),
+        Segment(name: String(localized: "Inaccuracy", comment: "Move class (chart legend)"), color: DS.Color.moveClass(.inaccuracy), count: \.inaccuracies),
+        Segment(name: String(localized: "Good+", comment: "Move class (chart legend): good or better"), color: DS.Color.moveClass(.best), count: \.good),
     ]
 
     var body: some View {

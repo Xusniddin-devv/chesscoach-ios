@@ -50,15 +50,15 @@ enum ProFeature: String, CaseIterable, Identifiable {
     /// The paywall's subtitle when opened from this feature.
     var pitch: String {
         switch self {
-        case .trainingExplanations: "The coach tells you why, in plain words, after every mistake."
-        case .fullReview: "Every move of every game graded on the board, with the better line."
-        case .unlimitedPuzzles: "Keep solving after today's five, including puzzles from your own games."
-        case .allLessons: "Every lesson in every track."
-        case .gameImport: "Bring your chess.com and Lichess games in and review them here."
-        case .guessTheMove: "Guess the moves of your games and see how close you came to the engine."
-        case .deepAnalysis: "Let the engine think longer on every position."
-        case .allWeaknesses: "See every habit that keeps costing you games, not just the top one."
-        case .autoSync: "Your new chess.com and Lichess games arrive on their own, analysed and turned into puzzles."
+        case .trainingExplanations: String(localized: "The coach tells you why, in plain words, after every mistake.")
+        case .fullReview: String(localized: "Every move of every game graded on the board, with the better line.")
+        case .unlimitedPuzzles: String(localized: "Keep solving after today's five, including puzzles from your own games.")
+        case .allLessons: String(localized: "Every lesson in every track.")
+        case .gameImport: String(localized: "Bring your chess.com and Lichess games in and review them here.")
+        case .guessTheMove: String(localized: "Guess the moves of your games and see how close you came to the engine.")
+        case .deepAnalysis: String(localized: "Let the engine think longer on every position.")
+        case .allWeaknesses: String(localized: "See every habit that keeps costing you games, not just the top one.")
+        case .autoSync: String(localized: "Your new chess.com and Lichess games arrive on their own, analysed and turned into puzzles.")
         }
     }
 }

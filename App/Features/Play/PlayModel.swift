@@ -9,7 +9,13 @@ struct PlaySetup: Identifiable, Hashable {
     enum ColorChoice: String, CaseIterable, Hashable {
         case white, black, random
 
-        var title: String { rawValue.capitalized }
+        var title: String {
+            switch self {
+            case .white: String(localized: "White", comment: "The white side")
+            case .black: String(localized: "Black", comment: "The black side")
+            case .random: String(localized: "Random", comment: "Play as: a random side")
+            }
+        }
 
         func resolve() -> Piece.Color {
             switch self {
@@ -168,15 +174,15 @@ final class PlayModel {
     /// thinking, the move being checked) or the last grade, "Nf3 · Best ★". Viewing history
     /// shows the viewed move's grade.
     var statusText: String? {
-        if hintUnavailable { return "Hint unavailable" }
+        if hintUnavailable { return String(localized: "Hint unavailable") }
         if isOver { return endReason }
         if let ply = viewedPly {
-            return ply > 0 ? verdictText(ply) : "Start position"
+            return ply > 0 ? verdictText(ply) : String(localized: "Start position")
         }
         if session.moves.count < Self.openingPlies, let opening = openingName { return opening }
         switch session.phase {
-        case .botThinking: return "\(bot.name) is thinking…"
-        case .grading: return "Checking your move…"
+        case .botThinking: return String(localized: "\(bot.name) is thinking…")
+        case .grading: return String(localized: "Checking your move…")
         default:
             let last = session.verdicts.keys.max()
             return last.flatMap(verdictText)
@@ -211,7 +217,7 @@ final class PlayModel {
 
     var userBar: PlayerBarModel {
         let color = session.userColor
-        return PlayerBarModel(name: "You", elo: nil, avatarAsset: userAvatar,
+        return PlayerBarModel(name: String(localized: "You"), elo: nil, avatarAsset: userAvatar,
                               captured: captured(by: color).map(BoardMaterial.code), materialLead: materialLead(for: color))
     }
 
@@ -302,13 +308,30 @@ final class PlayModel {
     var endReason: String {
         guard case .over(_, let reason) = session.phase else { return "" }
         switch reason {
-        case .checkmate: return "Checkmate"
-        case .stalemate: return "Stalemate"
-        case .insufficientMaterial: return "Insufficient material"
-        case .threefold: return "Threefold repetition"
-        case .fiftyMove: return "Fifty-move rule"
-        case nil: return "You resigned"
+        case .checkmate: return String(localized: "Checkmate", comment: "How the game ended")
+        case .stalemate: return String(localized: "Stalemate", comment: "How the game ended")
+        case .insufficientMaterial: return String(localized: "Insufficient material", comment: "How the game ended")
+        case .threefold: return String(localized: "Threefold repetition", comment: "How the game ended")
+        case .fiftyMove: return String(localized: "Fifty-move rule", comment: "How the game ended")
+        case nil: return String(localized: "You resigned")
         case .active, .check: return ""
+        }
+    }
+
+    /// One line that says who won and how: "You won by checkmate", "You resigned". Whole
+    /// sentences (not "won by" + the lowercased reason) so each language can order its words.
+    var resultLine: String {
+        guard case .over(_, let reason) = session.phase else { return "" }
+        switch (outcome, reason) {
+        case (_, nil): return String(localized: "You resigned")
+        case (.won, .checkmate): return String(localized: "You won by checkmate")
+        case (.lost, .checkmate): return String(localized: "\(bot.name) won by checkmate")
+        case (.draw, .stalemate), (nil, .stalemate): return String(localized: "Draw by stalemate")
+        case (.draw, .insufficientMaterial), (nil, .insufficientMaterial):
+            return String(localized: "Draw by insufficient material")
+        case (.draw, .threefold), (nil, .threefold): return String(localized: "Draw by threefold repetition")
+        case (.draw, .fiftyMove), (nil, .fiftyMove): return String(localized: "Draw by fifty-move rule")
+        default: return endReason
         }
     }
 

@@ -53,9 +53,9 @@ public enum PlayFrequency: String, Codable, Sendable, CaseIterable {
 
     public var title: String {
         switch self {
-        case .daily: "Daily"
-        case .fewTimesAWeek: "Few times a week"
-        case .weekends: "Weekends"
+        case .daily: String(localized: "Daily", bundle: .module, comment: "How often the player plays")
+        case .fewTimesAWeek: String(localized: "Few times a week", bundle: .module, comment: "How often the player plays")
+        case .weekends: String(localized: "Weekends", bundle: .module, comment: "How often the player plays")
         }
     }
 
@@ -113,7 +113,7 @@ public struct TrainingPlan: Codable, Sendable, Equatable {
                 .prefix(puzzlesPerTask).map(\.id))
             usedPuzzles.formUnion(ids)
             return PlanTask(id: "d\(day)-puzzles-\(motif.rawValue)", kind: .puzzles,
-                            title: "\(ids.count) puzzles: \(motif.shortName.lowercased())",
+                            title: puzzlesTitle(motif, count: ids.count),
                             detail: puzzleDetail(motif), puzzleIds: ids, count: ids.count, motif: motif)
         }
         func lesson(for motif: Motif?, day: Int, firstOnly: Bool = false) -> PlanTask? {
@@ -125,15 +125,18 @@ public struct TrainingPlan: Codable, Sendable, Equatable {
             else { return nil }
             usedLessons.insert(l.id)
             return PlanTask(id: "d\(day)-lesson-\(l.id)", kind: .lesson, title: l.title,
-                            detail: "Lesson · \(track.title)", lessonId: l.id, motif: motif)
+                            detail: String(localized: "Lesson · \(track.title)", bundle: .module,
+                                           comment: "Plan task detail. Arg: lesson track name."), lessonId: l.id, motif: motif)
         }
         func play(_ b: Bot, day: Int, note: String) -> PlanTask {
-            PlanTask(id: "d\(day)-play-\(b.id)", kind: .play, title: "Play \(b.name)",
+            PlanTask(id: "d\(day)-play-\(b.id)", kind: .play, title: String(localized: "Play \(b.name)", bundle: .module,
+                                                                                  comment: "Plan task: play a game against a bot. Arg: bot name."),
                      detail: note, botId: b.id)
         }
         func review(day: Int) -> PlanTask {
-            PlanTask(id: "d\(day)-own", kind: .ownMistakes, title: "\(min(puzzlesPerTask, ownMistakes)) of your own mistakes",
-                     detail: "Find the move you missed", count: min(puzzlesPerTask, ownMistakes))
+            PlanTask(id: "d\(day)-own", kind: .ownMistakes, title: String(localized: "\(min(puzzlesPerTask, ownMistakes)) of your own mistakes", bundle: .module,
+                                                                          comment: "Plan task: puzzles from the user's games. Arg: count."),
+                     detail: String(localized: "Find the move you missed", bundle: .module), count: min(puzzlesPerTask, ownMistakes))
         }
 
         let (a, b, c) = (focus[0], focus[1], focus[2])
@@ -144,21 +147,75 @@ public struct TrainingPlan: Codable, Sendable, Equatable {
             lesson(for: preferredTrack == nil ? a : nil, day: 0, firstOnly: true),
         ].compactMap { $0 }))
         days.append(PlanDay(index: 1, focus: a.shortName, tasks: [
-            puzzles(a, day: 1), play(bot, day: 1, note: "Training mode. The coach stops you on a blunder."),
+            puzzles(a, day: 1), play(bot, day: 1, note: String(localized: "Training mode. The coach stops you on a blunder.", bundle: .module)),
         ]))
         days.append(PlanDay(index: 2, focus: b.shortName, tasks: [puzzles(b, day: 2), lesson(for: b, day: 2)].compactMap { $0 }))
         days.append(PlanDay(index: 3, focus: b.shortName, tasks: [
-            puzzles(b, day: 3), play(bot, day: 3, note: "Watch for \(b.shortName.lowercased())."),
+            puzzles(b, day: 3), play(bot, day: 3, note: watchFor(b)),
         ]))
         days.append(PlanDay(index: 4, focus: c.shortName, tasks: [puzzles(c, day: 4), lesson(for: c, day: 4)].compactMap { $0 }))
-        days.append(PlanDay(index: 5, focus: "Mixed", tasks: [
+        days.append(PlanDay(index: 5, focus: String(localized: "Mixed", bundle: .module, comment: "Plan day theme"), tasks: [
             puzzles(a, day: 5), puzzles(c, day: 5),
         ]))
-        days.append(PlanDay(index: 6, focus: "Test day", tasks: [
+        days.append(PlanDay(index: 6, focus: String(localized: "Test day", bundle: .module, comment: "Plan day theme"), tasks: [
             ownMistakes >= 3 ? review(day: 6) : puzzles(b, day: 6),
-            play(stretch, day: 6, note: "One level up. See what stuck."),
+            play(stretch, day: 6, note: String(localized: "One level up. See what stuck.", bundle: .module)),
         ]))
         return TrainingPlan(created: now, rating: rating, focus: focus, days: days)
+    }
+
+    /// The same plan with every title, detail and day theme rebuilt in the current language.
+    /// Plans are saved with their text, so one made before a language change would otherwise
+    /// keep the old language for the rest of its week. Ids, puzzles, lessons and bots are kept.
+    public func localized() -> TrainingPlan {
+        var copy = self
+        copy.days = days.map { day in
+            var d = day
+            switch day.index {
+            case 0, 1: if let m = focus[safe: 0] { d.focus = m.shortName }
+            case 2, 3: if let m = focus[safe: 1] { d.focus = m.shortName }
+            case 4: if let m = focus[safe: 2] { d.focus = m.shortName }
+            case 5: d.focus = String(localized: "Mixed", bundle: .module, comment: "Plan day theme")
+            case 6: d.focus = String(localized: "Test day", bundle: .module, comment: "Plan day theme")
+            default: break
+            }
+            d.tasks = day.tasks.map { relocalize($0, day: day.index) }
+            return d
+        }
+        return copy
+    }
+
+    private func relocalize(_ task: PlanTask, day: Int) -> PlanTask {
+        var t = task
+        switch task.kind {
+        case .puzzles:
+            if let motif = task.motif {
+                t.title = Self.puzzlesTitle(motif, count: task.count)
+                t.detail = Self.puzzleDetail(motif)
+            }
+        case .ownMistakes:
+            t.title = String(localized: "\(task.count) of your own mistakes", bundle: .module,
+                             comment: "Plan task: puzzles from the user's games. Arg: count.")
+            t.detail = String(localized: "Find the move you missed", bundle: .module)
+        case .lesson:
+            if let id = task.lessonId, let lesson = LessonLibrary.lesson(id: id) {
+                t.title = lesson.title
+                t.detail = String(localized: "Lesson · \(lesson.track.title)", bundle: .module,
+                                  comment: "Plan task detail. Arg: lesson track name.")
+            }
+        case .play:
+            if let id = task.botId, let bot = Bot.all.first(where: { $0.id == id }) {
+                t.title = String(localized: "Play \(bot.name)", bundle: .module,
+                                 comment: "Plan task: play a game against a bot. Arg: bot name.")
+            }
+            switch day {
+            case 1: t.detail = String(localized: "Training mode. The coach stops you on a blunder.", bundle: .module)
+            case 3: if let m = focus[safe: 1] { t.detail = Self.watchFor(m) }
+            case 6: t.detail = String(localized: "One level up. See what stuck.", bundle: .module)
+            default: break
+            }
+        }
+        return t
     }
 
     /// The sparring partner: the strongest bot at or below the rating (at least Pip).
@@ -176,14 +233,38 @@ public struct TrainingPlan: Codable, Sendable, Equatable {
         }
     }
 
+    /// "5 puzzles: undefended pieces".
+    static func puzzlesTitle(_ motif: Motif, count n: Int) -> String {
+        switch motif {
+        case .hangingPiece: String(localized: "\(n) puzzles: undefended pieces", bundle: .module, comment: "Plan task title. Arg: puzzle count.")
+        case .allowedFork: String(localized: "\(n) puzzles: forks", bundle: .module, comment: "Plan task title. Arg: puzzle count.")
+        case .missedCapture: String(localized: "\(n) puzzles: free material", bundle: .module, comment: "Plan task title. Arg: puzzle count.")
+        case .allowedMate: String(localized: "\(n) puzzles: mate threats", bundle: .module, comment: "Plan task title. Arg: puzzle count.")
+        case .missedMate: String(localized: "\(n) puzzles: finding mate", bundle: .module, comment: "Plan task title. Arg: puzzle count.")
+        case .openingPrinciple: String(localized: "\(n) puzzles: opening basics", bundle: .module, comment: "Plan task title. Arg: puzzle count.")
+        }
+    }
+
+    /// The note on a bot game that trains `motif`: "Watch for forks."
+    static func watchFor(_ motif: Motif) -> String {
+        switch motif {
+        case .hangingPiece: String(localized: "Watch for undefended pieces.", bundle: .module, comment: "Plan task note on a bot game.")
+        case .allowedFork: String(localized: "Watch for forks.", bundle: .module, comment: "Plan task note on a bot game.")
+        case .missedCapture: String(localized: "Watch for free material.", bundle: .module, comment: "Plan task note on a bot game.")
+        case .allowedMate: String(localized: "Watch for mate threats.", bundle: .module, comment: "Plan task note on a bot game.")
+        case .missedMate: String(localized: "Watch for finding mate.", bundle: .module, comment: "Plan task note on a bot game.")
+        case .openingPrinciple: String(localized: "Watch for opening basics.", bundle: .module, comment: "Plan task note on a bot game.")
+        }
+    }
+
     static func puzzleDetail(_ motif: Motif) -> String {
         switch motif {
-        case .hangingPiece: "Spot the piece nobody guards."
-        case .allowedFork: "One move, two targets."
-        case .missedCapture: "Take what's free, check what's guarded."
-        case .allowedMate: "See the mate coming before it lands."
-        case .missedMate: "Finish the game when it's there."
-        case .openingPrinciple: "Develop first, queen later."
+        case .hangingPiece: String(localized: "Spot the piece nobody guards.", bundle: .module)
+        case .allowedFork: String(localized: "One move, two targets.", bundle: .module)
+        case .missedCapture: String(localized: "Take what's free, check what's guarded.", bundle: .module)
+        case .allowedMate: String(localized: "See the mate coming before it lands.", bundle: .module)
+        case .missedMate: String(localized: "Finish the game when it's there.", bundle: .module)
+        case .openingPrinciple: String(localized: "Develop first, queen later.", bundle: .module)
         }
     }
 }

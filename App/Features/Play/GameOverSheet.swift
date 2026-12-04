@@ -42,11 +42,12 @@ struct GameOverSheet: View {
                 chips
                     .padding(.top, DS.Spacing.sm)
                 if session.hasEngineError && session.pendingGradeCount > 0 {
-                    InlineErrorRow(message: "Analysis stopped.", actionTitle: "Retry") { session.retry() }
+                    InlineErrorRow(message: String(localized: "Analysis stopped."), actionTitle: String(localized: "Retry")) { session.retry() }
                         .padding(.top, DS.Spacing.m)
                 }
                 if saveFailed {
-                    InlineErrorRow(message: "Couldn't save this game.", actionTitle: "Close anyway",
+                    InlineErrorRow(message: String(localized: "Couldn't save this game."),
+                                   actionTitle: String(localized: "Close anyway"),
                                    action: onCloseWithoutSaving)
                         .padding(.top, DS.Spacing.m)
                 }
@@ -77,7 +78,7 @@ struct GameOverSheet: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: 0) {
-            PlayerColumn(avatar: tier.avatarAsset, name: "You", detail: tier.name, detailIsNumber: false,
+            PlayerColumn(avatar: tier.avatarAsset, name: String(localized: "You"), detail: tier.name, detailIsNumber: false,
                          isWinner: model.outcome == .won)
             VStack(spacing: DS.Spacing.xs) {
                 Text(score)
@@ -118,14 +119,7 @@ struct GameOverSheet: View {
     }
 
     /// One line that says who won and how: "You won by checkmate", "You resigned".
-    private var reason: String {
-        let how = model.endReason.lowercased()
-        switch model.outcome {
-        case .won: return "You won by \(how)"
-        case .lost: return how == "you resigned" ? "You resigned" : "\(model.bot.name) won by \(how)"
-        case .draw, nil: return "Draw by \(how)"
-        }
-    }
+    private var reason: String { model.resultLine }
 
     // MARK: Accuracy and move classes
 
@@ -146,9 +140,12 @@ struct GameOverSheet: View {
 
     private var accuracyLabel: String {
         func text(_ value: Double?) -> String {
-            value.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "not ready"
+            value.map { $0.formatted(.number.precision(.fractionLength(1))) }
+                ?? String(localized: "not ready", comment: "Accuracy not computed yet (VoiceOver)")
         }
-        return "Accuracy: you \(text(model.summaryAccuracy(for: user))), \(model.bot.name) \(text(model.summaryAccuracy(for: user.opposite)))"
+        let mine = text(model.summaryAccuracy(for: user))
+        let bots = text(model.summaryAccuracy(for: user.opposite))
+        return String(localized: "Accuracy: you \(mine), \(model.bot.name) \(bots)")
     }
 
     private var chips: some View {
@@ -189,8 +186,8 @@ struct GameOverSheet: View {
         VStack(spacing: DS.Spacing.sm) {
             PrimaryButton(title: reviewTitle, action: onReview)
             HStack(spacing: DS.Spacing.sm) {
-                SecondaryButton(title: "Rematch", action: onRematch)
-                SecondaryButton(title: "New bot", action: onNewBot)
+                SecondaryButton(title: String(localized: "Rematch"), action: onRematch)
+                SecondaryButton(title: String(localized: "New bot"), action: onNewBot)
             }
         }
         .disabled(model.isSaving || isOpeningReview)
@@ -202,8 +199,9 @@ struct GameOverSheet: View {
     }
 
     private var reviewTitle: String {
-        guard isOpeningReview, let progress = model.summaryProgress else { return "Review game" }
-        return "Analysing… \(Int((progress * 100).rounded()))%"
+        guard isOpeningReview, let progress = model.summaryProgress else { return String(localized: "Review game") }
+        let percent = Int((progress * 100).rounded()).formatted(.percent)
+        return String(localized: "Analysing… \(percent)")
     }
 }
 

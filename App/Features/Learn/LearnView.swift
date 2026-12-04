@@ -167,13 +167,27 @@ struct LearnView: View {
     }
 
     /// The Icons8 piece glyph that says what the lesson is about.
+    /// Lessons whose subject is one piece show it (keyed by id: titles are translated).
+    /// Generated from the English titles in lessons.json; a new lesson falls back to its track.
+    private static let pieceGlyphs: [String: String] = [
+        "opening-queens-gambit": "piece-queen",
+        "opening-qgd": "piece-queen",
+        "endgame-kq-vs-k": "piece-queen",
+        "endgame-kr-vs-k": "piece-rook",
+        "endgame-kp-vs-k-opposition": "piece-pawn",
+        "endgame-two-rooks-mate": "piece-rook",
+        "endgame-two-bishops-mate": "piece-bishop",
+        "endgame-connected-passers": "piece-pawn",
+        "endgame-wrong-bishop-draw": "piece-rook",
+        "endgame-rook-pawn-draw": "piece-rook",
+        "mate-two-rook-ladder": "piece-rook",
+        "mate-queen-king-box": "piece-queen",
+        "mate-corner-queen": "piece-queen",
+        "mate-pillsbury": "piece-rook",
+    ]
+
     static func glyph(for lesson: Lesson) -> String {
-        let t = lesson.title.lowercased()
-        if t.contains("queen") { return "piece-queen" }
-        if t.contains("rook") { return "piece-rook" }
-        if t.contains("bishop") { return "piece-bishop" }
-        if t.contains("knight") { return "piece-knight" }
-        if t.contains("pawn") { return "piece-pawn" }
+        if let glyph = pieceGlyphs[lesson.id] { return glyph }
         switch lesson.track {
         case .openings: return lesson.userColor == .white ? "piece-knight" : "piece-pawn"
         case .endgames: return "piece-king"
@@ -194,9 +208,9 @@ private struct UnitBanner: View {
 
     private var subtitle: String {
         switch track {
-        case .openings: "Start games the way strong players do"
-        case .endgames: "Turn an extra piece into a win"
-        case .checkmates: "The patterns that finish games"
+        case .openings: String(localized: "Start games the way strong players do")
+        case .endgames: String(localized: "Turn an extra piece into a win")
+        case .checkmates: String(localized: "The patterns that finish games")
         }
     }
 
@@ -317,10 +331,10 @@ private struct LessonToken: View {
 
     private var label: String {
         switch state {
-        case .done: "Done"
-        case .current: "Next lesson"
-        case .open, .later: "Lesson"
-        case .locked: "Pro lesson"
+        case .done: String(localized: "Done")
+        case .current: String(localized: "Next lesson")
+        case .open, .later: String(localized: "Lesson")
+        case .locked: String(localized: "Pro lesson")
         }
     }
 }
@@ -407,12 +421,19 @@ private struct LessonPopover: View {
     let onStart: () -> Void
 
     private var meta: String {
-        let side = lesson.userColor == .white ? "White" : "Black"
+        let white = lesson.userColor == .white
         switch lesson.goal {
-        case .line: return "Lesson \(number) · play as \(side) · \(lesson.steps.filter { $0.side == .user }.count) moves"
-        case .mate: return "Lesson \(number) · mate in one"
-        case .win: return "Lesson \(number) · checkmate as \(side)"
-        case .draw: return "Lesson \(number) · hold the draw"
+        case .line:
+            let moves = lesson.steps.filter { $0.side == .user }.count
+            return white
+                ? String(localized: "Lesson \(number) · play as White · \(moves) moves")
+                : String(localized: "Lesson \(number) · play as Black · \(moves) moves")
+        case .mate: return String(localized: "Lesson \(number) · mate in one")
+        case .win:
+            return white
+                ? String(localized: "Lesson \(number) · checkmate as White")
+                : String(localized: "Lesson \(number) · checkmate as Black")
+        case .draw: return String(localized: "Lesson \(number) · hold the draw")
         }
     }
 
@@ -445,14 +466,25 @@ private struct BossPopover: View {
     let cleared: Bool
     let onPlay: () -> Void
 
+    /// A whole sentence per unit (the track's name changes form inside a sentence).
+    private var lockedLine: String {
+        switch track {
+        case .openings: String(localized: "Finish every openings lesson to see who it is.")
+        case .endgames: String(localized: "Finish every endgames lesson to see who it is.")
+        case .checkmates: String(localized: "Finish every checkmate patterns lesson to see who it is.")
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.s) {
             Text(unlocked ? "Boss: \(bot.name)" : "A boss waits here")
                 .font(.system(size: 19, weight: .heavy))
                 .foregroundStyle(DS.Color.text)
             Text(unlocked
-                 ? (cleared ? "Beaten. The unit is clear. Play again any time." : "Beat \(bot.name) (\(bot.elo)) with what this unit taught you to clear it.")
-                 : "Finish every \(track.title.lowercased()) lesson to see who it is.")
+                 ? (cleared ? String(localized: "Beaten. The unit is clear. Play again any time.")
+                            : String(localized: "Beat \(bot.name) (\(bot.elo)) with what this unit taught you to clear it.",
+                                     comment: "Bot name, then its rating"))
+                 : lockedLine)
                 .font(DS.Font.subheadline)
                 .foregroundStyle(DS.Color.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

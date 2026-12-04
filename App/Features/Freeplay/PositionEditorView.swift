@@ -46,7 +46,7 @@ struct PositionEditorView: View {
                     tray
                     settings
                     message
-                    PrimaryButton(title: "Analyse this position") {
+                    PrimaryButton(title: String(localized: "Analyse this position")) {
                         onAnalyse(setup.fen)
                         dismiss()
                     }
@@ -120,7 +120,7 @@ struct PositionEditorView: View {
                     .opacity(trayDrag?.piece == piece ? 0.35 : 1)
                     .gesture(trayGesture(piece))
                     .accessibilityElement()
-                    .accessibilityLabel("\(color == .white ? "White" : "Black") \(PromotionPicker.name(kind).lowercased())")
+                    .accessibilityLabel(PromotionPicker.name(kind, color: color))
                     .accessibilityAddTraits(tool == .piece(piece) ? [.isButton, .isSelected] : .isButton)
                     .accessibilityAction { select(.piece(piece)) }
             }
@@ -177,20 +177,22 @@ struct PositionEditorView: View {
             castlingRow(.white)
             castlingRow(.black)
             HStack(spacing: DS.Spacing.s) {
-                quietButton("Clear board") { setup = .empty }
-                quietButton("Start position") { setup = .start }
+                quietButton(String(localized: "Clear board")) { setup = .empty }
+                quietButton(String(localized: "Start position")) { setup = .start }
             }
         }
     }
 
     private func castlingRow(_ color: Piece.Color) -> some View {
         HStack(spacing: DS.Spacing.s) {
-            Text("\(color == .white ? "White" : "Black") can castle")
+            Text(color == .white ? String(localized: "White can castle") : String(localized: "Black can castle"))
                 .font(DS.Font.subheadline)
                 .foregroundStyle(DS.Color.textSecondary)
             Spacer(minLength: DS.Spacing.s)
-            castlingChip(color == .white ? .whiteKingside : .blackKingside, title: "Kingside")
-            castlingChip(color == .white ? .whiteQueenside : .blackQueenside, title: "Queenside")
+            castlingChip(color == .white ? .whiteKingside : .blackKingside,
+                         title: String(localized: "Kingside", comment: "Castling side"))
+            castlingChip(color == .white ? .whiteQueenside : .blackQueenside,
+                         title: String(localized: "Queenside", comment: "Castling side"))
         }
     }
 
@@ -212,8 +214,18 @@ struct PositionEditorView: View {
         .buttonStyle(.plain)
         .disabled(!available)
         .opacity(available ? 1 : 0.3)
-        .accessibilityLabel("\(right.color == .white ? "White" : "Black") castles \(title.lowercased())")
+        .accessibilityLabel(Self.spoken(right))
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// "White castles kingside": one phrase per right, so each language can word it whole.
+    private static func spoken(_ right: CastlingRight) -> String {
+        switch right {
+        case .whiteKingside: String(localized: "White castles kingside")
+        case .whiteQueenside: String(localized: "White castles queenside")
+        case .blackKingside: String(localized: "Black castles kingside")
+        case .blackQueenside: String(localized: "Black castles queenside")
+        }
     }
 
     private func quietButton(_ title: String, action: @escaping () -> Void) -> some View {
@@ -236,7 +248,8 @@ struct PositionEditorView: View {
                     .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
                 Text(problem.message).foregroundStyle(DS.Color.text)
             } else {
-                Text(tool == nil ? "Pick a piece below, then tap a square." : "Ready to analyse.")
+                Text(tool == nil ? String(localized: "Pick a piece below, then tap a square.")
+                                 : String(localized: "Ready to analyse."))
                     .foregroundStyle(DS.Color.textSecondary)
             }
             Spacer(minLength: 0)

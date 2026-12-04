@@ -132,7 +132,7 @@ public struct LessonPlayer: Sendable, Equatable {
         switch Rules.state(fen: fen, history: played, startFen: lesson.startFen) {
         case .checkmate(let winner):
             status = winner == lesson.userColor && lesson.goal == .win
-                ? .completed : .failed(reason: winner == lesson.userColor ? "Checkmate, but this one is a draw to hold." : "Checkmated.")
+                ? .completed : .failed(reason: winner == lesson.userColor ? String(localized: "Checkmate, but this one is a draw to hold.", bundle: .module) : String(localized: "Checkmated.", bundle: .module))
         case .stalemate, .insufficientMaterial, .threefold, .fiftyMove:
             status = lesson.goal == .draw ? .completed : .failed(reason: drawReason)
         case .active, .check:
@@ -142,11 +142,11 @@ public struct LessonPlayer: Sendable, Equatable {
 
     private var drawReason: String {
         switch Rules.state(fen: fen, history: played, startFen: lesson.startFen) {
-        case .stalemate: "Stalemate: the game is drawn."
-        case .insufficientMaterial: "Not enough material left to mate."
-        case .threefold: "Draw by repetition."
-        case .fiftyMove: "Draw by the fifty-move rule."
-        default: "The game is drawn."
+        case .stalemate: String(localized: "Stalemate: the game is drawn.", bundle: .module)
+        case .insufficientMaterial: String(localized: "Not enough material left to mate.", bundle: .module)
+        case .threefold: String(localized: "Draw by repetition.", bundle: .module)
+        case .fiftyMove: String(localized: "Draw by the fifty-move rule.", bundle: .module)
+        default: String(localized: "The game is drawn.", bundle: .module)
         }
     }
 

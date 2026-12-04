@@ -39,12 +39,31 @@ struct PromotionPicker: View {
 
     static func name(_ kind: Piece.Kind) -> String {
         switch kind {
-        case .queen: "Queen"
-        case .rook: "Rook"
-        case .bishop: "Bishop"
-        case .knight: "Knight"
-        case .king: "King"
-        case .pawn: "Pawn"
+        case .queen: String(localized: "Queen", comment: "Chess piece")
+        case .rook: String(localized: "Rook", comment: "Chess piece")
+        case .bishop: String(localized: "Bishop", comment: "Chess piece")
+        case .knight: String(localized: "Knight", comment: "Chess piece")
+        case .king: String(localized: "King", comment: "Chess piece")
+        case .pawn: String(localized: "Pawn", comment: "Chess piece")
+        }
+    }
+
+    /// "White queen": the colour and the piece as one phrase (not glued from two words, so
+    /// each language can inflect and order them). Used by VoiceOver labels.
+    static func name(_ kind: Piece.Kind, color: Piece.Color) -> String {
+        switch (color, kind) {
+        case (.white, .king): String(localized: "White king")
+        case (.white, .queen): String(localized: "White queen")
+        case (.white, .rook): String(localized: "White rook")
+        case (.white, .bishop): String(localized: "White bishop")
+        case (.white, .knight): String(localized: "White knight")
+        case (.white, .pawn): String(localized: "White pawn")
+        case (.black, .king): String(localized: "Black king")
+        case (.black, .queen): String(localized: "Black queen")
+        case (.black, .rook): String(localized: "Black rook")
+        case (.black, .bishop): String(localized: "Black bishop")
+        case (.black, .knight): String(localized: "Black knight")
+        case (.black, .pawn): String(localized: "Black pawn")
         }
     }
 

@@ -50,9 +50,9 @@ public func playerRating(platform: Int?, games: [RatedGame]) -> Int? {
 
 /// Rating milestones (web levels, web-rules.md "Engine strength").
 public let ratingMilestones: [(elo: Int, name: String)] = [
-    (600, "Beginner I"), (800, "Beginner II"), (1000, "Novice I"), (1200, "Novice II"),
-    (1320, "Club I"), (1500, "Club II"), (1700, "Strong I"), (1900, "Strong II"),
-    (2100, "Advanced"), (2300, "Expert"),
+    (600, String(localized: "Beginner I", bundle: .module, comment: "Rating milestone (level) name")), (800, String(localized: "Beginner II", bundle: .module, comment: "Rating milestone (level) name")), (1000, String(localized: "Novice I", bundle: .module, comment: "Rating milestone (level) name")), (1200, String(localized: "Novice II", bundle: .module, comment: "Rating milestone (level) name")),
+    (1320, String(localized: "Club I", bundle: .module, comment: "Rating milestone (level) name")), (1500, String(localized: "Club II", bundle: .module, comment: "Rating milestone (level) name")), (1700, String(localized: "Strong I", bundle: .module, comment: "Rating milestone (level) name")), (1900, String(localized: "Strong II", bundle: .module, comment: "Rating milestone (level) name")),
+    (2100, String(localized: "Advanced", bundle: .module, comment: "Rating milestone (level) name")), (2300, String(localized: "Expert", bundle: .module, comment: "Rating milestone (level) name")),
 ]
 
 /// The first milestone above `estimate`; nil from the top one up.
@@ -90,12 +90,12 @@ public enum RatingTier: Int, CaseIterable, Sendable, Comparable {
 
     public var name: String {
         switch self {
-        case .pawn: "Pawn"
-        case .knight: "Knight"
-        case .bishop: "Bishop"
-        case .rook: "Rook"
-        case .queen: "Queen"
-        case .king: "King"
+        case .pawn: String(localized: "Pawn", bundle: .module, comment: "Rating tier, named after a chess piece")
+        case .knight: String(localized: "Knight", bundle: .module, comment: "Rating tier, named after a chess piece")
+        case .bishop: String(localized: "Bishop", bundle: .module, comment: "Rating tier, named after a chess piece")
+        case .rook: String(localized: "Rook", bundle: .module, comment: "Rating tier, named after a chess piece")
+        case .queen: String(localized: "Queen", bundle: .module, comment: "Rating tier, named after a chess piece")
+        case .king: String(localized: "King", bundle: .module, comment: "Rating tier, named after a chess piece")
         }
     }
 
@@ -169,36 +169,36 @@ public extension Motif {
     /// A beginner's name for the habit.
     var title: String {
         switch self {
-        case .hangingPiece: "Leaving pieces undefended"
-        case .missedMate: "Missing checkmates"
-        case .allowedMate: "Allowing checkmate"
-        case .allowedFork: "Walking into forks"
-        case .missedCapture: "Missing free captures"
-        case .openingPrinciple: "Queen out too early"
+        case .hangingPiece: String(localized: "Leaving pieces undefended", bundle: .module)
+        case .missedMate: String(localized: "Missing checkmates", bundle: .module)
+        case .allowedMate: String(localized: "Allowing checkmate", bundle: .module)
+        case .allowedFork: String(localized: "Walking into forks", bundle: .module)
+        case .missedCapture: String(localized: "Missing free captures", bundle: .module)
+        case .openingPrinciple: String(localized: "Queen out too early", bundle: .module)
         }
     }
 
     /// The habit said to the player: "You leave pieces undefended".
     var headline: String {
         switch self {
-        case .hangingPiece: "You leave pieces undefended"
-        case .missedMate: "You miss checkmates"
-        case .allowedMate: "You allow checkmates"
-        case .allowedFork: "You walk into forks"
-        case .missedCapture: "You miss free captures"
-        case .openingPrinciple: "You bring the queen out early"
+        case .hangingPiece: String(localized: "You leave pieces undefended", bundle: .module)
+        case .missedMate: String(localized: "You miss checkmates", bundle: .module)
+        case .allowedMate: String(localized: "You allow checkmates", bundle: .module)
+        case .allowedFork: String(localized: "You walk into forks", bundle: .module)
+        case .missedCapture: String(localized: "You miss free captures", bundle: .module)
+        case .openingPrinciple: String(localized: "You bring the queen out early", bundle: .module)
         }
     }
 
     /// One sentence on what to do about it.
     var advice: String {
         switch self {
-        case .hangingPiece: "Before you let go of a piece, check that it is protected on its new square."
-        case .missedMate: "When the enemy king is short of squares, look at every check first."
-        case .allowedMate: "Before each move, ask which checks your opponent will have next."
-        case .allowedFork: "Watch for knight and queen moves that could attack two of your pieces at once."
-        case .missedCapture: "Each turn, look at what you can take before anything else."
-        case .openingPrinciple: "In the first moves, develop knights and bishops before the queen."
+        case .hangingPiece: String(localized: "Before you let go of a piece, check that it is protected on its new square.", bundle: .module)
+        case .missedMate: String(localized: "When the enemy king is short of squares, look at every check first.", bundle: .module)
+        case .allowedMate: String(localized: "Before each move, ask which checks your opponent will have next.", bundle: .module)
+        case .allowedFork: String(localized: "Watch for knight and queen moves that could attack two of your pieces at once.", bundle: .module)
+        case .missedCapture: String(localized: "Each turn, look at what you can take before anything else.", bundle: .module)
+        case .openingPrinciple: String(localized: "In the first moves, develop knights and bishops before the queen.", bundle: .module)
         }
     }
 }

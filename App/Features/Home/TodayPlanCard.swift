@@ -34,7 +34,7 @@ struct TodayPlanCard: View {
         let current = steps.first { !isDone($0) }
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                ScreenSectionTitle("Today's plan")
+                ScreenSectionTitle(String(localized: "Today's plan"))
                 Spacer()
                 if let plan = plans.first?.plan, let i = plan.dayIndex(on: .now) {
                     Text("Day \(i + 1) of \(plan.days.count)")
@@ -75,7 +75,8 @@ struct TodayPlanCard: View {
         let weekGame = plan.days.flatMap(\.tasks).first { $0.kind == .play }
         let play = tasks.first { $0.kind == .play }
             ?? weekGame.map { PlanTask(id: "boss-\(i)", kind: .play, title: $0.title, detail: $0.detail, botId: $0.botId) }
-            ?? PlanTask(id: "boss-\(boss.id)", kind: .play, title: "Play \(boss.name)", detail: "Next on the ladder", botId: boss.id)
+            ?? PlanTask(id: "boss-\(boss.id)", kind: .play, title: String(localized: "Play \(boss.name)"),
+                        detail: String(localized: "Next on the ladder"), botId: boss.id)
         let practice = tasks.filter { $0.kind != .play }.prefix(2)
         return practice.isEmpty ? defaults : Array(practice) + [play]
     }
@@ -84,14 +85,15 @@ struct TodayPlanCard: View {
     private var defaultTasks: [PlanTask] {
         var tasks: [PlanTask] = []
         if let daily = PuzzleBank.daily(for: .now) {
-            tasks.append(PlanTask(id: "default-daily", kind: .puzzles, title: "Daily puzzle",
-                                  detail: "One puzzle a day", puzzleIds: [daily.id]))
+            tasks.append(PlanTask(id: "default-daily", kind: .puzzles, title: String(localized: "Daily puzzle"),
+                                  detail: String(localized: "One puzzle a day"), puzzleIds: [daily.id]))
         }
         let done = Set(lessons.map(\.lessonId))
         if let next = LessonTrack.allCases.lazy.compactMap({ LessonLibrary.lessons(in: $0).first { !done.contains($0.id) } }).first {
-            tasks.append(PlanTask(id: "default-lesson", kind: .lesson, title: next.title, detail: "Lesson", lessonId: next.id))
+            tasks.append(PlanTask(id: "default-lesson", kind: .lesson, title: next.title, detail: String(localized: "Lesson"), lessonId: next.id))
         }
-        tasks.append(PlanTask(id: "default-play", kind: .play, title: "Play \(nextBot.name)", detail: "Next on the ladder", botId: nextBot.id))
+        tasks.append(PlanTask(id: "default-play", kind: .play, title: String(localized: "Play \(nextBot.name)"),
+                              detail: String(localized: "Next on the ladder"), botId: nextBot.id))
         return tasks
     }
 
@@ -100,7 +102,7 @@ struct TodayPlanCard: View {
         guard let first = steps.first else { return nil }
         let start = first.title.prefix(1).lowercased() + first.title.dropFirst()
         if let boss = steps.last, boss.kind == .play, let bot = Bot.all.first(where: { $0.id == boss.botId }), steps.count > 1 {
-            return "\(start), then **\(bot.name)**"
+            return String(localized: "\(String(start)), then **\(bot.name)**", comment: "Today's first step (lowercase), then the bot to play")
         }
         return String(start)
     }
@@ -135,7 +137,7 @@ struct TodayPlanCard: View {
         case .puzzles:
             if remaining == 0 { paywall = .unlimitedPuzzles; return }
             let puzzles = task.puzzleIds.compactMap(PuzzleBank.puzzle(id:)).prefix(remaining ?? .max)
-            session = PuzzleSessionSetup(kind: .practice, title: task.motif?.shortName ?? "Puzzles", puzzles: Array(puzzles),
+            session = PuzzleSessionSetup(kind: .practice, title: task.motif?.shortName ?? String(localized: "Puzzles"), puzzles: Array(puzzles),
                                          theme: task.motif.flatMap { PuzzleBank.themes(for: $0).first })
         case .ownMistakes:
             if remaining == 0 { paywall = .unlimitedPuzzles; return }
@@ -143,7 +145,7 @@ struct TodayPlanCard: View {
             let own = PuzzlesView.blunderPuzzles(from: games).filter { !done.contains($0.id) }
             let queue = Array(own.prefix(min(max(1, task.count), remaining ?? .max)))
             guard !queue.isEmpty else { return }
-            session = PuzzleSessionSetup(kind: .review, title: "Your mistakes", puzzles: queue,
+            session = PuzzleSessionSetup(kind: .review, title: String(localized: "Your mistakes"), puzzles: queue,
                                          sources: Dictionary(queue.map { ($0.id, "blunder") }, uniquingKeysWith: { a, _ in a }))
         case .lesson:
             guard let id = task.lessonId, let l = LessonLibrary.lesson(id: id) else { return }
@@ -258,8 +260,16 @@ struct StepToken: View {
             withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { pulse = true }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(task.title), \(state == .done ? "done" : state == .current ? "next up" : "later")")
+        .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var accessibilityText: String {
+        switch state {
+        case .done: String(localized: "\(task.title), done", comment: "Plan step, then its state")
+        case .current: String(localized: "\(task.title), next up", comment: "Plan step, then its state")
+        case .next: String(localized: "\(task.title), later", comment: "Plan step, then its state")
+        }
     }
 
     @ViewBuilder

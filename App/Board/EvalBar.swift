@@ -28,7 +28,8 @@ struct EvalBar: View {
 
     static func spoken(_ cp: Double) -> String {
         let pawns = (abs(cp) / 100).formatted(.number.precision(.fractionLength(1)))
-        if abs(cp) < 5 { return "Equal" }
-        return "\(cp > 0 ? "White" : "Black") better by \(pawns)"
+        if abs(cp) < 5 { return String(localized: "Equal", comment: "VoiceOver: the evaluation is level") }
+        return cp > 0 ? String(localized: "White better by \(pawns)", comment: "VoiceOver: evaluation in pawns")
+                      : String(localized: "Black better by \(pawns)", comment: "VoiceOver: evaluation in pawns")
     }
 }

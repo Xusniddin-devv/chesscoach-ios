@@ -5,9 +5,9 @@ public enum LessonTrack: String, Codable, Sendable, CaseIterable {
 
     public var title: String {
         switch self {
-        case .openings: "Openings"
-        case .endgames: "Endgames"
-        case .checkmates: "Checkmate patterns"
+        case .openings: String(localized: "Openings", bundle: .module, comment: "Lesson track name")
+        case .endgames: String(localized: "Endgames", bundle: .module, comment: "Lesson track name")
+        case .checkmates: String(localized: "Checkmate patterns", bundle: .module, comment: "Lesson track name")
         }
     }
 }
@@ -72,6 +72,13 @@ public enum LessonLibrary {
         return rows.count
     }
 
+    /// lessons.json text stays English; the English is the catalog key, looked up at load
+    /// (falls back to the English when there is no translation). `scripts/lesson-strings.py`
+    /// lists every such key.
+    static func localized(_ english: String) -> String {
+        english.isEmpty ? english : String(localized: String.LocalizationValue(english), bundle: .module)
+    }
+
     struct Row: Decodable {
         struct Step: Decodable {
             var san: String?
@@ -97,10 +104,11 @@ public enum LessonLibrary {
                       let applied = Rules.apply(uci: uci, to: fen) else { return nil }
                 let mover: Piece.Color = fen.split(separator: " ").dropFirst().first == "b" ? .black : .white
                 resolved.append(LessonStep(uci: uci, san: applied.san, side: mover == user ? .user : .auto,
-                                           explanation: step.note))
+                                           explanation: LessonLibrary.localized(step.note)))
                 fen = applied.fenAfter
             }
-            return Lesson(id: id, track: track, title: title, summary: summary, startFen: startFen,
+            return Lesson(id: id, track: track, title: LessonLibrary.localized(title),
+                          summary: LessonLibrary.localized(summary), startFen: startFen,
                           userColor: user, goal: goal, steps: resolved)
         }
     }

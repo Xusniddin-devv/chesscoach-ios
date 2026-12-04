@@ -45,8 +45,8 @@ struct ReviewView: View {
     }
 
     private var title: String {
-        guard let model else { return "Review" }
-        return "vs \(model.botName)"
+        guard let model else { return String(localized: "Review", comment: "Screen title: game review") }
+        return String(localized: "vs \(model.botName)", comment: "Review title: the opponent's name")
     }
 
     /// "You 50.6 · Rookie Ron 91.6" once the game is analysed (accuracy in the header, plain
@@ -56,7 +56,8 @@ struct ReviewView: View {
         let user = model.snapshot.userColor
         if let mine = model.accuracy(for: user), let theirs = model.accuracy(for: user.opposite) {
             let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
-            return "You \(mine.formatted(format)) · \(model.botName) \(theirs.formatted(format))"
+            return String(localized: "You \(mine.formatted(format)) · \(model.botName) \(theirs.formatted(format))",
+                          comment: "Accuracy of both players")
         }
         return model.openingName ?? model.snapshot.date.formatted(date: .abbreviated, time: .omitted)
     }
@@ -134,9 +135,9 @@ struct ReviewView: View {
     private func accessory(_ model: ReviewModel) -> BoardStatusAccessory? {
         if let progress = model.analysisProgress { return .progress(progress) }
         if model.analysisFailed {
-            return .action("Retry") { Task { await model.start() } }
+            return .action(String(localized: "Retry")) { Task { await model.start() } }
         }
-        if model.isInBranch && model.grader.hasError { return .action("Retry", model.grader.retry) }
+        if model.isInBranch && model.grader.hasError { return .action(String(localized: "Retry"), model.grader.retry) }
         return nil
     }
 
@@ -146,27 +147,27 @@ struct ReviewView: View {
         GameActionBar {
             // Inside a tried line the first action leads back to the game.
             if model.isInBranch {
-                GameAction(title: "Game", icon: "return") { withAnimation(.snappy) { model.exitBranch() } }
+                GameAction(title: String(localized: "Game", comment: "Back to the game from a tried line"), icon: "return") { withAnimation(.snappy) { model.exitBranch() } }
                     .accessibilityLabel("Back to game")
             } else {
-                GameAction(title: "Moves", icon: "moves") { showingMoves = true }
+                GameAction(title: String(localized: "Moves", comment: "Open the move list"), icon: "moves") { showingMoves = true }
                     .disabled(model.snapshot.moves.isEmpty)
             }
             // Guessing scores against the saved analysis: there once the game is analysed.
-            GameAction(title: "Guess", icon: "guess") { if full { guessing = true } else { paywall = .guessTheMove } }
+            GameAction(title: String(localized: "Guess", comment: "Guess the move mode"), icon: "guess") { if full { guessing = true } else { paywall = .guessTheMove } }
                 .disabled(model.analysis == nil || model.snapshot.moves.isEmpty)
                 .accessibilityLabel("Guess the move")
-            GameAction(title: "Best", icon: "hint", isOn: full && model.showsBest && model.canShowBest) {
+            GameAction(title: String(localized: "Best", comment: "Show the best move"), icon: "hint", isOn: full && model.showsBest && model.canShowBest) {
                 guard full else { paywall = .fullReview; return }
                 withAnimation(.snappy) { model.showsBest.toggle() }
             }
             .disabled(!model.canShowBest)
-            .accessibilityLabel(model.showsBest ? "Hide best move" : "Show best move")
-            GameAction(title: "Back", icon: "back") { withAnimation(.snappy) { model.step(-1) } }
+            .accessibilityLabel(model.showsBest ? String(localized: "Hide best move") : String(localized: "Show best move"))
+            GameAction(title: String(localized: "Back", comment: "Step one move back"), icon: "back") { withAnimation(.snappy) { model.step(-1) } }
                 .disabled(!model.canStepBack)
-            GameAction(title: "Forward", icon: "forward") { withAnimation(.snappy) { model.step(1) } }
+            GameAction(title: String(localized: "Forward", comment: "Step one move forward"), icon: "forward") { withAnimation(.snappy) { model.step(1) } }
                 .disabled(!model.canStepForward)
-            GameAction(title: "Flip", icon: "flip") { withAnimation(.snappy) { model.flip() } }
+            GameAction(title: String(localized: "Flip", comment: "Flip the board"), icon: "flip") { withAnimation(.snappy) { model.flip() } }
         }
     }
 }

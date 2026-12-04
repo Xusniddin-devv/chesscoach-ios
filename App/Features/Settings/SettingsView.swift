@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import StoreKit
+import UIKit
 import ChessCore
 
 /// Settings: play defaults, feedback, Coach Pro, about (licenses, source), data.
@@ -31,6 +32,7 @@ struct SettingsView: View {
     @State private var importing = false
     @State private var confirmingUnlink = false
     @State private var showingLicenses = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         ScrollView {
@@ -63,7 +65,7 @@ struct SettingsView: View {
         .fullScreenCover(isPresented: $importing) {
             OnboardingFlow(reimport: true) { importing = false }
         }
-        .confirmationDialog("Unlink \(linkedTitle)?", isPresented: $confirmingUnlink, titleVisibility: .visible) {
+        .confirmationDialog(unlinkTitle, isPresented: $confirmingUnlink, titleVisibility: .visible) {
             Button("Unlink", role: .destructive) { GameAutoSync.unlink(in: context) }
         } message: {
             Text("New games stop syncing. The games already here, and your rating, stay.")
@@ -82,41 +84,41 @@ struct SettingsView: View {
         profiles.first.flatMap { $0.importPlatform != nil && !$0.username.isEmpty ? $0 : nil }
     }
 
-    private var linkedTitle: String {
-        guard let linked, let platform = linked.importPlatform else { return "account" }
-        return "\(linked.username) on \(platform.title)"
+    private var unlinkTitle: String {
+        guard let linked, let platform = linked.importPlatform else { return String(localized: "Unlink account?") }
+        return String(localized: "Unlink \(linked.username) on \(platform.title)?", comment: "Username, then chess.com or Lichess")
     }
 
     private var gamesFooter: String {
         guard let platform = linked?.importPlatform else {
-            return "Reads your latest 20 chess.com or Lichess games and builds a new week of training."
+            return String(localized: "Reads your latest 20 chess.com or Lichess games and builds a new week of training.")
         }
         return entitlements.isPro && autoSync
-            ? "New \(platform.title) games arrive on their own and are analysed in the background. Pull down on Home to check now. Only your public username is sent."
-            : "Change account reads the latest 20 games of another chess.com or Lichess account."
+            ? String(localized: "New \(platform.title) games arrive on their own and are analysed in the background. Pull down on Home to check now. Only your public username is sent.")
+            : String(localized: "Change account reads the latest 20 games of another chess.com or Lichess account.")
     }
 
     private var games: some View {
-        SettingsGroup("Your games", footer: gamesFooter) {
+        SettingsGroup(String(localized: "Your games"), footer: gamesFooter) {
             if let linked, let platform = linked.importPlatform {
-                SettingsRow("Linked account", detail: "\(platform.title) · \(linked.username)")
+                SettingsRow(String(localized: "Linked account"), detail: "\(platform.title) · \(linked.username)")
                 ProGate(.autoSync) {
-                    SettingsToggle("Auto-sync games", isOn: $autoSync)
+                    SettingsToggle(String(localized: "Auto-sync games"), isOn: $autoSync)
                 } locked: {
-                    UpgradeButton(.autoSync) { SettingsLinkLabel(title: "Auto-sync games", value: "Pro") }
+                    UpgradeButton(.autoSync) { SettingsLinkLabel(title: String(localized: "Auto-sync games"), value: proBadge) }
                 }
             }
             // The first import (onboarding) is free; importing again is Pro.
-            let title = linked == nil ? "Import games" : "Change account"
+            let title = linked == nil ? String(localized: "Import games") : String(localized: "Change account")
             ProGate(.gameImport) {
                 Button { importing = true } label: { SettingsLinkLabel(title: title) }
                     .buttonStyle(.plain)
             } locked: {
-                UpgradeButton(.gameImport) { SettingsLinkLabel(title: title, value: "Pro") }
+                UpgradeButton(.gameImport) { SettingsLinkLabel(title: title, value: proBadge) }
             }
             if linked != nil {
                 Button { confirmingUnlink = true } label: {
-                    SettingsLinkLabel(title: "Unlink account", kind: .action, color: DS.Color.textSecondary)
+                    SettingsLinkLabel(title: String(localized: "Unlink account"), kind: .action, color: DS.Color.textSecondary)
                 }
                 .buttonStyle(.plain)
             }
@@ -124,8 +126,8 @@ struct SettingsView: View {
     }
 
     private var play: some View {
-        SettingsGroup("Play") {
-            SettingsRow("Default mode") {
+        SettingsGroup(String(localized: "Play")) {
+            SettingsRow(String(localized: "Default mode")) {
                 Picker("Default mode", selection: $defaultMode) {
                     Text("Training").tag(PlayMode.training)
                     Text("Silent").tag(PlayMode.silent)
@@ -134,7 +136,7 @@ struct SettingsView: View {
                 .frame(width: 176)
                 .labelsHidden()
             }
-            SettingsRow("Show moves as") {
+            SettingsRow(String(localized: "Show moves as")) {
                 Picker("Show moves as", selection: wording) {
                     ForEach(Pref.Wording.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -142,7 +144,7 @@ struct SettingsView: View {
                 .frame(width: 176)
                 .labelsHidden()
             }
-            SettingsToggle("Board coordinates", isOn: $coordinates)
+            SettingsToggle(String(localized: "Board coordinates"), isOn: $coordinates)
         }
     }
 
@@ -154,27 +156,29 @@ struct SettingsView: View {
     }
 
     private var feedback: some View {
-        SettingsGroup("Feedback", footer: "Hold the mic in a game and say a move, like “knight to f3”. Speech is recognised on this iPhone and never leaves it.") {
-            SettingsToggle("Sounds", isOn: $sound)
-            SettingsToggle("Haptics", isOn: $haptics)
-            SettingsToggle("Voice moves", isOn: $voice)
+        SettingsGroup(String(localized: "Feedback"),
+                      footer: String(localized: "Hold the mic in a game and say a move, like “knight to f3”. Speech is recognised on this iPhone and never leaves it.",
+                                     comment: "Keep the example move in English: voice moves are recognised in English only.")) {
+            SettingsToggle(String(localized: "Sounds"), isOn: $sound)
+            SettingsToggle(String(localized: "Haptics"), isOn: $haptics)
+            SettingsToggle(String(localized: "Voice moves"), isOn: $voice)
         }
     }
 
     private var pro: some View {
-        SettingsGroup("Coach Pro", footer: restoreNote) {
+        SettingsGroup(String(localized: "Coach Pro"), footer: restoreNote) {
             if entitlements.isPro {
-                SettingsRow("Coach Pro", detail: "Active") { EmptyView() }
-                Button { showingManage = true } label: { SettingsLinkLabel(title: "Manage subscription", kind: .external) }
+                SettingsRow(String(localized: "Coach Pro"), detail: String(localized: "Active", comment: "Subscription status")) { EmptyView() }
+                Button { showingManage = true } label: { SettingsLinkLabel(title: String(localized: "Manage subscription"), kind: .external) }
                     .buttonStyle(.plain)
             } else {
                 Button { showingPaywall = true } label: {
-                    SettingsLinkLabel(title: "Get Coach Pro", kind: .push, color: DS.Color.accent)
+                    SettingsLinkLabel(title: String(localized: "Get Coach Pro"), kind: .push, color: DS.Color.accent)
                 }
                 .buttonStyle(.plain)
             }
             Button(action: restore) {
-                SettingsLinkLabel(title: restoring ? "Restoring…" : "Restore purchases", kind: .action)
+                SettingsLinkLabel(title: restoring ? String(localized: "Restoring…") : String(localized: "Restore purchases"), kind: .action)
             }
             .buttonStyle(.plain)
             .disabled(restoring)
@@ -182,12 +186,19 @@ struct SettingsView: View {
     }
 
     private var about: some View {
-        SettingsGroup("About", footer: "Chess Coach is free software (GPLv3). Powered by Stockfish.") {
-            NavigationLink { LicensesView() } label: { SettingsLinkLabel(title: "Licenses") }
+        SettingsGroup(String(localized: "About"), footer: String(localized: "Chess Coach is free software (GPLv3). Powered by Stockfish.")) {
+            // iOS shows the per-app language picker on the app's page in Settings.
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            } label: {
+                SettingsLinkLabel(title: String(localized: "Language"), value: Self.appLanguage, kind: .external)
+            }
+            .buttonStyle(.plain)
+            NavigationLink { LicensesView() } label: { SettingsLinkLabel(title: String(localized: "Licenses")) }
                 .buttonStyle(.plain)
-            Link(destination: AppInfo.sourceURL) { SettingsLinkLabel(title: "Source code", kind: .external) }
+            Link(destination: AppInfo.sourceURL) { SettingsLinkLabel(title: String(localized: "Source code"), kind: .external) }
                 .buttonStyle(.plain)
-            SettingsRow("Version") {
+            SettingsRow(String(localized: "Version")) {
                 Text(AppInfo.version)
                     .font(DS.Font.body.monospacedDigit())
                     .foregroundStyle(DS.Color.textSecondary)
@@ -196,12 +207,23 @@ struct SettingsView: View {
     }
 
     private var data: some View {
-        SettingsGroup(footer: resetFailed ? "Couldn't delete everything. Try again." : nil) {
+        SettingsGroup(footer: resetFailed ? String(localized: "Couldn't delete everything. Try again.") : nil) {
             Button { confirmingReset = true } label: {
-                SettingsLinkLabel(title: "Reset all data", kind: .action, color: DS.Color.danger)
+                SettingsLinkLabel(title: String(localized: "Reset all data"), kind: .action, color: DS.Color.danger)
             }
             .buttonStyle(.plain)
         }
+    }
+
+    /// The "Pro" value on rows that open the paywall.
+    private var proBadge: String { String(localized: "Pro", comment: "Value on a settings row: the feature needs Coach Pro") }
+
+    /// The language the app runs in, named in that language ("English", "Español").
+    static var appLanguage: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        let locale = Locale(identifier: code)
+        guard let name = locale.localizedString(forLanguageCode: code) else { return code }
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
     }
 
     // MARK: Actions
@@ -212,9 +234,9 @@ struct SettingsView: View {
         Task {
             do {
                 let pro = try await entitlements.restore()
-                restoreNote = pro ? "Coach Pro restored." : "No Coach Pro purchase found on this Apple Account."
+                restoreNote = pro ? String(localized: "Coach Pro restored.") : String(localized: "No Coach Pro purchase found on this Apple Account.")
             } catch {
-                restoreNote = "Couldn't reach the App Store. Try again in a moment."
+                restoreNote = String(localized: "Couldn't reach the App Store. Try again in a moment.")
             }
             restoring = false
         }

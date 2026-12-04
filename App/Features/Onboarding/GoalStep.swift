@@ -17,7 +17,7 @@ struct GoalStep: View {
 
             HStack(spacing: DS.Spacing.s) {
                 ForEach(GoalModel.periods, id: \.self) { m in
-                    PeriodChip(title: m == 12 ? "1 year" : (m == 1 ? "1 month" : "\(m) months"),
+                    PeriodChip(title: m == 12 ? String(localized: "1 year") : (m == 1 ? String(localized: "1 month") : String(localized: "\(m) months")),
                                selected: model.months == m) { model.months = m }
                 }
             }
@@ -25,14 +25,14 @@ struct GoalStep: View {
 
             chanceCard
         } footer: {
-            PrimaryButton(title: "Set my goal", action: onSet)
+            PrimaryButton(title: String(localized: "Set my goal"), action: onSet)
         }
     }
 
     private var coachPose: CoachPose { model.chance >= 60 ? .pleased : (model.chance < 25 ? .thinking : .neutral) }
 
     private var coachText: String {
-        "Pick a target along the players. I'll be honest about the odds."
+        String(localized: "Pick a target along the players. I'll be honest about the odds.")
     }
 
     private var readout: some View {
@@ -54,7 +54,7 @@ struct GoalStep: View {
             HStack(spacing: DS.Spacing.xs) {
                 Text("Top \(Self.percent(model.distribution.topPercent(model.target))) of \(model.platform?.title ?? "chess.com") players")
                     .foregroundStyle(DS.Color.text)
-                Text(verbatim: "· +\(model.target - model.rating) from today")
+                Text("· +\((model.target - model.rating).formatted(.number.grouping(.never))) from today")
                     .foregroundStyle(DS.Color.textSecondary)
             }
             .font(DS.Font.subheadline.monospacedDigit())
@@ -63,7 +63,9 @@ struct GoalStep: View {
     }
 
     static func percent(_ p: Double) -> String {
-        p < 1 ? String(format: "%.1f%%", p) : "\(Int(p.rounded()))%"
+        p < 1
+            ? (p / 100).formatted(.percent.precision(.fractionLength(1)))
+            : (p.rounded() / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 
     private var chanceCard: some View {
@@ -161,7 +163,7 @@ struct DistributionScrubber: View {
             GeometryReader { geo in
                 let w = geo.size.width
                 ZStack(alignment: .topLeading) {
-                    Text(verbatim: "You · \(current)")
+                    Text("You · \(current.formatted(.number.grouping(.never)))", comment: "Marker for the user's current rating on the chart")
                         .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .foregroundStyle(DS.Color.text)
                         .fixedSize()

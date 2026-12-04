@@ -84,24 +84,24 @@ extension Motif: CaseIterable {
     /// How the coach names the habit, as a sentence subject: "You leave pieces undefended".
     public var habit: String {
         switch self {
-        case .hangingPiece: "You leave pieces undefended"
-        case .allowedFork: "You walk into forks"
-        case .missedCapture: "You miss free material"
-        case .allowedMate: "You let mates through"
-        case .missedMate: "You miss checkmates"
-        case .openingPrinciple: "Your queen comes out too early"
+        case .hangingPiece: String(localized: "You leave pieces undefended", bundle: .module)
+        case .allowedFork: String(localized: "You walk into forks", bundle: .module)
+        case .missedCapture: String(localized: "You miss free material", bundle: .module)
+        case .allowedMate: String(localized: "You let mates through", bundle: .module)
+        case .missedMate: String(localized: "You miss checkmates", bundle: .module)
+        case .openingPrinciple: String(localized: "Your queen comes out too early", bundle: .module)
         }
     }
 
     /// Short name for plan days and chips: "Undefended pieces".
     public var shortName: String {
         switch self {
-        case .hangingPiece: "Undefended pieces"
-        case .allowedFork: "Forks"
-        case .missedCapture: "Free material"
-        case .allowedMate: "Mate threats"
-        case .missedMate: "Finding mate"
-        case .openingPrinciple: "Opening basics"
+        case .hangingPiece: String(localized: "Undefended pieces", bundle: .module, comment: "Short name of a chess weakness, used as a plan day theme")
+        case .allowedFork: String(localized: "Forks", bundle: .module, comment: "Short name of a chess weakness, used as a plan day theme")
+        case .missedCapture: String(localized: "Free material", bundle: .module, comment: "Short name of a chess weakness, used as a plan day theme")
+        case .allowedMate: String(localized: "Mate threats", bundle: .module, comment: "Short name of a chess weakness, used as a plan day theme")
+        case .missedMate: String(localized: "Finding mate", bundle: .module, comment: "Short name of a chess weakness, used as a plan day theme")
+        case .openingPrinciple: String(localized: "Opening basics", bundle: .module, comment: "Short name of a chess weakness, used as a plan day theme")
         }
     }
 }

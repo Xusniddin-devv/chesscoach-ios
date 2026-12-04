@@ -191,7 +191,8 @@ struct BoardView: View {
     }
 
     static func spoken(_ piece: Piece) -> String {
-        "\(piece.color == .white ? "White" : "Black") \(PromotionPicker.name(piece.kind).lowercased()), \(piece.square.notation)"
+        let name = PromotionPicker.name(piece.kind, color: piece.color)
+        return String(localized: "\(name), \(piece.square.notation)", comment: "VoiceOver: a piece and its square, e.g. White queen, d1")
     }
 
     // MARK: Badges

@@ -109,7 +109,7 @@ struct TrainingFrame<Board: View, Answers: View>: View {
 
     private var bottomRow: some View {
         HStack(spacing: DS.Spacing.sm) {
-            ChunkyIconButton(icon: "hint", label: "Hint", action: onHint)
+            ChunkyIconButton(icon: "hint", label: String(localized: "Hint"), action: onHint)
                 .disabled(!hintEnabled)
             Button(bottomTitle, action: onBottom)
                 .buttonStyle(ChunkyButtonStyle())
@@ -383,7 +383,9 @@ struct LessonQuestion: Equatable {
         var all = [correct] + wrong
         let turn = uci.unicodeScalars.reduce(0) { $0 + Int($1.value) } % all.count
         all = Array(all[turn...] + all[..<turn])
-        let prompt = note.isEmpty ? "**Which move?** Continue the line." : "**Which move?** " + note
+        let prompt = note.isEmpty
+            ? String(localized: "**Which move?** Continue the line.")
+            : String(localized: "**Which move?** \(note)", comment: "Then the lesson step's note")
         return LessonQuestion(correct: correct, answers: all, prompt: CoachText.marked(prompt),
                               note: CoachText.marked(note))
     }

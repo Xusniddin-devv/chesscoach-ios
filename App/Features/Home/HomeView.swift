@@ -148,17 +148,27 @@ struct HomeView: View {
     /// and what today is ("five puzzles from your games, then **Cadet**").
     static func coachLine(profile: ProfileModel, hook: String?, nextBot: Bot) -> (text: String, pose: CoachPose) {
         guard let last = profile.games.first else {
-            return ("I'm your coach. Today: the daily puzzle, a first lesson, then a game with **\(nextBot.name)**. I'll learn how you play.", .neutral)
+            return (String(localized: "I'm your coach. Today: the daily puzzle, a first lesson, then a game with **\(nextBot.name)**. I'll learn how you play."), .neutral)
         }
         var parts: [String] = []
         var pose = CoachPose.neutral
-        let when = Calendar.current.isDateInToday(last.snapshot.date) ? "earlier today"
-            : Calendar.current.isDateInYesterday(last.snapshot.date) ? "yesterday" : "last time"
-        switch last.outcome {
-        case .win?: parts.append("You beat **\(last.botName)** \(when)."); pose = .pleased
-        case .loss?: parts.append("**\(last.botName)** got you \(when).")
-        case .draw?: parts.append("A draw with **\(last.botName)** \(when).")
-        case nil: parts.append("Your game with **\(last.botName)** is still open.")
+        // Whole sentences per day: "earlier today" / "yesterday" / "last time" sit in different
+        // places in other languages.
+        enum When { case today, yesterday, earlier }
+        let when: When = Calendar.current.isDateInToday(last.snapshot.date) ? .today
+            : Calendar.current.isDateInYesterday(last.snapshot.date) ? .yesterday : .earlier
+        let bot = last.botName
+        switch (last.outcome, when) {
+        case (.win?, .today): parts.append(String(localized: "You beat **\(bot)** earlier today.")); pose = .pleased
+        case (.win?, .yesterday): parts.append(String(localized: "You beat **\(bot)** yesterday.")); pose = .pleased
+        case (.win?, .earlier): parts.append(String(localized: "You beat **\(bot)** last time.")); pose = .pleased
+        case (.loss?, .today): parts.append(String(localized: "**\(bot)** got you earlier today."))
+        case (.loss?, .yesterday): parts.append(String(localized: "**\(bot)** got you yesterday."))
+        case (.loss?, .earlier): parts.append(String(localized: "**\(bot)** got you last time."))
+        case (.draw?, .today): parts.append(String(localized: "A draw with **\(bot)** earlier today."))
+        case (.draw?, .yesterday): parts.append(String(localized: "A draw with **\(bot)** yesterday."))
+        case (.draw?, .earlier): parts.append(String(localized: "A draw with **\(bot)** last time."))
+        case (nil, _): parts.append(String(localized: "Your game with **\(bot)** is still open."))
         }
         // A synced (or imported) game, once analysed: its mistakes are puzzles now.
         if let line = Self.importedPuzzlesLine(last) { parts.append(line) }
@@ -167,11 +177,12 @@ struct HomeView: View {
                 ProfileModel.userVerdicts(game.snapshot).contains { $0.motifs.contains(habit.motif) }
             }.count
             if recent > 1 {
-                parts.append("\(habit.motif.headline) - in \(recent) of your last \(min(5, profile.games.count)) games.")
+                parts.append(String(localized: "\(habit.motif.headline) - in \(recent) of your last \(min(5, profile.games.count)) games.",
+                                        comment: "A bad habit's headline, then how many recent games it showed up in"))
                 pose = .concerned
             }
         }
-        if let hook { parts.append("Now: \(hook).") }
+        if let hook { parts.append(String(localized: "Now: \(hook).", comment: "What to do today, e.g. 'daily puzzle, then **Cadet**'")) }
         return (parts.joined(separator: " "), pose)
     }
 
@@ -181,8 +192,8 @@ struct HomeView: View {
         let count = game.record.blunderPuzzles.count
         switch count {
         case 0: return nil
-        case 1: return "One mistake in it is now a puzzle."
-        default: return "\(count) mistakes in it are now puzzles."
+        case 1: return String(localized: "One mistake in it is now a puzzle.")
+        default: return String(localized: "\(count) mistakes in it are now puzzles.")
         }
     }
 
@@ -191,7 +202,7 @@ struct HomeView: View {
     @ViewBuilder
     private func continueSection(_ profile: ProfileModel) -> some View {
         let line = Self.latestFreeplay(allRecords)
-        ScreenSectionTitle("Continue")
+        ScreenSectionTitle(String(localized: "Continue", comment: "Section title: games and board to pick up again"))
             .padding(.bottom, DS.Spacing.sm)
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: 10) {
@@ -245,8 +256,9 @@ private struct HomeHeader: View {
             HStack(alignment: .firstTextBaseline) {
                 HStack(spacing: 0) {
                     if streak > 0 {
-                        Text(verbatim: "\(streak)").monospacedDigit().foregroundStyle(DS.Color.accent)
-                        Text(" day streak").foregroundStyle(DS.Color.text)
+                        Text("\(Text(verbatim: "\(streak)").monospacedDigit().foregroundStyle(DS.Color.accent)) day streak",
+                             comment: "The number is the streak length in days")
+                            .foregroundStyle(DS.Color.text)
                     } else {
                         Text("No streak yet").foregroundStyle(DS.Color.textSecondary)
                     }
@@ -255,9 +267,13 @@ private struct HomeHeader: View {
                 Spacer()
                 Group {
                     if let rating, let goal {
-                        HStack(spacing: 0) {
-                            Text(verbatim: "\(rating) → \(goal)").monospacedDigit().foregroundStyle(DS.Color.text)
-                            if let goalDate { Text(" by \(goalDate.formatted(.dateTime.month(.wide)))").foregroundStyle(DS.Color.textSecondary) }
+                        let progress = Text(verbatim: "\(rating) → \(goal)").monospacedDigit().foregroundStyle(DS.Color.text)
+                        if let goalDate {
+                            Text("\(progress) by \(goalDate.formatted(.dateTime.month(.wide)))",
+                                 comment: "Rating → goal rating, then the month the goal is due")
+                                .foregroundStyle(DS.Color.textSecondary)
+                        } else {
+                            progress
                         }
                     } else if let rating, hasEstimate {
                         Text(verbatim: "\(rating) · \(RatingTier(rating: rating).name)").monospacedDigit().foregroundStyle(DS.Color.text)
@@ -300,7 +316,9 @@ private struct AnalysisThumb: View {
             MiniBoardView(fen: fen)
                 .frame(width: GameThumb.side, height: GameThumb.side)
                 .overlay(alignment: .topLeading) {
-                    Text(line?.moves.isEmpty == false ? "Board" : "New")
+                    Text(line?.moves.isEmpty == false
+                         ? String(localized: "Board", comment: "Tag on the analysis board thumbnail: a saved line")
+                         : String(localized: "New", comment: "Tag on the analysis board thumbnail: a fresh board"))
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(DS.Color.text)
                         .padding(.horizontal, 6)

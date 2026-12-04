@@ -13,7 +13,7 @@ struct ImportStep: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: DS.Spacing.s) {
-                BarButton(systemImage: "xmark", label: "Cancel import", action: model.cancelImport)
+                BarButton(systemImage: "xmark", label: String(localized: "Cancel import"), action: model.cancelImport)
                 ChunkyProgress(value: progress)
                     .padding(.trailing, DS.Spacing.m)
             }
@@ -69,7 +69,7 @@ struct ImportStep: View {
                         .font(DS.Font.subheadline)
                         .foregroundStyle(DS.Color.textSecondary)
                         .multilineTextAlignment(.center)
-                    PrimaryButton(title: "Try again", action: model.retryImport)
+                    PrimaryButton(title: String(localized: "Try again"), action: model.retryImport)
                 }
                 .padding(.horizontal, DS.Spacing.m)
                 .padding(.bottom, DS.Spacing.s)
@@ -88,10 +88,16 @@ struct ImportStep: View {
     private var progressLabel: String {
         let total = model.fetchedCount
         switch model.phase {
-        case .fetching: return total == 0 ? "Asking \(model.platform?.title ?? "")" : "Fetching \(total) of \(OnboardingModel.gameLimit)"
-        case .reading: return "Game \(min(model.gamesAnalysed + 1, total)) of \(total)"
-        case .done: return model.gamesAnalysed >= total ? "All \(total) read" : "\(model.gamesAnalysed) of \(total) read"
-        case .failed: return "Stopped"
+        case .fetching:
+            return total == 0
+                ? String(localized: "Asking \(model.platform?.title ?? "")", comment: "Waiting for a chess site (chess.com, Lichess) to answer")
+                : String(localized: "Fetching \(total) of \(OnboardingModel.gameLimit)", comment: "Games downloaded so far")
+        case .reading: return String(localized: "Game \(min(model.gamesAnalysed + 1, total)) of \(total)")
+        case .done:
+            return model.gamesAnalysed >= total
+                ? String(localized: "All \(total) read", comment: "All games analysed")
+                : String(localized: "\(model.gamesAnalysed) of \(total) read", comment: "Games analysed out of the total")
+        case .failed: return String(localized: "Stopped", comment: "Game import stopped after an error")
         }
     }
 }
@@ -183,16 +189,19 @@ private struct KeyMomentBoard: View {
     }
 
     private func caption(_ slot: OnboardingModel.Slot?, _ moment: Verdict?) -> String {
-        guard let slot, let s = slot.snapshot else { return "Fetching your games" }
-        var parts = ["Game \(slot.id + 1)"]
-        if let opp = s.opponentName { parts.append("vs \(opp)") }
+        guard let slot, let s = slot.snapshot else { return String(localized: "Fetching your games") }
+        var parts = [String(localized: "Game \(slot.id + 1)", comment: "Caption part: game number")]
+        if let opp = s.opponentName { parts.append(String(localized: "vs \(opp)", comment: "Caption part: opponent's username")) }
         if let moment {
-            parts.append("move \(moment.facts.moveNumber)")
-            parts.append(moment.classification.rawValue.capitalized)
+            parts.append(String(localized: "move \(moment.facts.moveNumber)", comment: "Caption part: move number, lowercase"))
+            parts.append(moment.classification.label)
         } else if slot.analysed {
-            parts.append("no big mistakes")
+            parts.append(String(localized: "no big mistakes", comment: "Caption part, lowercase"))
         } else {
-            parts.append(slot.won.map { $0 ? "won" : "lost" } ?? "draw")
+            parts.append(slot.won.map {
+                $0 ? String(localized: "won", comment: "Caption part: game result, lowercase")
+                   : String(localized: "lost", comment: "Caption part: game result, lowercase")
+            } ?? String(localized: "draw", comment: "Caption part: game result (noun), lowercase"))
         }
         return parts.joined(separator: " · ")
     }
@@ -279,7 +288,7 @@ private struct Token: View {
                     .minimumScaleFactor(0.6)
                     .foregroundStyle(letterColor)
                 if let a = slot.accuracy {
-                    Text(String(Int(a.rounded())))
+                    Text(Int(a.rounded()).formatted())
                         .font(.caption2.weight(.semibold).monospaced())
                         .minimumScaleFactor(0.6)
                         .foregroundStyle(DS.Color.textSecondary)
@@ -310,9 +319,9 @@ private struct Token: View {
 
     private var letter: String {
         switch slot.won {
-        case true: "W"
-        case false: "L"
-        default: "D"
+        case true: String(localized: "W", comment: "One-letter tag for a won game")
+        case false: String(localized: "L", comment: "One-letter tag for a lost game")
+        default: String(localized: "D", comment: "One-letter tag for a drawn game")
         }
     }
 
@@ -327,9 +336,11 @@ private struct Token: View {
     }
 
     private var accessibility: String {
-        guard revealed else { return slot.state == .failed ? "No game" : "Not read yet" }
-        let word = slot.won.map { $0 ? "Won" : "Lost" } ?? "Draw"
-        return slot.accuracy.map { "\(word), accuracy \(Int($0))" } ?? word
+        guard revealed else { return slot.state == .failed ? String(localized: "No game") : String(localized: "Not read yet") }
+        let word = slot.won.map {
+            $0 ? String(localized: "Won", comment: "Game result") : String(localized: "Lost", comment: "Game result")
+        } ?? String(localized: "Draw", comment: "Game result (noun)")
+        return slot.accuracy.map { String(localized: "\(word), accuracy \(Int($0))", comment: "Game result, then accuracy percent") } ?? word
     }
 }
 
@@ -345,8 +356,8 @@ private struct FrequencyQuestion: View {
             HStack(alignment: .bottom, spacing: DS.Spacing.s) {
                 CoachAvatar(pose: model.frequency == nil ? .neutral : .pleased, size: 44)
                 ChatBubble(text: model.frequency == nil
-                           ? "Quick one while I read: **how often do you play?**"
-                           : "Got it. I'll size your week for that.")
+                           ? String(localized: "Quick one while I read: **how often do you play?**")
+                           : String(localized: "Got it. I'll size your week for that."))
             }
             HStack(spacing: DS.Spacing.s) {
                 Spacer(minLength: 0)

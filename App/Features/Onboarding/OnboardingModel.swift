@@ -232,9 +232,9 @@ final class OnboardingModel {
         } catch is CancellationError {
             return .idle
         } catch ImportError.rateLimited {
-            return .failed("\(client.platform.title) asked us to slow down.")
+            return .failed(String(localized: "\(client.platform.title) asked us to slow down."))
         } catch {
-            return .failed("Couldn't reach \(client.platform.title).")
+            return .failed(String(localized: "Couldn't reach \(client.platform.title)."))
         }
     }
 
@@ -313,8 +313,8 @@ final class OnboardingModel {
             }.value
             guard !Task.isCancelled else { return }
             if converted.isEmpty {
-                self.phase = .failed("No standard games found on \(platform.title) for \(username).")
-                self.coachLine = CoachLine(.concerned, "I couldn't find any standard games to read. Play a few and come back, or start fresh.")
+                self.phase = .failed(String(localized: "No standard games found on \(platform.title) for \(username)."))
+                self.coachLine = CoachLine(.concerned, String(localized: "I couldn't find any standard games to read. Play a few and come back, or start fresh."))
                 return
             }
             self.layOut(converted)
@@ -419,7 +419,7 @@ final class OnboardingModel {
         handoverReady = true
         let remaining = games.count - gamesAnalysed
         coachLine = remaining > 0
-            ? CoachLine(.thinking, "I've seen enough to start. Reading the rest while we set your goal.")
+            ? CoachLine(.thinking, String(localized: "I've seen enough to start. Reading the rest while we set your goal."))
             : CoachCommentary.done(report: report)
         prepareReveal()
     }
@@ -458,11 +458,11 @@ final class OnboardingModel {
 
     private func fail(_ error: Error, platform: ImportPlatform) {
         switch error {
-        case ImportError.rateLimited: phase = .failed("\(platform.title) asked us to slow down. Try again in a minute.")
-        case ImportError.userNotFound: phase = .failed("\(platform.title) has no games for this account.")
-        default: phase = .failed("Couldn't reach \(platform.title). Check your connection and try again.")
+        case ImportError.rateLimited: phase = .failed(String(localized: "\(platform.title) asked us to slow down. Try again in a minute."))
+        case ImportError.userNotFound: phase = .failed(String(localized: "\(platform.title) has no games for this account."))
+        default: phase = .failed(String(localized: "Couldn't reach \(platform.title). Check your connection and try again."))
         }
-        coachLine = CoachLine(.concerned, "That didn't work. Let's try again in a moment.")
+        coachLine = CoachLine(.concerned, String(localized: "That didn't work. Let's try again in a moment."))
     }
 
     private func askFrequency() {

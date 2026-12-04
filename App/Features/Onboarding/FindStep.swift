@@ -15,9 +15,9 @@ struct FindStep: View {
         VStack(spacing: 0) {
             HStack {
                 if let onClose {
-                    BarButton(systemImage: "xmark", label: "Close", action: onClose)
+                    BarButton(systemImage: "xmark", label: String(localized: "Close"), action: onClose)
                 } else if model.canGoBack {
-                    BarButton(systemImage: "chevron.left", label: "Back", action: model.back)
+                    BarButton(systemImage: "chevron.left", label: String(localized: "Back"), action: model.back)
                 }
                 Spacer()
             }
@@ -37,10 +37,10 @@ struct FindStep: View {
                         .opacity(state == .found ? 0 : 1)
                         .clipped()
                     CoachTurn(pose: greetingPose) {
-                        ChatBubble(text: "Hi, I'm your coach.")
-                        ChatBubble(text: "What's your username? I'll find you on **chess.com** or **Lichess**.")
+                        ChatBubble(text: String(localized: "Hi, I'm your coach."))
+                        ChatBubble(text: String(localized: "What's your username? I'll find you on **chess.com** or **Lichess**."))
                         if state == .empty {
-                            QuickReply(title: "I'm new to chess", action: model.startQuestions)
+                            QuickReply(title: String(localized: "I'm new to chess"), action: model.startQuestions)
                                 .padding(.top, DS.Spacing.xs)
                                 .transition(.opacity)
                         }
@@ -126,7 +126,7 @@ struct FindStep: View {
             .transition(.move(edge: .bottom).combined(with: .opacity))
         case .notFound:
             CoachTurn(pose: .concerned, showsAvatar: false) {
-                ChatBubble(text: "I couldn't find **\(typed)** on either site. Check the spelling?")
+                ChatBubble(text: String(localized: "I couldn't find **\(typed)** on either site. Check the spelling?"))
             }
             .transition(.opacity)
         case .failed:
@@ -138,7 +138,7 @@ struct FindStep: View {
                             .foregroundStyle(DS.Color.text)
                         HStack(spacing: DS.Spacing.s) {
                             ForEach(failedPlatforms, id: \.self) { platform in
-                                QuickReply(title: "Try \(platform.title) again") { model.retryLookup(platform) }
+                                QuickReply(title: String(localized: "Try \(platform.title) again")) { model.retryLookup(platform) }
                             }
                         }
                     }
@@ -152,8 +152,8 @@ struct FindStep: View {
 
     private var foundLine: String {
         let found = model.foundProfiles
-        if found.count == 2 { return "Found you on both. **Which one do you play on most?**" }
-        return "Found you on \(found.first?.platform.title ?? ""). **Tap to pick it.**"
+        if found.count == 2 { return String(localized: "Found you on both. **Which one do you play on most?**") }
+        return String(localized: "Found you on \(found.first?.platform.title ?? ""). **Tap to pick it.**")
     }
 
     private var failedPlatforms: [ImportPlatform] {
@@ -161,8 +161,13 @@ struct FindStep: View {
     }
 
     private var failureLine: String {
-        let names = failedPlatforms.map(\.title).joined(separator: " and ")
-        return "\(names) isn't answering right now."
+        let names = failedPlatforms.map(\.title)
+        if names.count == 2 {
+            return String(localized: "\(names[0]) and \(names[1]) isn't answering right now.",
+                          comment: "Both chess sites (chess.com, Lichess) failed to answer")
+        }
+        return String(localized: "\(names.joined(separator: ", ")) isn't answering right now.",
+                      comment: "A chess site (chess.com or Lichess) failed to answer")
     }
 
     /// Return picks the only account found.
@@ -353,7 +358,19 @@ private struct ProfileRow: View {
 
     /// Time controls in the order they speak for the player.
     static func ratings(_ p: PlatformProfile) -> [(String, Int)] {
-        PlatformProfile.ratingPreference.compactMap { key in p.ratings[key].map { (key.capitalized, $0) } }
+        PlatformProfile.ratingPreference.compactMap { key in p.ratings[key].map { (timeControlName(key), $0) } }
+    }
+
+    /// The time control's display name ("rapid" → "Rapid").
+    static func timeControlName(_ key: String) -> String {
+        switch key {
+        case "rapid": String(localized: "Rapid", comment: "Chess time control")
+        case "blitz": String(localized: "Blitz", comment: "Chess time control")
+        case "classical": String(localized: "Classical", comment: "Chess time control")
+        case "bullet": String(localized: "Bullet", comment: "Chess time control")
+        case "daily": String(localized: "Daily", comment: "Chess time control (correspondence)")
+        default: key.capitalized
+        }
     }
 }
 

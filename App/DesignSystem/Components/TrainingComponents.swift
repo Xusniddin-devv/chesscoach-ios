@@ -7,19 +7,25 @@ struct StreakPill: View {
     let count: Int
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text(count, format: .number.grouping(.never))
-                .font(DS.Font.numeral)
-                .foregroundStyle(DS.Color.accent)
-            Text("day streak")
-                .font(DS.Font.subheadline)
-                .foregroundStyle(DS.Color.textSecondary)
+        Text(label)
+            .padding(.horizontal, DS.Spacing.sm)
+            .padding(.vertical, DS.Spacing.s - 2)
+            .background(DS.Color.surface2, in: Capsule())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(count) day streak")
+    }
+
+    /// One localizable phrase ("12 day streak", plural-ready), the numeral restyled in place
+    /// so translations can put it anywhere.
+    private var label: AttributedString {
+        var text = AttributedString(localized: "\(count) day streak", comment: "Streak pill; plural variants by day count")
+        text.font = DS.Font.subheadline
+        text.foregroundColor = DS.Color.textSecondary
+        if let range = text.range(of: count.formatted(.number.grouping(.never))) ?? text.range(of: String(count)) {
+            text[range].font = DS.Font.numeral
+            text[range].foregroundColor = DS.Color.accent
         }
-        .padding(.horizontal, DS.Spacing.sm)
-        .padding(.vertical, DS.Spacing.s - 2)
-        .background(DS.Color.surface2, in: Capsule())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(count) day streak")
+        return text
     }
 }
 
@@ -38,7 +44,7 @@ struct DoneRing: View {
             }
         }
         .frame(width: size, height: size)
-        .accessibilityLabel(done ? "Done" : "Not done")
+        .accessibilityLabel(done ? Text("Done") : Text("Not done"))
     }
 }
 

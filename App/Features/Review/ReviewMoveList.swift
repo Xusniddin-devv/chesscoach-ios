@@ -41,9 +41,9 @@ struct ReviewMoveList: View {
     private var summary: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                SectionLabel("Accuracy")
+                SectionLabel(String(localized: "Accuracy"))
                 Spacer()
-                column("You")
+                column(String(localized: "You"))
                 column(model.botName)
             }
             .padding(.bottom, DS.Spacing.xs)
@@ -116,7 +116,7 @@ struct ReviewMoveList: View {
 
     private var moves: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.s) {
-            SectionLabel("Moves")
+            SectionLabel(String(localized: "Moves"))
             VStack(spacing: 0) {
                 ForEach(rows, id: \.number) { row in
                     HStack(spacing: DS.Spacing.s) {

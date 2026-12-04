@@ -34,14 +34,14 @@ struct PuzzleSessionView: View {
         TrainingFrame(
             segments: segments(model),
             figure: model.isOwnMistake ? nil : String(model.puzzle.rating),
-            figureLabel: "Puzzle rating \(model.puzzle.rating)",
+            figureLabel: String(localized: "Puzzle rating \(model.puzzle.rating)"),
             pose: pose(model),
             lines: lines(model),
             band: band(model),
             onClose: { dismiss() },
             hintEnabled: model.interactive && !model.solver.hintShown,
             onHint: { withAnimation(.snappy) { model.hint() } },
-            bottomTitle: model.isOver ? "Continue" : "Check",
+            bottomTitle: model.isOver ? String(localized: "Continue") : String(localized: "Check", comment: "Button: check the move (not the chess check)"),
             bottomEnabled: false,
             onBottom: {},
             board: {
@@ -82,41 +82,47 @@ struct PuzzleSessionView: View {
         }
     }
 
-    private func side(_ model: PuzzleSessionModel) -> String { model.orientation == .white ? "White" : "Black" }
-
     /// "White to move. Find the fork."
     private func task(_ model: PuzzleSessionModel) -> String {
-        if model.isOwnMistake { return "\(side(model)) to move. **Find the move you missed** in your game." }
-        let goal = model.theme.map(Self.goal(forTheme:)) ?? "Find the best move."
-        return "\(side(model)) to move. **\(goal)**"
+        let white = model.orientation == .white
+        if model.isOwnMistake {
+            return white ? String(localized: "White to move. **Find the move you missed** in your game.")
+                         : String(localized: "Black to move. **Find the move you missed** in your game.")
+        }
+        let goal = model.theme.map(Self.goal(forTheme:)) ?? String(localized: "Find the best move.")
+        // Two sentences: the side to move, then the goal in bold.
+        let side = white ? String(localized: "White to move.") : String(localized: "Black to move.")
+        return "\(side) **\(goal)**"
     }
 
     static func goal(forTheme theme: String) -> String {
         switch theme {
-        case "mateIn1": "Mate in one."
-        case "mateIn2": "Mate in two."
-        case "mateIn3": "Mate in three."
-        case "fork": "Find the fork."
-        case "pin": "Find the pin."
-        case "skewer": "Find the skewer."
-        case "hangingPiece": "Win the loose piece."
-        case "capturingDefender": "Remove the defender."
-        case "discoveredAttack": "Find the discovery."
-        case "backRankMate": "Mate on the back rank."
-        case "endgame": "Find the winning move."
-        default: "Find the best move."
+        case "mateIn1": String(localized: "Mate in one.")
+        case "mateIn2": String(localized: "Mate in two.")
+        case "mateIn3": String(localized: "Mate in three.")
+        case "fork": String(localized: "Find the fork.")
+        case "pin": String(localized: "Find the pin.")
+        case "skewer": String(localized: "Find the skewer.")
+        case "hangingPiece": String(localized: "Win the loose piece.")
+        case "capturingDefender": String(localized: "Remove the defender.")
+        case "discoveredAttack": String(localized: "Find the discovery.")
+        case "backRankMate": String(localized: "Mate on the back rank.")
+        case "endgame": String(localized: "Find the winning move.")
+        default: String(localized: "Find the best move.")
         }
     }
 
-    /// What the theme calls the answer, for "Not quite. [Nf5+] was the fork."
-    static func answerName(forTheme theme: String?) -> String {
+    /// "[Nf5+] was the fork.": a whole sentence per answer the theme names (nil theme: the move).
+    static func answerLine(san: String, theme: String?) -> String {
         switch theme {
-        case "mateIn1", "mateIn2", "mateIn3", "backRankMate": "the mate"
-        case "fork": "the fork"
-        case "pin": "the pin"
-        case "skewer": "the skewer"
-        case "discoveredAttack": "the discovery"
-        default: "the move"
+        case "mateIn1", "mateIn2", "mateIn3", "backRankMate":
+            String(localized: "[\(san)] was the mate.", comment: "The move in SAN; keep the brackets (they draw a move chip)")
+        case "fork": String(localized: "[\(san)] was the fork.", comment: "The move in SAN; keep the brackets (they draw a move chip)")
+        case "pin": String(localized: "[\(san)] was the pin.", comment: "The move in SAN; keep the brackets (they draw a move chip)")
+        case "skewer": String(localized: "[\(san)] was the skewer.", comment: "The move in SAN; keep the brackets (they draw a move chip)")
+        case "discoveredAttack":
+            String(localized: "[\(san)] was the discovery.", comment: "The move in SAN; keep the brackets (they draw a move chip)")
+        default: String(localized: "[\(san)] was the move.", comment: "The move in SAN; keep the brackets (they draw a move chip)")
         }
     }
 
@@ -125,23 +131,27 @@ struct PuzzleSessionView: View {
         var lines: [String] = []
         if puzzle.hasSetupMove, let setupMove = puzzle.moves.first,
            let san = Rules.apply(uci: setupMove, to: puzzle.fen)?.san {
-            lines.append("\(model.orientation == .white ? "Black" : "White") played [\(san)].")
+            lines.append(model.orientation == .white
+                         ? String(localized: "Black played [\(san)].", comment: "The move in SAN; keep the brackets (they draw a move chip)")
+                         : String(localized: "White played [\(san)].", comment: "The move in SAN; keep the brackets (they draw a move chip)"))
         }
         lines.append(task(model))
         let solver = model.solver
         switch solver.status {
         case .solving where solver.hintShown:
-            if let square = solver.hintSquare { lines.append("Start with the piece on [\(square.notation)].") }
+            if let square = solver.hintSquare {
+                lines.append(String(localized: "Start with the piece on [\(square.notation)].", comment: "A square such as e4; keep the brackets"))
+            }
         case .replying:
-            lines.append("Good. Now finish it.")
+            lines.append(String(localized: "Good. Now finish it."))
         case .solved:
-            lines.append(PuzzleExplainer.line(for: puzzle) ?? "**That's it.**")
+            lines.append(PuzzleExplainer.line(for: puzzle) ?? String(localized: "**That's it.**"))
         case .failed:
             // The explainer is about the key move; a later miss gets the arrow only.
             let explained = solver.failedOnKeyMove ? PuzzleExplainer.line(for: puzzle) : nil
             lines.append(model.showingSolution
-                         ? (explained ?? "The arrow shows the move.")
-                         : "That lets the chance go. Look at what the last move left open.")
+                         ? (explained ?? String(localized: "The arrow shows the move."))
+                         : String(localized: "That lets the chance go. Look at what the last move left open."))
         default:
             break
         }
@@ -152,29 +162,31 @@ struct PuzzleSessionView: View {
 
     private func band(_ model: PuzzleSessionModel) -> TrainingBand? {
         let solver = model.solver
-        let next = model.isLast ? "Done" : "Continue"
+        let next = model.isLast ? String(localized: "Done") : String(localized: "Continue")
         switch solver.status {
         case .solved:
             let title: String
             if solver.solvedClean {
-                let points = model.ratingDelta.map { " · " + Self.signed($0) } ?? ""
-                title = "Solved first try\(points)"
+                title = model.ratingDelta.map { String(localized: "Solved first try · \(Self.signed($0))", comment: "The rating change, such as +8") }
+                    ?? String(localized: "Solved first try")
             } else {
-                title = solver.hintUsed ? "Solved with a hint" : "Solved on a retry"
+                title = solver.hintUsed ? String(localized: "Solved with a hint") : String(localized: "Solved on a retry")
             }
             return TrainingBand(id: "solved-\(model.puzzle.id)", kind: .success, title: title,
-                                detail: solver.solvedClean ? nil : "It comes back for review.",
+                                detail: solver.solvedClean ? nil : String(localized: "It comes back for review."),
                                 primary: next, onPrimary: { withAnimation(.snappy) { model.next() } })
         case .failed:
-            let points = model.ratingDelta.map { " · " + Self.signed($0) } ?? ""
+            let title = model.ratingDelta.map { String(localized: "Not quite · \(Self.signed($0))", comment: "The rating change, such as −6") }
+                ?? String(localized: "Not quite")
             // A miss after the key move names that step's move; the theme names only the key move.
-            let name = solver.failedOnKeyMove ? Self.answerName(forTheme: model.theme) : "the move"
-            let answer = solver.expectedSan.map { "[\($0)] was \(name)." } ?? ""
+            let answer = solver.expectedSan.map { Self.answerLine(san: $0, theme: solver.failedOnKeyMove ? model.theme : nil) } ?? ""
             return TrainingBand(
-                id: "failed-\(model.puzzle.id)-\(model.showingSolution)", kind: .failure, title: "Not quite\(points)",
-                detail: model.showingSolution ? "The arrow shows it. Play it on the board." : answer,
-                primary: "Retry", onPrimary: { withAnimation(.snappy) { model.retry() } },
-                secondary: model.showingSolution ? (model.isLast ? "Done" : "Skip") : "Show solution",
+                id: "failed-\(model.puzzle.id)-\(model.showingSolution)", kind: .failure, title: title,
+                detail: model.showingSolution ? String(localized: "The arrow shows it. Play it on the board.") : answer,
+                primary: String(localized: "Retry"), onPrimary: { withAnimation(.snappy) { model.retry() } },
+                secondary: model.showingSolution
+                    ? (model.isLast ? String(localized: "Done") : String(localized: "Skip"))
+                    : String(localized: "Show solution"),
                 onSecondary: {
                     withAnimation(.snappy) {
                         if model.showingSolution { model.next() } else { model.showSolution() }

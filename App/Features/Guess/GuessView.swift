@@ -32,10 +32,18 @@ struct GuessView: View {
 
     private var subtitle: String {
         switch model.phase {
-        case .choosing, .finished: return "vs \(model.opponentName)"
+        case .choosing, .finished:
+            return String(localized: "vs \(model.opponentName)", comment: "Review title: the opponent's name")
         default:
-            let progress = model.progress
-            return "\(model.name(of: model.side)) as \(model.side == .white ? "White" : "Black") · \(progress.done) / \(progress.total)"
+            let (done, total) = model.progress
+            let name = model.opponentName
+            // Whole phrases per side and colour, so "You as White" can be worded per language.
+            switch (model.side == model.snapshot.userColor, model.side) {
+            case (true, .white): return String(localized: "You as White · \(done) / \(total)")
+            case (true, .black): return String(localized: "You as Black · \(done) / \(total)")
+            case (false, .white): return String(localized: "\(name) as White · \(done) / \(total)")
+            case (false, .black): return String(localized: "\(name) as Black · \(done) / \(total)")
+            }
         }
     }
 
@@ -48,7 +56,7 @@ struct GuessView: View {
             top: model.bar(for: model.orientation.opposite),
             bottom: model.bar(for: model.orientation),
             status: model.statusText,
-            statusAccessory: isFailed ? .action("Retry", model.retry) : nil,
+            statusAccessory: isFailed ? .action(String(localized: "Retry"), model.retry) : nil,
             board: {
                 BoardView(
                     tracker: model.displayedTracker,
@@ -63,13 +71,13 @@ struct GuessView: View {
             },
             actions: {
                 GameActionBar {
-                    GameAction(title: "End", icon: "close") { withAnimation(.snappy) { model.finish() } }
+                    GameAction(title: String(localized: "End", comment: "End guessing and see the score"), icon: "close") { withAnimation(.snappy) { model.finish() } }
                         .disabled(model.results.isEmpty)
                         .accessibilityLabel("End and see the score")
-                    GameAction(title: "Skip", icon: "forward") { withAnimation(.snappy) { model.skip() } }
+                    GameAction(title: String(localized: "Skip", comment: "Skip this move"), icon: "forward") { withAnimation(.snappy) { model.skip() } }
                         .disabled(model.phase != .guessing && !isFailed)
                         .accessibilityLabel("Skip this move")
-                    GameAction(title: "Flip", icon: "flip") { withAnimation(.snappy) { model.orientation = model.orientation.opposite } }
+                    GameAction(title: String(localized: "Flip", comment: "Flip the board"), icon: "flip") { withAnimation(.snappy) { model.orientation = model.orientation.opposite } }
                 }
             },
             card: {
@@ -77,7 +85,10 @@ struct GuessView: View {
                     GuessIntroCard(model: model)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if let result = model.revealed {
-                    GuessRevealCard(result: result, mover: model.name(of: model.side),
+                    GuessRevealCard(result: result,
+                                    playedLabel: model.side == model.snapshot.userColor
+                                        ? String(localized: "You played")
+                                        : String(localized: "\(model.opponentName) played"),
                                     isLast: model.guessPlies.last == result.ply) {
                         withAnimation(.snappy) { model.next() }
                     }
@@ -126,7 +137,7 @@ private struct GuessIntroCard: View {
                 sideOption(.white)
                 sideOption(.black)
             }
-            PrimaryButton(title: "Start") { withAnimation(.snappy) { model.start() } }
+            PrimaryButton(title: String(localized: "Start", comment: "Start guessing")) { withAnimation(.snappy) { model.start() } }
         }
     }
 
@@ -142,7 +153,8 @@ private struct GuessIntroCard: View {
                     Text(model.name(of: color))
                         .font(DS.Font.headline)
                         .foregroundStyle(DS.Color.text)
-                    Text("\(color == .white ? "White" : "Black") · \(model.plies(for: color).count) moves")
+                    Text(color == .white ? String(localized: "White · \(model.plies(for: color).count) moves")
+                                         : String(localized: "Black · \(model.plies(for: color).count) moves"))
                         .font(DS.Font.caption)
                         .foregroundStyle(DS.Color.textSecondary)
                 }
@@ -160,7 +172,8 @@ private struct GuessIntroCard: View {
 /// Your move, the game's move, the best move - each with its badge disc - and the points.
 private struct GuessRevealCard: View {
     let result: GuessResult
-    let mover: String
+    /// "You played" / "Pip played".
+    let playedLabel: String
     let isLast: Bool
     let onNext: () -> Void
 
@@ -168,9 +181,9 @@ private struct GuessRevealCard: View {
         GuessCard {
             HStack(alignment: .top, spacing: DS.Spacing.m) {
                 VStack(alignment: .leading, spacing: DS.Spacing.s) {
-                    row("Your move", san: result.guessSan, moveClass: result.guessClass)
-                    row(mover == "You" ? "You played" : "\(mover) played", san: result.playedSan, moveClass: result.playedClass)
-                    row("Best", san: result.bestSan, moveClass: .best)
+                    row(String(localized: "Your move"), san: result.guessSan, moveClass: result.guessClass)
+                    row(playedLabel, san: result.playedSan, moveClass: result.playedClass)
+                    row(String(localized: "Best", comment: "The engine's best move"), san: result.bestSan, moveClass: .best)
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 0) {
@@ -178,13 +191,14 @@ private struct GuessRevealCard: View {
                         .font(.system(size: 40, weight: .heavy))
                         .foregroundStyle(result.points == GuessScoring.maxPoints ? DS.Color.accent : DS.Color.text)
                         .contentTransition(.numericText())
-                    Text(result.points == 1 ? "point" : "points")
+                    Text(result.points == 1 ? String(localized: "point", comment: "Under the big “+1”")
+                                            : String(localized: "points", comment: "Under the big “+3”"))
                         .font(DS.Font.caption)
                         .foregroundStyle(DS.Color.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
             }
-            PrimaryButton(title: isLast ? "See your score" : "Next move", action: onNext)
+            PrimaryButton(title: isLast ? String(localized: "See your score") : String(localized: "Next move"), action: onNext)
         }
     }
 
@@ -253,8 +267,8 @@ struct GuessScoreView: View {
                 .padding(.bottom, DS.Spacing.l)
             }
             VStack(spacing: DS.Spacing.s) {
-                PrimaryButton(title: "Back to review", action: onDone)
-                SecondaryButton(title: "Try again", action: onAgain)
+                PrimaryButton(title: String(localized: "Back to review"), action: onDone)
+                SecondaryButton(title: String(localized: "Try again"), action: onAgain)
             }
             .padding(.horizontal, DS.Spacing.m)
             .padding(.bottom, DS.Spacing.s)
@@ -263,12 +277,18 @@ struct GuessScoreView: View {
 
     /// "You found the best move 4 times. Your game's moves would have scored 15."
     private var summary: String {
-        guard !model.results.isEmpty else { return "No moves guessed." }
+        guard !model.results.isEmpty else { return String(localized: "No moves guessed.") }
         let best = model.bestCount
-        let found = best == 0 ? "You didn't find the best move this time." :
-            "You found the best move \(best == 1 ? "once" : "\(best) times")."
-        let who = model.side == model.snapshot.userColor ? "Your moves in the game" : "\(model.opponentName)'s moves"
-        return "\(found) \(who) would have scored \(model.gameTotal)."
+        let found = switch best {
+        case 0: String(localized: "You didn't find the best move this time.")
+        case 1: String(localized: "You found the best move once.")
+        default: String(localized: "You found the best move \(best) times.")
+        }
+        let total = model.gameTotal
+        let scored = model.side == model.snapshot.userColor
+            ? String(localized: "Your moves in the game would have scored \(total).")
+            : String(localized: "\(model.opponentName)'s moves would have scored \(total).")
+        return "\(found) \(scored)"
     }
 
     private func chip(_ result: GuessResult) -> some View {

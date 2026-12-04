@@ -31,7 +31,11 @@ enum Pref {
     enum Wording: String, CaseIterable {
         case words, notation
 
-        var title: String { self == .words ? "Words" : "Notation" }
+        var title: String {
+            self == .words
+                ? String(localized: "Words", comment: "Show moves as: plain words")
+                : String(localized: "Notation", comment: "Show moves as: chess notation (Nf3)")
+        }
         var moveWording: MoveWording { self == .words ? .words : .notation }
     }
 

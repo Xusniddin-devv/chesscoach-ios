@@ -20,7 +20,7 @@ struct WelcomeStep: View {
 
             VStack(spacing: 0) {
                 CoachBubble(pose: appeared ? .pleased : .neutral,
-                            text: "Hi, I'm your coach. Show me your games and I'll tell you what keeps costing you.",
+                            text: String(localized: "Hi, I'm your coach. Show me your games and I'll tell you what keeps costing you."),
                             avatarSize: 200, animated: false, grounded: true)
                     .padding(.horizontal, DS.Spacing.m)
                     .padding(.bottom, -30)
@@ -45,7 +45,7 @@ struct WelcomeStep: View {
 
             Spacer(minLength: DS.Spacing.l)
 
-            PrimaryButton(title: "Get started") { model.go(.find) }
+            PrimaryButton(title: String(localized: "Get started")) { model.go(.find) }
                 .padding(.horizontal, DS.Spacing.m)
                 .padding(.bottom, DS.Spacing.s)
         }

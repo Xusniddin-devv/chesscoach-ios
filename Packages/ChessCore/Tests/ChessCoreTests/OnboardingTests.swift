@@ -176,3 +176,17 @@ private func analysed(_ verdicts: [Verdict], user: Piece.Color = .white, acc: Do
         #expect(try JSONDecoder().decode(TrainingPlan.self, from: data) == plan)
     }
 }
+
+/// Saved plans rebuild their text on load (`TrainingPlan.localized()`); in English that must
+/// reproduce exactly what `make` wrote, for every task kind and day.
+@Test(arguments: [0, 5])
+func relocalizedPlanMatchesTheOriginal(ownMistakes: Int) {
+    for weaknesses: [Motif] in [[], [.allowedFork, .missedMate], [.openingPrinciple, .hangingPiece, .allowedMate]] {
+        for rating in [600, 1400, 2200] {
+            let plan = TrainingPlan.make(weaknesses: weaknesses, rating: rating, ownMistakes: ownMistakes)
+            #expect(plan.localized() == plan)
+        }
+    }
+    let newPlayer = TrainingPlan.make(weaknesses: [], rating: 800, ownMistakes: 0, preferredTrack: .openings)
+    #expect(newPlayer.localized() == newPlayer)
+}

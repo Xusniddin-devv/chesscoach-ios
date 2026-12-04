@@ -13,19 +13,19 @@ public enum PuzzleBank {
 
     public static func title(forTheme theme: String) -> String {
         switch theme {
-        case "mateIn1": "Mate in 1"
-        case "mateIn2": "Mate in 2"
-        case "mateIn3": "Mate in 3"
-        case "fork": "Fork"
-        case "pin": "Pin"
-        case "skewer": "Skewer"
-        case "hangingPiece": "Hanging piece"
-        case "discoveredAttack": "Discovered attack"
-        case "backRankMate": "Back rank"
-        case "capturingDefender": "Remove the defender"
-        case "endgame": "Endgame"
-        case "opening": "Opening"
-        case "middlegame": "Middlegame"
+        case "mateIn1": String(localized: "Mate in 1", bundle: .module, comment: "Puzzle theme")
+        case "mateIn2": String(localized: "Mate in 2", bundle: .module, comment: "Puzzle theme")
+        case "mateIn3": String(localized: "Mate in 3", bundle: .module, comment: "Puzzle theme")
+        case "fork": String(localized: "Fork", bundle: .module, comment: "Puzzle theme")
+        case "pin": String(localized: "Pin", bundle: .module, comment: "Puzzle theme")
+        case "skewer": String(localized: "Skewer", bundle: .module, comment: "Puzzle theme")
+        case "hangingPiece": String(localized: "Hanging piece", bundle: .module, comment: "Puzzle theme")
+        case "discoveredAttack": String(localized: "Discovered attack", bundle: .module, comment: "Puzzle theme")
+        case "backRankMate": String(localized: "Back rank", bundle: .module, comment: "Puzzle theme")
+        case "capturingDefender": String(localized: "Remove the defender", bundle: .module, comment: "Puzzle theme")
+        case "endgame": String(localized: "Endgame", bundle: .module, comment: "Puzzle theme")
+        case "opening": String(localized: "Opening", bundle: .module, comment: "Puzzle theme")
+        case "middlegame": String(localized: "Middlegame", bundle: .module, comment: "Puzzle theme")
         default: theme
         }
     }

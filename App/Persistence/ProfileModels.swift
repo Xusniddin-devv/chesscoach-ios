@@ -50,7 +50,8 @@ final class TrainingPlanRecord {
         created = plan.created
     }
 
-    var plan: TrainingPlan? { try? JSONDecoder().decode(TrainingPlan.self, from: planData) }
+    /// Text rebuilt in the current language (saved plans keep the language they were made in).
+    var plan: TrainingPlan? { (try? JSONDecoder().decode(TrainingPlan.self, from: planData))?.localized() }
 }
 
 /// Reads and writes the profile, plan and imported games. Main context only.

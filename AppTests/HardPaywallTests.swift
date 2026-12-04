@@ -172,6 +172,20 @@ struct HardPaywallTests {
         #expect(PaywallCopy.switchLabel(to: used) == "or $29.99 a year")
     }
 
+    /// The one-time purchase: no subscription words, and the second switch button drops "or".
+    @Test func lifetimeIsPaidOnce() {
+        let lifetime = Entitlements.Plan(id: Entitlements.lifetimeID, period: .lifetime, price: "$29.99", perMonth: nil,
+                                         freeTrial: nil, free: "$0.00")
+        let c = PaywallCopy(moment: .feature, plan: lifetime)
+        #expect(c.offer == "$29.99 once.")
+        #expect(c.detail == "Pay once.\nCoach Pro is yours for good.")
+        #expect(c.cta == "Buy once")
+        #expect(c.words <= 25)
+        #expect(PaywallCopy.switchLabel(to: lifetime) == "or $29.99 once")
+        #expect(PaywallCopy.switchLabel(to: lifetime, first: false) == "$29.99 once")
+        #expect(PaywallCopy.switchLabel(to: Self.monthly, first: false) == "$4.99 a month")
+    }
+
     /// The trial's length and the zero price come from the store.
     @Test func trialLengthAndZeroFollowTheStore() {
         let week = Entitlements.Plan(id: Entitlements.yearlyID, period: .yearly, price: "€29,99", perMonth: nil,

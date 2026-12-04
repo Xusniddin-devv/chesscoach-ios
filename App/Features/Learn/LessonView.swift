@@ -75,7 +75,7 @@ struct LessonView: View {
             onClose: { dismiss() },
             hintEnabled: model.interactive && feedback == nil,
             onHint: { withAnimation(.snappy) { model.hint() } },
-            bottomTitle: "Continue",
+            bottomTitle: String(localized: "Continue"),
             bottomEnabled: false,
             onBottom: {},
             board: {
@@ -138,7 +138,7 @@ struct LessonView: View {
     }
 
     private func lines(_ model: LessonModel, question: LessonQuestion?) -> [String] {
-        let side = lesson.userColor == .white ? "White" : "Black"
+        let white = lesson.userColor == .white
         var lines = [CoachText.marked(lesson.summary)]
         if model.player.userMovesDone > 0, !model.player.explanation.isEmpty, model.player.explanation != lesson.summary {
             lines.append(CoachText.marked(model.player.explanation))
@@ -147,33 +147,39 @@ struct LessonView: View {
         case .completed:
             lines.append(completeLine)
         case .failed(let reason):
-            lines.append(CoachText.marked(reason) + " Try it again.")
+            lines.append(String(localized: "\(CoachText.marked(reason)) Try it again.", comment: "The coach's reason the lesson failed, then this"))
         case .autoTurn:
-            lines.append(lesson.userColor == .white ? "Black answers…" : "White answers…")
+            lines.append(white ? String(localized: "Black answers…") : String(localized: "White answers…"))
         case .opponentTurn:
-            lines.append("My move. Let me think.")
+            lines.append(String(localized: "My move. Let me think."))
         case .userTurn:
             if let question {
                 lines.append(question.prompt)
             } else if feedback == nil {
                 switch lesson.goal {
-                case .mate: lines.append("\(side) to move. **Mate in one.**")
-                case .win: lines.append("You have \(side). **Checkmate me.** I'll defend as well as I can.")
-                case .draw: lines.append("You have \(side). **Hold the draw.**")
+                case .mate:
+                    lines.append(white ? String(localized: "White to move. **Mate in one.**")
+                                       : String(localized: "Black to move. **Mate in one.**"))
+                case .win:
+                    lines.append(white ? String(localized: "You have White. **Checkmate me.** I'll defend as well as I can.")
+                                       : String(localized: "You have Black. **Checkmate me.** I'll defend as well as I can."))
+                case .draw:
+                    lines.append(white ? String(localized: "You have White. **Hold the draw.**")
+                                       : String(localized: "You have Black. **Hold the draw.**"))
                 case .line: break
                 }
             }
         }
-        if model.engineFailed { lines.append("The engine stopped. Close and open the lesson again.") }
+        if model.engineFailed { lines.append(String(localized: "The engine stopped. Close and open the lesson again.")) }
         return lines
     }
 
     private var completeLine: String {
         switch lesson.goal {
-        case .line: "**You played the whole line.** Use it in your next game."
+        case .line: String(localized: "**You played the whole line.** Use it in your next game.")
         case .mate: CoachText.marked(lesson.summary)
-        case .win: "**Checkmate.** That technique wins every time."
-        case .draw: "**Draw held.** Knowing when it's a draw saves half points."
+        case .win: String(localized: "**Checkmate.** That technique wins every time.")
+        case .draw: String(localized: "**Draw held.** Knowing when it's a draw saves half points.")
         }
     }
 
@@ -181,32 +187,32 @@ struct LessonView: View {
 
     private func band(_ model: LessonModel) -> TrainingBand? {
         if model.player.status == .completed {
-            return TrainingBand(id: "complete", kind: .success, title: "Lesson complete",
-                                detail: lesson.goal == .line ? "\(model.player.userMovesTotal) of \(model.player.userMovesTotal) moves, all yours." : nil,
+            return TrainingBand(id: "complete", kind: .success, title: String(localized: "Lesson complete"),
+                                detail: lesson.goal == .line ? String(localized: "\(model.player.userMovesTotal) of \(model.player.userMovesTotal) moves, all yours.") : nil,
                                 primary: nextTitle, onPrimary: next,
-                                secondary: "Again", onSecondary: { withAnimation(.snappy) { feedback = nil; model.restart() } })
+                                secondary: String(localized: "Again", comment: "Button: replay the lesson"), onSecondary: { withAnimation(.snappy) { feedback = nil; model.restart() } })
         }
         if case .failed = model.player.status {
-            return TrainingBand(id: "failed", kind: .failure, title: "Not this time",
-                                primary: "Try again", onPrimary: { withAnimation(.snappy) { model.restart() } })
+            return TrainingBand(id: "failed", kind: .failure, title: String(localized: "Not this time"),
+                                primary: String(localized: "Try again"), onPrimary: { withAnimation(.snappy) { model.restart() } })
         }
         switch feedback {
         case .correct(_, let step):
             // The step's note is already in the coach's bubble; the band says so and moves on.
-            return TrainingBand(id: "correct-\(step)", kind: .success, title: "Correct",
-                                primary: "Continue", onPrimary: { withAnimation(.snappy) { feedback = nil } })
+            return TrainingBand(id: "correct-\(step)", kind: .success, title: String(localized: "Correct"),
+                                primary: String(localized: "Continue"), onPrimary: { withAnimation(.snappy) { feedback = nil } })
         case .wrong(let answer, let step):
-            return TrainingBand(id: "wrong-\(step)", kind: .failure, title: "Not this one",
-                                detail: "[\(answer)] is the move here.",
-                                primary: "Try again", onPrimary: { withAnimation(.snappy) { feedback = nil } })
+            return TrainingBand(id: "wrong-\(step)", kind: .failure, title: String(localized: "Not this one"),
+                                detail: String(localized: "[\(answer)] is the move here.", comment: "The move in SAN; keep the brackets (they draw a move chip)"),
+                                primary: String(localized: "Try again"), onPrimary: { withAnimation(.snappy) { feedback = nil } })
         case nil:
             return nil
         }
     }
 
     private var nextTitle: String {
-        guard let next = nextLesson else { return "Done" }
-        return LessonAllowance.isLocked(next, isPro: entitlements.isPro) ? "Next with Pro" : "Next lesson"
+        guard let next = nextLesson else { return String(localized: "Done") }
+        return LessonAllowance.isLocked(next, isPro: entitlements.isPro) ? String(localized: "Next with Pro") : String(localized: "Next lesson")
     }
 
     private func next() {

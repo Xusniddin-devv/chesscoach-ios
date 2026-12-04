@@ -72,7 +72,7 @@ final class GuessModel {
         return (min(done, plies.count), plies.count)
     }
 
-    func name(of color: Piece.Color) -> String { color == snapshot.userColor ? "You" : opponentName }
+    func name(of color: Piece.Color) -> String { color == snapshot.userColor ? String(localized: "You") : opponentName }
 
     // MARK: Flow
 
@@ -212,12 +212,14 @@ final class GuessModel {
 
     var statusText: String {
         switch phase {
-        case .choosing: return "Pick a side to guess"
+        case .choosing: return String(localized: "Pick a side to guess")
         case .guessing:
             let number = (ply + 1) / 2
-            return "Move \(number) · what would \(side == snapshot.userColor ? "you" : opponentName) play?"
-        case .grading(let san): return "Checking \(san)…"
-        case .failed: return "Couldn't check that move"
+            return side == snapshot.userColor
+                ? String(localized: "Move \(number) · what would you play?")
+                : String(localized: "Move \(number) · what would \(opponentName) play?")
+        case .grading(let san): return String(localized: "Checking \(san)…")
+        case .failed: return String(localized: "Couldn't check that move")
         case .revealed(let result): return "\(result.guessSan) · \(result.guessClass.label) \(result.guessClass.glyph)"
         case .finished: return ""
         }

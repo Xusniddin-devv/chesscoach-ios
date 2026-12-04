@@ -46,7 +46,7 @@ struct BotPickerView: View {
     private var setup: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
             VStack(alignment: .leading, spacing: DS.Spacing.xs) {
-                SettingRow(label: "Mode") {
+                SettingRow(label: String(localized: "Mode")) {
                     Picker("Mode", selection: $mode) {
                         Text("Training").tag(PlayMode.training)
                         Text("Silent").tag(PlayMode.silent)
@@ -57,12 +57,12 @@ struct BotPickerView: View {
                     .foregroundStyle(DS.Color.textSecondary)
                     .padding(.leading, settingLabelWidth)
             }
-            SettingRow(label: "Play as") {
+            SettingRow(label: String(localized: "Play as")) {
                 Picker("Play as", selection: $color) {
                     ForEach(PlaySetup.ColorChoice.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
             }
-            PrimaryButton(title: "Play \(bot.name)") {
+            PrimaryButton(title: String(localized: "Play \(bot.name)", comment: "Start a game against the bot")) {
                 onStart(PlaySetup(bot: bot, mode: mode, color: color))
             }
             .padding(.top, DS.Spacing.xs)
@@ -74,8 +74,8 @@ struct BotPickerView: View {
 
     private var modeExplanation: String {
         switch mode {
-        case .training: "The coach stops you after a mistake."
-        case .silent: "No interruptions. Moves are still graded."
+        case .training: String(localized: "The coach stops you after a mistake.")
+        case .silent: String(localized: "No interruptions. Moves are still graded.")
         }
     }
 
@@ -188,7 +188,7 @@ private struct LadderRow: View {
     @ViewBuilder private var status: some View {
         switch rung {
         case .beaten(let wins):
-            Text("Beaten · \(wins) \(wins == 1 ? "win" : "wins")")
+            Text(wins == 1 ? String(localized: "Beaten · 1 win") : String(localized: "Beaten · \(wins) wins"))
                 .font(DS.Font.subheadline)
                 .foregroundStyle(DS.Color.textSecondary)
         case .next:

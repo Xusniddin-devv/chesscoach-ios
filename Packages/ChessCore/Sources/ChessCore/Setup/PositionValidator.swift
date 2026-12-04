@@ -16,22 +16,30 @@ public enum PositionProblem: Equatable, Hashable, Sendable {
     /// One friendly sentence for the editor's inline message.
     public var message: String {
         switch self {
-        case .kingCount(let color, 0):
-            "Add a \(Self.name(color)) king."
-        case .kingCount(let color, _):
-            "Only one \(Self.name(color)) king, please."
-        case .sideNotToMoveInCheck(let color):
-            "\(Self.name(color).capitalized)'s king is in check, so it has to be \(Self.name(color).capitalized) to move."
+        case .kingCount(.white, 0):
+            String(localized: "Add a white king.", bundle: .module)
+        case .kingCount(.black, 0):
+            String(localized: "Add a black king.", bundle: .module)
+        case .kingCount(.white, _):
+            String(localized: "Only one white king, please.", bundle: .module)
+        case .kingCount(.black, _):
+            String(localized: "Only one black king, please.", bundle: .module)
+        case .sideNotToMoveInCheck(.white):
+            String(localized: "White's king is in check, so it has to be White to move.", bundle: .module)
+        case .sideNotToMoveInCheck(.black):
+            String(localized: "Black's king is in check, so it has to be Black to move.", bundle: .module)
         case .pawnOnBackRank:
-            "Pawns can't stand on the first or last rank."
-        case .tooManyPieces(let color):
-            "\(Self.name(color).capitalized) has more than 16 pieces."
-        case .tooManyPawns(let color):
-            "\(Self.name(color).capitalized) has more than 8 pawns."
+            String(localized: "Pawns can't stand on the first or last rank.", bundle: .module)
+        case .tooManyPieces(.white):
+            String(localized: "White has more than 16 pieces.", bundle: .module)
+        case .tooManyPieces(.black):
+            String(localized: "Black has more than 16 pieces.", bundle: .module)
+        case .tooManyPawns(.white):
+            String(localized: "White has more than 8 pawns.", bundle: .module)
+        case .tooManyPawns(.black):
+            String(localized: "Black has more than 8 pawns.", bundle: .module)
         }
     }
-
-    private static func name(_ color: Piece.Color) -> String { color == .white ? "white" : "black" }
 }
 
 /// Checks an edited position before it is analysed: one king each, the side not to move not

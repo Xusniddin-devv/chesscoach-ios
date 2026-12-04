@@ -22,20 +22,31 @@ struct RevealStep: View {
                 startingPoints(answers)
             }
         } footer: {
-            PrimaryButton(title: "Set a goal") { model.go(.goal) }
+            PrimaryButton(title: String(localized: "Set a goal")) { model.go(.goal) }
         }
         .onAppear { withAnimation(.spring(duration: 0.8, bounce: 0.25).delay(0.15)) { shown = true } }
         .sensoryFeedback(.success, trigger: shown)
     }
 
     private var coachText: String {
+        // Whole sentences per tier: the piece names take different forms in other languages.
         if model.platform == nil {
-            return tier == .pawn ? "Every king started as a pawn. Let's get you moving." : "You're a \(tier.name). A good place to start."
+            switch tier {
+            case .pawn: return String(localized: "Every king started as a pawn. Let's get you moving.")
+            case .knight: return String(localized: "You're a Knight. A good place to start.")
+            case .bishop: return String(localized: "You're a Bishop. A good place to start.")
+            case .rook: return String(localized: "You're a Rook. A good place to start.")
+            case .queen: return String(localized: "You're a Queen. A good place to start.")
+            case .king: return String(localized: "You're a King. A good place to start.")
+            }
         }
         switch tier {
-        case .pawn: return "You're a Pawn. Pawns become queens. Let's walk you up the board."
-        case .king: return "You're a King. I'll keep up. Let's find what still costs you points."
-        default: return "You're a \(tier.name). Solid. Let's make you a \(tier.next?.name ?? tier.name)."
+        case .pawn: return String(localized: "You're a Pawn. Pawns become queens. Let's walk you up the board.")
+        case .knight: return String(localized: "You're a Knight. Solid. Let's make you a Bishop.")
+        case .bishop: return String(localized: "You're a Bishop. Solid. Let's make you a Rook.")
+        case .rook: return String(localized: "You're a Rook. Solid. Let's make you a Queen.")
+        case .queen: return String(localized: "You're a Queen. Solid. Let's make you a King.")
+        case .king: return String(localized: "You're a King. I'll keep up. Let's find what still costs you points.")
         }
     }
 
@@ -71,9 +82,17 @@ struct RevealStep: View {
 
     private var sourceLabel: String {
         guard let platform = model.platform, let key = model.foundProfile?.currentRatingKey else {
-            return model.platform == nil ? "Your starting rating" : "Your rating"
+            return model.platform == nil ? String(localized: "Your starting rating") : String(localized: "Your rating")
         }
-        return "\(platform.title) \(key)"
+        let site = platform.title
+        switch key {
+        case "rapid": return String(localized: "\(site) rapid", comment: "Rating source: chess site, then time control (lowercase)")
+        case "blitz": return String(localized: "\(site) blitz", comment: "Rating source: chess site, then time control (lowercase)")
+        case "classical": return String(localized: "\(site) classical", comment: "Rating source: chess site, then time control (lowercase)")
+        case "bullet": return String(localized: "\(site) bullet", comment: "Rating source: chess site, then time control (lowercase)")
+        case "daily": return String(localized: "\(site) daily", comment: "Rating source: chess site, then correspondence time control (lowercase)")
+        default: return "\(site) \(key)"
+        }
     }
 
     // MARK: Findings
@@ -171,12 +190,18 @@ private struct WeaknessHero: View {
         let to = String(v.uci.dropFirst(2).prefix(2))
         let best = String(v.bestMove.dropFirst(2).prefix(2))
         switch motif {
-        case .hangingPiece: return "Move \(n): nothing guarded the piece you put on [\(to)]."
-        case .allowedFork: return "Move \(n): after [\(to)], one reply hit two of your pieces."
-        case .missedCapture: return best.count == 2 ? "Move \(n): you went to [\(to)] while [\(best)] was free." : "Move \(n): a free piece went untaken."
-        case .allowedMate: return "Move \(n): [\(to)] opened the door to mate."
-        case .missedMate: return best.count == 2 ? "Move \(n): you went to [\(to)]; mate started on [\(best)]." : "Move \(n): mate was on the board."
-        case .openingPrinciple: return "Move \(n): the queen came out before the pieces."
+        case .hangingPiece: return String(localized: "Move \(n): nothing guarded the piece you put on [\(to)].", comment: "[e4] is a board square shown as a chip: keep the brackets")
+        case .allowedFork: return String(localized: "Move \(n): after [\(to)], one reply hit two of your pieces.", comment: "[e4] is a board square shown as a chip: keep the brackets")
+        case .missedCapture:
+            return best.count == 2
+                ? String(localized: "Move \(n): you went to [\(to)] while [\(best)] was free.", comment: "[e4] is a board square shown as a chip: keep the brackets")
+                : String(localized: "Move \(n): a free piece went untaken.")
+        case .allowedMate: return String(localized: "Move \(n): [\(to)] opened the door to mate.", comment: "[e4] is a board square shown as a chip: keep the brackets")
+        case .missedMate:
+            return best.count == 2
+                ? String(localized: "Move \(n): you went to [\(to)]; mate started on [\(best)].", comment: "[e4] is a board square shown as a chip: keep the brackets")
+                : String(localized: "Move \(n): mate was on the board.")
+        case .openingPrinciple: return String(localized: "Move \(n): the queen came out before the pieces.")
         }
     }
 
@@ -240,7 +265,7 @@ struct Tally: View {
                 }
             }
             if !compact {
-                Text(verbatim: "\(count)× in \(games) games")
+                Text("\(count)× in \(games) games")
                     .lineLimit(1)
                     .fixedSize()
                     .font(DS.Font.caption.monospacedDigit())

@@ -30,6 +30,26 @@ final class SaveIssues {
     }
 
     func dismiss() { failed = nil }
+
+    /// The notice's sentence. `what` is the English label callers pass (also logged), so each
+    /// known one gets a whole localizable sentence; add a case here for a new label.
+    static func message(for what: String) -> String {
+        switch what {
+        case "your puzzle progress": String(localized: "Couldn't save your puzzle progress.")
+        case "your lesson progress": String(localized: "Couldn't save your lesson progress.")
+        case "your streak": String(localized: "Couldn't save your streak.")
+        case "your profile": String(localized: "Couldn't save your profile.")
+        case "your goal": String(localized: "Couldn't save your goal.")
+        case "your plan": String(localized: "Couldn't save your plan.")
+        case "your rating": String(localized: "Couldn't save your rating.")
+        case "your imported games": String(localized: "Couldn't save your imported games.")
+        case "a game's analysis": String(localized: "Couldn't save a game's analysis.")
+        case "this game's review": String(localized: "Couldn't save this game's review.")
+        case "the analysis board": String(localized: "Couldn't save the analysis board.")
+        case "merging synced games": String(localized: "Couldn't save merging synced games.")
+        default: String(localized: "Couldn't save your changes.")
+        }
+    }
 }
 
 extension ModelContext {
@@ -54,7 +74,7 @@ struct SaveNotice: View {
         if let what = issues.failed {
             HStack(spacing: DS.Spacing.sm) {
                 Circle().fill(DS.Color.danger).frame(width: 8, height: 8)
-                Text("Couldn't save \(what).")
+                Text(SaveIssues.message(for: what))
                     .font(DS.Font.subheadline)
                     .foregroundStyle(DS.Color.text)
                     .lineLimit(2)

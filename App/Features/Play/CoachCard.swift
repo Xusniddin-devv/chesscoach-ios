@@ -30,8 +30,8 @@ struct CoachCard: View {
                 }
             }
             HStack(spacing: DS.Spacing.sm) {
-                SecondaryButton(title: "Take back", action: onTakeBack)
-                PrimaryButton(title: "Show best", action: onShowBest)
+                SecondaryButton(title: String(localized: "Take back"), action: onTakeBack)
+                PrimaryButton(title: String(localized: "Show best"), action: onShowBest)
             }
             Button("Continue", action: onContinue)
                 .font(DS.Font.headline)

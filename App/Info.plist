@@ -3,6 +3,15 @@
 <plist version="1.0">
 <dict>
 	<!-- Keys the generated Info.plist cannot carry; everything else is INFOPLIST_KEY_* in project.yml. -->
+	<!-- App languages (iOS lists them under Settings > Chess Coach > Language). -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>uz</string>
+		<string>ru</string>
+		<string>es</string>
+		<string>hi</string>
+	</array>
 	<key>HardPaywall</key>
 	<string>$(HARD_PAYWALL)</string>
 	<key>RevenueCatAPIKey</key>

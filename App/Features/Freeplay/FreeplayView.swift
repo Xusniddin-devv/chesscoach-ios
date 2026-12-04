@@ -36,7 +36,7 @@ struct FreeplayView: View {
                             .foregroundStyle(model.deep ? DS.Color.accent : DS.Color.text)
                     }
                     .accessibilityLabel("Deep analysis")
-                    .accessibilityValue(model.deep ? "On, depth 20" : "Off, depth 14")
+                    .accessibilityValue(model.deep ? String(localized: "On, depth 20") : String(localized: "Off, depth 14"))
                 }
             }
         }
@@ -70,7 +70,7 @@ struct FreeplayView: View {
             top: model.bar(for: model.orientation.opposite),
             bottom: model.bar(for: model.orientation),
             status: model.statusText,
-            statusAccessory: model.grader.hasError ? .action("Retry", model.grader.retry) : nil,
+            statusAccessory: model.grader.hasError ? .action(String(localized: "Retry"), model.grader.retry) : nil,
             board: { board(model) },
             actions: { actionBar(model) })
         .onChange(of: model.grader.verdicts.count) { model.save() }
@@ -100,20 +100,20 @@ struct FreeplayView: View {
 
     private func actionBar(_ model: FreeplayModel) -> some View {
         GameActionBar {
-            GameAction(title: "Edit", icon: "edit") { editing = true }
+            GameAction(title: String(localized: "Edit", comment: "Edit the position"), icon: "edit") { editing = true }
                 .accessibilityLabel("Edit position")
-            GameAction(title: "Best", icon: "hint", isOn: model.showsBest) {
+            GameAction(title: String(localized: "Best", comment: "Show the best move"), icon: "hint", isOn: model.showsBest) {
                 withAnimation(.snappy) { model.showsBest.toggle() }
             }
             .disabled(model.isOver)
-            .accessibilityLabel(model.showsBest ? "Hide best move" : "Show best move")
-            GameAction(title: "Take back", icon: "return") { withAnimation(.snappy) { model.takeBack() } }
+            .accessibilityLabel(model.showsBest ? String(localized: "Hide best move") : String(localized: "Show best move"))
+            GameAction(title: String(localized: "Take back"), icon: "return") { withAnimation(.snappy) { model.takeBack() } }
                 .disabled(!model.canTakeBack)
-            GameAction(title: "Back", icon: "back") { withAnimation(.snappy) { model.step(-1) } }
+            GameAction(title: String(localized: "Back", comment: "Step one move back"), icon: "back") { withAnimation(.snappy) { model.step(-1) } }
                 .disabled(!model.canStepBack)
-            GameAction(title: "Forward", icon: "forward") { withAnimation(.snappy) { model.step(1) } }
+            GameAction(title: String(localized: "Forward", comment: "Step one move forward"), icon: "forward") { withAnimation(.snappy) { model.step(1) } }
                 .disabled(!model.canStepForward)
-            GameAction(title: "Flip", icon: "flip") { withAnimation(.snappy) { model.flip() } }
+            GameAction(title: String(localized: "Flip", comment: "Flip the board"), icon: "flip") { withAnimation(.snappy) { model.flip() } }
         }
     }
 }

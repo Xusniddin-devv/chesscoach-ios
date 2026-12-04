@@ -51,11 +51,11 @@ final class VoiceInput {
         self.onText = onText
 
         guard let recognizer, recognizer.supportsOnDeviceRecognition else {
-            show("Voice moves need on-device speech, which this iPhone doesn't offer.")
+            show(String(localized: "Voice moves need on-device speech, which this iPhone doesn't offer."))
             return
         }
         guard await Self.authorize() else {
-            show("Allow the microphone and speech recognition in Settings to use voice.")
+            show(String(localized: "Allow the microphone and speech recognition in Settings to use voice."))
             return
         }
         guard press == thisPress else { return }  // released while the permission prompt was up
@@ -89,7 +89,7 @@ final class VoiceInput {
         } catch {
             Self.log.error("Voice start failed: \(error.localizedDescription, privacy: .public)")
             teardown()
-            show("The microphone isn't available right now.")
+            show(String(localized: "The microphone isn't available right now."))
         }
     }
 
@@ -112,7 +112,10 @@ final class VoiceInput {
 
     /// Shown in the status line when a transcript did not name a legal move.
     func didNotUnderstand(_ text: String) {
-        show(text.isEmpty ? "Didn't hear a move. Hold the mic and say one." : "Didn't catch “\(text)”. Try “knight to f3”.")
+        show(text.isEmpty
+             ? String(localized: "Didn't hear a move. Hold the mic and say one.")
+             : String(localized: "Didn't catch “\(text)”. Try “knight to f3”.",
+                      comment: "Keep the example move in English: voice moves are recognised in English only."))
     }
 
     private func heard(_ text: String?, isFinal: Bool, press thisPress: Int) {

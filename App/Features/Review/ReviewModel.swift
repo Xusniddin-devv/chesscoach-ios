@@ -87,7 +87,7 @@ final class ReviewModel {
     var bot: Bot? { Bot.all.first { $0.id == snapshot.botId } }
     /// The bot, or an imported game's human opponent (never the platform's raw value).
     var botName: String {
-        bot?.name ?? snapshot.opponentName ?? (snapshot.isImported || snapshot.botId.isEmpty ? "Opponent" : snapshot.botId)
+        bot?.name ?? snapshot.opponentName ?? (snapshot.isImported || snapshot.botId.isEmpty ? String(localized: "Opponent") : snapshot.botId)
     }
     var needsAnalysis: Bool { isReadable && analysis == nil }
     var isAnalysing: Bool { analysisProgress != nil }
@@ -151,7 +151,7 @@ final class ReviewModel {
         snapshot = updated
         do {
             try record.update(updated)
-            record.modelContext?.saveReporting("this game's review")
+            record.modelContext?.saveReporting(String(localized: "this game's review", comment: "Fills “Couldn't save %@.”"))
         } catch {
             // The analysis stays on screen; the next visit runs it again.
             Self.log.error("Storing the analysis failed: \(String(describing: error), privacy: .public)")
@@ -348,28 +348,43 @@ final class ReviewModel {
         if byUser {
             switch moveClass {
             case .inaccuracy, .mistake, .miss, .blunder: return explain(verdict, wording: wording)
-            case .brilliant: return "\(san) is brilliant: you give up material, and it works."
-            case .great: return "\(san) is great: the only strong move here."
-            case .best: return "\(san) is the best move."
-            case .excellent: return otherBest ? "\(san) is excellent, almost as strong as \(best)." : "\(san) is excellent."
-            case .good: return otherBest ? "\(san) is good. The best move was \(best)." : "\(san) is good."
-            case .book: return "\(san) is a book move: standard opening play."
-            case .forced: return "\(san) was forced: the only legal move."
+            case .brilliant: return String(localized: "\(san) is brilliant: you give up material, and it works.")
+            case .great: return String(localized: "\(san) is great: the only strong move here.")
+            case .best: return String(localized: "\(san) is the best move.")
+            case .excellent:
+                return otherBest ? String(localized: "\(san) is excellent, almost as strong as \(best).")
+                                 : String(localized: "\(san) is excellent.")
+            case .good:
+                return otherBest ? String(localized: "\(san) is good. The best move was \(best).")
+                                 : String(localized: "\(san) is good.")
+            case .book: return String(localized: "\(san) is a book move: standard opening play.")
+            case .forced: return String(localized: "\(san) was forced: the only legal move.")
             }
         }
-        let played = "\(botName) played \(san)"
+        // Whole sentences per class (not "played" + article + label) so each language can
+        // order its words; the bot's name and the SANs are interpolated.
         switch moveClass {
-        case .inaccuracy, .mistake, .miss, .blunder:
-            let label = moveClass.label.lowercased()
-            let article = label.first.map { "aeiou".contains($0) } == true ? "an" : "a"
-            return "\(played), \(article) \(label)." + (otherBest ? " Better was \(best)." : "")
-        case .brilliant: return "\(played), a brilliant sacrifice."
-        case .great: return "\(played), the only strong move."
-        case .best: return "\(played), the best move."
-        case .excellent: return "\(played), an excellent move."
-        case .good: return "\(played), a good move." + (otherBest ? " Best was \(best)." : "")
-        case .book: return "\(played), a book move."
-        case .forced: return "\(played), the only legal move."
+        case .inaccuracy:
+            return otherBest ? String(localized: "\(botName) played \(san), an inaccuracy. Better was \(best).")
+                             : String(localized: "\(botName) played \(san), an inaccuracy.")
+        case .mistake:
+            return otherBest ? String(localized: "\(botName) played \(san), a mistake. Better was \(best).")
+                             : String(localized: "\(botName) played \(san), a mistake.")
+        case .miss:
+            return otherBest ? String(localized: "\(botName) played \(san), a miss. Better was \(best).")
+                             : String(localized: "\(botName) played \(san), a miss.")
+        case .blunder:
+            return otherBest ? String(localized: "\(botName) played \(san), a blunder. Better was \(best).")
+                             : String(localized: "\(botName) played \(san), a blunder.")
+        case .brilliant: return String(localized: "\(botName) played \(san), a brilliant sacrifice.")
+        case .great: return String(localized: "\(botName) played \(san), the only strong move.")
+        case .best: return String(localized: "\(botName) played \(san), the best move.")
+        case .excellent: return String(localized: "\(botName) played \(san), an excellent move.")
+        case .good:
+            return otherBest ? String(localized: "\(botName) played \(san), a good move. Best was \(best).")
+                             : String(localized: "\(botName) played \(san), a good move.")
+        case .book: return String(localized: "\(botName) played \(san), a book move.")
+        case .forced: return String(localized: "\(botName) played \(san), the only legal move.")
         }
     }
 
@@ -379,14 +394,14 @@ final class ReviewModel {
 
     /// The status line under the board.
     var statusText: String {
-        if !isReadable { return "This game can't be read." }
-        if isAnalysing { return "Analysing \(analysedPositions) / \(totalPositions)" }
-        if analysisFailed { return "Analysis stopped" }
-        if isBranchPly(selectedPly) && grader.hasError { return "Analysis stopped" }
-        if analysis == nil && !analysisAllowed { return "Analysis runs after your game" }
-        if selectedPly == 0 { return openingName ?? "Start position" }
+        if !isReadable { return String(localized: "This game can't be read.") }
+        if isAnalysing { return String(localized: "Analysing \(analysedPositions) / \(totalPositions)") }
+        if analysisFailed { return String(localized: "Analysis stopped") }
+        if isBranchPly(selectedPly) && grader.hasError { return String(localized: "Analysis stopped") }
+        if analysis == nil && !analysisAllowed { return String(localized: "Analysis runs after your game") }
+        if selectedPly == 0 { return openingName ?? String(localized: "Start position") }
         let san = sanAt(ply: selectedPly) ?? ""
-        if isCheckingSelected { return "Checking \(san)…" }
+        if isCheckingSelected { return String(localized: "Checking \(san)…") }
         guard let verdict = selectedVerdict else { return san }
         return "\(verdict.san) · \(verdict.classification.label) \(verdict.classification.glyph)"
     }
@@ -425,7 +440,7 @@ final class ReviewModel {
     var userBar: PlayerBarModel {
         let color = snapshot.userColor
         let tray = BoardMaterial.tray(for: color, fen: displayedFen)
-        return PlayerBarModel(name: "You", elo: nil, avatarAsset: userAvatar,
+        return PlayerBarModel(name: String(localized: "You"), elo: nil, avatarAsset: userAvatar,
                               captured: tray.captured, materialLead: tray.lead)
     }
 

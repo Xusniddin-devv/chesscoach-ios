@@ -98,35 +98,56 @@ struct PaywallCopy: Equatable {
 
     static func headline(_ moment: Moment) -> String {
         switch moment {
-        case .onboarding: "Your plan is ready."
-        case .returning: "Your plan is waiting."
-        case .feature: "Get the whole coach."
+        case .onboarding: String(localized: "Your plan is ready.")
+        case .returning: String(localized: "Your plan is waiting.")
+        case .feature: String(localized: "Get the whole coach.")
         }
     }
 
     init(moment: Moment, plan: Entitlements.Plan) {
         headline = Self.headline(moment)
-        let unit = plan.period == .yearly ? "year" : "month"
+        let yearly = plan.period == .yearly
         if let days = plan.trialDays, days > 0, plan.freeTrial != nil {
-            offer = "Try \(days) day\(days == 1 ? "" : "s") free."
+            offer = String(localized: "Try \(days) days free.", comment: "Paywall offer; plural variants by day count")
             // Two lines, a sentence each (no orphaned last word under the headline).
-            let reminder = TrialReminder.lead(trialDays: days) == nil ? "" : "\nWe'll remind you before it ends."
-            detail = "Then \(plan.price) a \(unit).\(reminder)"
-            cta = plan.free.map { "Try for \($0)" } ?? "Start free trial"
+            let then = yearly
+                ? String(localized: "Then \(plan.price) a year.", comment: "Paywall: price after the free trial, yearly plan")
+                : String(localized: "Then \(plan.price) a month.", comment: "Paywall: price after the free trial, monthly plan")
+            let reminder = TrialReminder.lead(trialDays: days) == nil ? nil : String(localized: "We'll remind you before it ends.")
+            detail = [then, reminder].compactMap { $0 }.joined(separator: "\n")
+            cta = plan.free.map { String(localized: "Try for \($0)", comment: "Paywall button; the argument is zero in the store's currency") }
+                ?? String(localized: "Start free trial")
+        } else if plan.period == .lifetime {
+            offer = String(localized: "\(plan.price) once.", comment: "Paywall offer, one-time lifetime purchase")
+            detail = String(localized: "Pay once.\nCoach Pro is yours for good.", comment: "Paywall, lifetime purchase: no subscription")
+            cta = String(localized: "Buy once", comment: "Paywall button for the one-time lifetime purchase")
         } else {
-            offer = "\(plan.price) a \(unit)."
-            detail = plan.period == .yearly ? "Billed yearly.\nCancel anytime." : "Billed monthly.\nCancel anytime."
-            cta = "Subscribe"
+            offer = yearly
+                ? String(localized: "\(plan.price) a year.", comment: "Paywall offer, yearly plan")
+                : String(localized: "\(plan.price) a month.", comment: "Paywall offer, monthly plan")
+            detail = yearly
+                ? String(localized: "Billed yearly.\nCancel anytime.")
+                : String(localized: "Billed monthly.\nCancel anytime.")
+            cta = String(localized: "Subscribe")
         }
     }
 
-    /// The small text button under the CTA that switches to `plan`: "or $4.99 a month",
-    /// "or try 3 days free".
-    static func switchLabel(to plan: Entitlements.Plan) -> String {
+    /// The small text buttons under the CTA that switch to `plan`: "or $2.99 a month",
+    /// "or try 3 days free"; the second one in the row drops the "or" ("$29.99 once").
+    static func switchLabel(to plan: Entitlements.Plan, first: Bool = true) -> String {
         if let days = plan.trialDays, days > 0, plan.freeTrial != nil {
-            return "or try \(days) day\(days == 1 ? "" : "s") free"
+            return first
+                ? String(localized: "or try \(days) days free", comment: "Paywall: switch to the plan with a free trial; plural variants by day count")
+                : String(localized: "try \(days) days free", comment: "Paywall: second switch button, plan with a free trial; plural variants by day count")
         }
-        return "or \(plan.price) a \(plan.period == .yearly ? "year" : "month")"
+        switch (plan.period, first) {
+        case (.yearly, true): return String(localized: "or \(plan.price) a year", comment: "Paywall: switch to the yearly plan")
+        case (.monthly, true): return String(localized: "or \(plan.price) a month", comment: "Paywall: switch to the monthly plan")
+        case (.lifetime, true): return String(localized: "or \(plan.price) once", comment: "Paywall: switch to the one-time lifetime purchase")
+        case (.yearly, false): return String(localized: "\(plan.price) a year", comment: "Paywall: second switch button, yearly plan")
+        case (.monthly, false): return String(localized: "\(plan.price) a month", comment: "Paywall: second switch button, monthly plan")
+        case (.lifetime, false): return String(localized: "\(plan.price) once", comment: "Paywall: second switch button, one-time lifetime purchase")
+        }
     }
 
     /// Words a person reads, for the owner's 25-word budget.
@@ -159,10 +180,15 @@ enum TrialReminder {
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
         let content = UNMutableNotificationContent()
-        content.title = lead == 1 ? "Your free trial ends tomorrow" : "Your free trial ends in \(lead) days"
-        let unit = plan.period == .yearly ? "year" : "month"
-        content.body = "Coach Pro renews at \(plan.price) a \(unit) on \(ends.formatted(.dateTime.weekday(.wide).month(.wide).day())) "
-            + "unless you cancel. To cancel: Settings, your name, Subscriptions."
+        content.title = lead == 1
+            ? String(localized: "Your free trial ends tomorrow")
+            : String(localized: "Your free trial ends in \(lead) days")
+        let date = ends.formatted(.dateTime.weekday(.wide).month(.wide).day())
+        content.body = plan.period == .yearly
+            ? String(localized: "Coach Pro renews at \(plan.price) a year on \(date) unless you cancel. To cancel: Settings, your name, Subscriptions.",
+                     comment: "Trial reminder notification, yearly plan. The steps name the iOS Settings path.")
+            : String(localized: "Coach Pro renews at \(plan.price) a month on \(date) unless you cancel. To cancel: Settings, your name, Subscriptions.",
+                     comment: "Trial reminder notification, monthly plan. The steps name the iOS Settings path.")
         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
         let request = UNNotificationRequest(identifier: id, content: content,
                                             trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))

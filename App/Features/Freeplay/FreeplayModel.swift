@@ -299,37 +299,44 @@ final class FreeplayModel {
     /// The navigation subtitle: the opening, else what kind of board this is.
     var subtitle: String {
         if let openingName { return openingName }
-        return startFen == Rules.startFen ? "Start position" : "Your position"
+        return startFen == Rules.startFen ? String(localized: "Start position") : String(localized: "Your position")
     }
 
     /// The status line: the result, the shown move's grade, "Checking …", or whose move it is.
     var statusText: String {
         switch state {
-        case .checkmate(let winner): return "Checkmate · \(winner == .white ? "White" : "Black") wins"
-        case .stalemate: return "Stalemate · draw"
-        case .insufficientMaterial: return "Draw · not enough material"
-        case .threefold: return "Draw · threefold repetition"
-        case .fiftyMove: return "Draw · fifty-move rule"
+        case .checkmate(let winner):
+            return winner == .white ? String(localized: "Checkmate · White wins")
+                                    : String(localized: "Checkmate · Black wins")
+        case .stalemate: return String(localized: "Stalemate · draw")
+        case .insufficientMaterial: return String(localized: "Draw · not enough material")
+        case .threefold: return String(localized: "Draw · threefold repetition")
+        case .fiftyMove: return String(localized: "Draw · fifty-move rule")
         case .active, .check: break
         }
-        if grader.hasError { return "Analysis stopped" }
+        if grader.hasError { return String(localized: "Analysis stopped") }
         if selectedPly > 0 {
             let san = sans[selectedPly - 1]
-            guard let verdict = selectedVerdict else { return "Checking \(san)…" }
-            let base = "\(verdict.san) · \(verdict.classification.label) \(verdict.classification.glyph)"
+            guard let verdict = selectedVerdict else { return String(localized: "Checking \(san)…") }
+            let label = verdict.classification.label
+            let glyph = verdict.classification.glyph
             if verdict.classification.isNegative, !verdict.bestSan.isEmpty, verdict.bestSan != verdict.san {
-                return base + " · best \(verdict.bestSan)"
+                return String(localized: "\(verdict.san) · \(label) \(glyph) · best \(verdict.bestSan)",
+                              comment: "Status: the move, its grade, then the engine's best move")
             }
-            return base
+            return "\(verdict.san) · \(label) \(glyph)"
         }
-        return "\(Self.sideToMove(fen: displayedFen) == .white ? "White" : "Black") to move"
+        return Self.sideToMove(fen: displayedFen) == .white ? String(localized: "White to move")
+                                                            : String(localized: "Black to move")
     }
 
     // MARK: Bars
 
     func bar(for color: Piece.Color) -> PlayerBarModel {
         let tray = BoardMaterial.tray(for: color, fen: displayedFen)
-        return PlayerBarModel(name: color == .white ? "White" : "Black", elo: nil,
+        return PlayerBarModel(name: color == .white ? String(localized: "White", comment: "The white side")
+                                                    : String(localized: "Black", comment: "The black side"),
+                              elo: nil,
                               avatarAsset: color == .white ? "Pieces/wk" : "Pieces/bk",
                               captured: tray.captured, materialLead: tray.lead)
     }
@@ -370,7 +377,7 @@ final class FreeplayModel {
                 context.insert(new)
                 record = new
             }
-            context.saveReporting("the analysis board")
+            context.saveReporting(String(localized: "the analysis board", comment: "Fills “Couldn't save %@.”"))
         } catch {
             Self.log.error("Saving the analysis board failed: \(String(describing: error), privacy: .public)")
         }

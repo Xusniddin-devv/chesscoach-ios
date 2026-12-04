@@ -204,12 +204,19 @@ struct ProfileModel {
         let best = example.verdict.bestSan
         switch weakness.motif {
         case .hangingPiece:
-            return "Like \(san) here - \(bot) \(example.opponentTookIt ? "took it" : "could take it") for free."
-        case .allowedFork: return "Like \(san) here - it let \(bot) attack two pieces at once."
-        case .allowedMate: return "Like \(san) here - it let \(bot) force checkmate."
-        case .missedMate: return "Like \(san) here - \(best) was checkmate in a few moves."
-        case .missedCapture: return "Like \(san) here - \(best) won material instead."
-        case .openingPrinciple: return "Like \(san) here - before the knights and bishops were out."
+            return example.opponentTookIt
+                ? String(localized: "Like \(san) here - \(bot) took it for free.", comment: "A move in SAN, then the opponent's name")
+                : String(localized: "Like \(san) here - \(bot) could take it for free.", comment: "A move in SAN, then the opponent's name")
+        case .allowedFork:
+            return String(localized: "Like \(san) here - it let \(bot) attack two pieces at once.", comment: "A move in SAN, then the opponent's name")
+        case .allowedMate:
+            return String(localized: "Like \(san) here - it let \(bot) force checkmate.", comment: "A move in SAN, then the opponent's name")
+        case .missedMate:
+            return String(localized: "Like \(san) here - \(best) was checkmate in a few moves.", comment: "Two moves in SAN: the one played, then the better one")
+        case .missedCapture:
+            return String(localized: "Like \(san) here - \(best) won material instead.", comment: "Two moves in SAN: the one played, then the better one")
+        case .openingPrinciple:
+            return String(localized: "Like \(san) here - before the knights and bishops were out.", comment: "A move in SAN")
         }
     }
 }

@@ -126,12 +126,27 @@ public enum GoalModel {
     }
 
     /// The honest line above "Practice daily with Chess Coach and you can do it."
+    /// One whole sentence per case and per "a month" / "N months" so translations can inflect.
     public static func verdict(chance: Int, months: Int) -> String {
-        let span = months == 1 ? "a month" : "\(months) months"
-        switch chance {
-        case ..<25: return "Ambitious. About \(chance) in 100 players who practise daily get there in \(span)."
-        case ..<60: return "A real stretch. About \(chance) in 100 who practise daily make it in \(span)."
-        default: return "Very doable. Most players who practise daily get there in \(span)."
+        switch (chance, months == 1) {
+        case (..<25, true):
+            String(localized: "Ambitious. About \(chance) in 100 players who practise daily get there in a month.",
+                   bundle: .module, comment: "Goal picker verdict. Arg: chance in percent.")
+        case (..<25, false):
+            String(localized: "Ambitious. About \(chance) in 100 players who practise daily get there in \(months) months.",
+                   bundle: .module, comment: "Goal picker verdict. Args: chance in percent, number of months.")
+        case (..<60, true):
+            String(localized: "A real stretch. About \(chance) in 100 who practise daily make it in a month.",
+                   bundle: .module, comment: "Goal picker verdict. Arg: chance in percent.")
+        case (..<60, false):
+            String(localized: "A real stretch. About \(chance) in 100 who practise daily make it in \(months) months.",
+                   bundle: .module, comment: "Goal picker verdict. Args: chance in percent, number of months.")
+        case (_, true):
+            String(localized: "Very doable. Most players who practise daily get there in a month.",
+                   bundle: .module, comment: "Goal picker verdict.")
+        case (_, false):
+            String(localized: "Very doable. Most players who practise daily get there in \(months) months.",
+                   bundle: .module, comment: "Goal picker verdict. Arg: number of months.")
         }
     }
 }

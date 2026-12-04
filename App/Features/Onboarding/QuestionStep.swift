@@ -12,22 +12,22 @@ struct QuestionStep: View {
     private var question: (ask: String, options: [Option]) {
         switch index {
         case 0:
-            ("First: how well do you know the rules?", [
-                Option(title: "Still learning the moves", detail: "The board looks busy", fen: "8/8/8/3N4/8/8/8/8 w - - 0 1"),
-                Option(title: "I know the rules", detail: "Castling, en passant, the lot", fen: "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"),
-                Option(title: "I know some tactics", detail: "Forks, pins, back ranks", fen: "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1"),
+            (String(localized: "First: how well do you know the rules?"), [
+                Option(title: String(localized: "Still learning the moves"), detail: String(localized: "The board looks busy"), fen: "8/8/8/3N4/8/8/8/8 w - - 0 1"),
+                Option(title: String(localized: "I know the rules"), detail: String(localized: "Castling, en passant, the lot"), fen: "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"),
+                Option(title: String(localized: "I know some tactics"), detail: String(localized: "Forks, pins, back ranks"), fen: "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1"),
             ])
         case 1:
-            ("Have you played full games?", [
-                Option(title: "Not yet", detail: "This will be my first", fen: Rules.startFen),
-                Option(title: "A few", detail: "With friends or an app", fen: "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w - - 0 6"),
-                Option(title: "Lots, casually", detail: "No rating I'd show", fen: "8/5pk1/6p1/8/3R4/6P1/5PK1/3r4 w - - 0 40"),
+            (String(localized: "Have you played full games?"), [
+                Option(title: String(localized: "Not yet"), detail: String(localized: "This will be my first"), fen: Rules.startFen),
+                Option(title: String(localized: "A few"), detail: String(localized: "With friends or an app"), fen: "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w - - 0 6"),
+                Option(title: String(localized: "Lots, casually"), detail: String(localized: "No rating I'd show"), fen: "8/5pk1/6p1/8/3R4/6P1/5PK1/3r4 w - - 0 40"),
             ])
         default:
-            ("Last one. What do you want first?", [
-                Option(title: "Win more games", detail: "Stop giving pieces away", fen: "4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1"),
-                Option(title: "Better openings", detail: "Moves that make sense", fen: "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"),
-                Option(title: "Finish games", detail: "Checkmate patterns", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"),
+            (String(localized: "Last one. What do you want first?"), [
+                Option(title: String(localized: "Win more games"), detail: String(localized: "Stop giving pieces away"), fen: "4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1"),
+                Option(title: String(localized: "Better openings"), detail: String(localized: "Moves that make sense"), fen: "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3"),
+                Option(title: String(localized: "Finish games"), detail: String(localized: "Checkmate patterns"), fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"),
             ])
         }
     }
@@ -37,7 +37,7 @@ struct QuestionStep: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 if model.canGoBack {
-                    BarButton(systemImage: "chevron.left", label: "Back", action: model.back)
+                    BarButton(systemImage: "chevron.left", label: String(localized: "Back"), action: model.back)
                 }
                 Spacer()
                 Text("\(index + 1) of 3")

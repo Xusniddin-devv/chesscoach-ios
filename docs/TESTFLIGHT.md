@@ -32,8 +32,8 @@ TestFlight and App Store builds use the **Production** CloudKit environment. Wit
 ## 5. Purchases
 
 - [ ] App Store Connect → the app → Subscriptions: **one subscription group** ("Coach Pro") holding both products, so a user has one Pro at a time and can switch plans:
-  - `uz.xq.chessc.pro.yearly`, $29.99 a year, with an **introductory offer: Free trial, 3 days**, new subscribers, every territory. This is the only intro offer.
-  - `uz.xq.chessc.pro.monthly`, $4.99 a month, **no introductory offer** (billed at purchase).
+  - `uz.xq.chessc.pro.yearly`, $14.99 a year, **no introductory offer** (owner, 2026-11-26: no trials; the 3-day trial was deleted in every territory).
+  - `uz.xq.chessc.pro.monthly`, $2.99 a month, **no introductory offer** (billed at purchase). Both set 2026-11-26, Apple-equalized in all 175 territories, to stay well under chess.com (Diamond, the tier with game review, is ~$100/yr).
   - Same as `Config/ChessCoach.storekit`. The app never hardcodes a price or a trial: the paywall reads each product's price, its introductory offer and whether this Apple Account is still eligible from the store ("Try 3 days free.", "Then $29.99 a year.", "Try for $0.00"). A plan without a trial (monthly, or yearly for an account that already used its trial) shows its price and "Subscribe".
   - Add the subscription screenshot (the paywall, `docs/design/screens/final-paywall-onboarding.png`) and review notes. Paid Apps agreement and banking must be active, or sandbox purchases fail.
 - [ ] **Hard paywall** (`HARD_PAYWALL = 1` in `Config/App.xcconfig`, the default): onboarding ends on the paywall and the app needs Coach Pro. Review notes for App Review: "The app analyses the user's own games and builds a training plan during onboarding before asking for a subscription. The yearly plan starts with a 3-day free trial, the monthly plan is billed at purchase; Restore, Terms and Privacy are on the paywall." Set `HARD_PAYWALL = 0` (e.g. in `Config/Secrets.xcconfig`) for a build with the free tier and Pro gates instead.

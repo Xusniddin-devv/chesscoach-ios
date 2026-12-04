@@ -257,7 +257,7 @@ private struct StatusLine: View {
                     .background(DS.Color.surface2, in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(hasNewMoves ? "New moves were played" : "")
+                .accessibilityHint(hasNewMoves ? String(localized: "New moves were played") : "")
                 .transition(.opacity)
             case .action(let title, let action):
                 Button(title, action: action)

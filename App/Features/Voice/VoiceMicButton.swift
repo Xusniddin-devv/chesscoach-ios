@@ -21,7 +21,9 @@ struct VoiceMicButton: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 24, height: 24)
-            Text(listening ? "Listening" : "Voice")
+            Text(listening
+                 ? String(localized: "Listening", comment: "Mic button label while hearing a spoken move")
+                 : String(localized: "Voice", comment: "Mic button label: say a move out loud"))
                 .font(.system(size: 11, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

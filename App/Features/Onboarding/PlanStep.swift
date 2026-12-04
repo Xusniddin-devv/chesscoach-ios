@@ -4,7 +4,7 @@ import ChessCore
 /// The coach presents the week: day 1 open and actionable, days 2-7 as a file of squares.
 struct PlanStep: View {
     let model: OnboardingModel
-    var startTitle = "Start day 1"
+    var startTitle = String(localized: "Start day 1")
     let onStart: () -> Void
 
     var body: some View {
@@ -19,14 +19,19 @@ struct PlanStep: View {
     }
 
     private var coachText: String {
-        guard let plan = model.plan else { return "Here's your week." }
-        let focus = plan.focus.prefix(2).map { $0.shortName.lowercased() }.joined(separator: " and ")
+        guard let plan = model.plan else { return String(localized: "Here's your week.") }
+        let focus = plan.focus.prefix(2).map { $0.shortName.lowercased() }
         let pace = switch model.frequency {
-        case .daily: "About fifteen minutes a day."
-        case .weekends: "Short sessions, made for weekends."
-        case .fewTimesAWeek, nil: "Ten minutes a day."
+        case .daily: String(localized: "About fifteen minutes a day.")
+        case .weekends: String(localized: "Short sessions, made for weekends.")
+        case .fewTimesAWeek, nil: String(localized: "Ten minutes a day.")
         }
-        return "Here's your week: **\(focus)** first. \(pace)"
+        if focus.count == 2 {
+            return String(localized: "Here's your week: **\(focus[0]) and \(focus[1])** first. \(pace)",
+                          comment: "Two training topics, then a sentence about daily time")
+        }
+        return String(localized: "Here's your week: **\(focus.first ?? "")** first. \(pace)",
+                      comment: "One training topic, then a sentence about daily time")
     }
 }
 
@@ -99,11 +104,11 @@ struct WeekView: View {
 
     static func summary(_ day: PlanDay) -> String {
         let puzzles = day.tasks.filter { $0.kind == .puzzles }.map(\.count).reduce(0, +)
-        var parts: [String] = puzzles > 0 ? ["\(puzzles) puzzles"] : []
+        var parts: [String] = puzzles > 0 ? [String(localized: "\(puzzles) puzzles")] : []
         for task in day.tasks {
             switch task.kind {
             case .puzzles: break
-            case .ownMistakes: parts.append("\(task.count) of your mistakes")
+            case .ownMistakes: parts.append(String(localized: "\(task.count) of your mistakes"))
             case .lesson, .play: parts.append(task.title)
             }
         }
