@@ -1,11 +1,12 @@
+@font-face{font-family:SFX;src:url(file:///System/Library/Fonts/SFNS.ttf);font-weight:100 900}
 *{margin:0;box-sizing:border-box}
-body{width:1320px;height:2868px;overflow:hidden;background:#0d0f10;font-family:-apple-system,"SF Pro Display",system-ui;color:#ECEEEE;position:relative}
-.bg{position:absolute;inset:0;background:url(bg/bg0.png) center/cover}
+body{width:1320px;height:2868px;overflow:hidden;background:#0d0f10;font-family:SFX,"Kohinoor Devanagari",sans-serif;color:#ECEEEE;position:relative}
+.bg{position:absolute;inset:0;background:url(bg/plate-9x16.png) center 70%/cover}
 .bg.flip{transform:scaleX(-1)}
 .grid{position:absolute;left:-30%;right:-30%;bottom:-6%;height:46%;transform:perspective(900px) rotateX(62deg);transform-origin:bottom;
  background-image:linear-gradient(rgba(255,106,26,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(255,106,26,.16) 2px,transparent 2px);background-size:170px 170px;
  -webkit-mask-image:linear-gradient(to top,#000 20%,transparent 95%)}
-.cap{position:absolute;top:170px;left:96px;right:96px}
+.cap{position:absolute;top:190px;left:96px;right:96px}
 .eyebrow{display:inline-block;font-size:36px;font-weight:700;letter-spacing:5px;text-transform:uppercase;color:#FF6A1A;border:3px solid rgba(255,106,26,.55);border-radius:40px;padding:12px 30px;margin-bottom:36px}
 h1{font-size:112px;line-height:1.02;font-weight:800;letter-spacing:-3px}
 h1 em{font-style:normal;color:#FF6A1A}

@@ -1,53 +1,132 @@
-import subprocess, os
-S=os.getcwd()
-CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-def laurel(top,bottom):
-    l="<svg viewBox=\"-20 -10 120 210\" width=\"92\" height=\"160\"><path d=\"M70 190 Q4 110 52 10\" stroke=\"#FF6A1A\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><ellipse cx=\"43.3\" cy=\"170.3\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-166.6 43.3 170.3)\"/><ellipse cx=\"60.4\" cy=\"159.0\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-80.7 60.4 159.0)\"/><ellipse cx=\"30.9\" cy=\"144.4\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-157.4 30.9 144.4)\"/><ellipse cx=\"49.5\" cy=\"135.9\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-71.4 49.5 135.9)\"/><ellipse cx=\"23.5\" cy=\"117.6\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-147.2 23.5 117.6)\"/><ellipse cx=\"43.4\" cy=\"112.6\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-61.3 43.4 112.6)\"/><ellipse cx=\"21.2\" cy=\"90.2\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-136.9 21.2 90.2)\"/><ellipse cx=\"41.6\" cy=\"88.8\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-50.9 41.6 88.8)\"/><ellipse cx=\"23.7\" cy=\"62.4\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-126.9 23.7 62.4)\"/><ellipse cx=\"44.0\" cy=\"64.6\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-40.9 44.0 64.6)\"/><ellipse cx=\"30.8\" cy=\"34.3\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-117.8 30.8 34.3)\"/><ellipse cx=\"50.5\" cy=\"39.7\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-31.8 50.5 39.7)\"/><ellipse cx=\"42.4\" cy=\"5.8\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-109.8 42.4 5.8)\"/><ellipse cx=\"61.2\" cy=\"13.9\" rx=\"16\" ry=\"7\" fill=\"#FF6A1A\" transform=\"rotate(-23.9 61.2 13.9)\"/></svg>"
-    return f'''<div class="laurel"><div class="lf">{l}</div><div class="lt"><b>{top}</b><span>{bottom}</span></div><div class="lf r">{l}</div></div>'''
-HEAD='<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="tilt.css"><style>%s</style></head><body>'
-def render(name, body, css=""):
-    open(f"{name}.html","w").write(HEAD%css+body+"</body></html>")
-    subprocess.run([CH,"--headless=new","--disable-gpu","--hide-scrollbars","--force-device-scale-factor=1","--window-size=1320,2868",f"--screenshot={S}/{name}.png",f"file://{S}/{name}.html"],capture_output=True)
+"""App Store screenshots (6.9", 1320x2868), one set per language.
 
-banner_css='''
-.hero{position:absolute;inset:0;background:url(bg/hero0.png) 46% 100%/auto 104% no-repeat #0b0d10}
-.shade{position:absolute;inset:0;background:linear-gradient(#090b0e 0%,rgba(9,11,14,.85) 22%,rgba(9,11,14,0) 45%,rgba(9,11,14,0) 78%,rgba(9,11,14,.92) 100%)}
-.top{position:absolute;top:190px;left:0;right:0;text-align:center}
+    python3 gen.py <captures dir> [lang ...]      # captures/<lang>/{home,review,puzzles,bots,profile,coach,paywall}.png
+
+Writes ../<lang>/01.png ... 08.png. Slide 1 is the banner (the coach on the board); slides 2-8
+are tilted phones with the coach and a speech bubble (owner's look, 2026-11-25; refreshed
+2026-12-05 with a new background, no pill eyebrows, the paywall slide and translations).
+Backgrounds: bg/plate-9x16.png (Vertex gemini-3-pro-image, purple graded out) and
+bg/knight-hero.png (the coach cut out of the header art).
+"""
+import os, subprocess, sys
+
+S = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.dirname(S)
+CAPS = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(S, 'captures')
+CH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+
+T = {
+ 'en': dict(
+   app='Chess Coach', h1='Your own<br><em>chess coach</em>', sub='It learns from the games you play.',
+   l1=('Stockfish 18', 'On your iPhone'), l2=('No ads', 'No tracking'),
+   s2=('A coach that<br><em>explains</em> every<br>mistake', 'Hmm. That piece<br>can be taken.', 'Blunder caught'),
+   s3=('Every move,<br><em>graded</em>', 'Here’s where<br>it turned.', 'Brilliant', 'Blunder'),
+   s4=('Your mistakes<br>become <em>puzzles</em>', 'You missed this.<br>Try again!', 'From your own games'),
+   s5=('A plan for<br><em>each day</em>', 'Ten minutes<br>a day. Let’s go!'),
+   s6=('Bots rated<br><em>600 to 2300</em>', 'Start with Pip.<br>Work up to Vera.'),
+   s7=('See what costs<br>you <em>points</em>', 'You miss free<br>captures.'),
+   s8=('Pay once,<br><em>keep it forever</em>', 'Monthly, yearly<br>or for life.')),
+ 'ru': dict(
+   app='Chess Coach', h1='Твой личный<br><em>шахматный<br>тренер</em>', sub='Учится на твоих партиях.',
+   l1=('Stockfish 18', 'На твоём iPhone'), l2=('Без рекламы', 'Без трекинга'),
+   s2=('Тренер, который<br><em>объясняет</em><br>каждую ошибку', 'Хм. Эту фигуру<br>можно взять.', 'Зевок пойман'),
+   s3=('Каждый ход<br><em>оценён</em>', 'Вот где всё<br>изменилось.', 'Блестящий', 'Зевок'),
+   s4=('Твои ошибки<br>становятся<br><em>задачами</em>', 'Ты это упустил.<br>Попробуй снова!', 'Из твоих партий'),
+   s5=('План на<br><em>каждый день</em>', 'Десять минут<br>в день. Вперёд!'),
+   s6=('Боты от<br><em>600 до 2300</em>', 'Начни с Pip.<br>Дойди до Vera.'),
+   s7=('Узнай, что<br>стоит тебе<br><em>очков</em>', 'Ты упускаешь<br>бесплатные взятия.'),
+   s8=('Плати один раз,<br><em>пользуйся<br>всегда</em>', 'Месяц, год<br>или навсегда.')),
+ 'es': dict(
+   app='Chess Coach', h1='Tu propio<br><em>entrenador<br>de ajedrez</em>', sub='Aprende de las partidas que juegas.',
+   l1=('Stockfish 18', 'En tu iPhone'), l2=('Sin anuncios', 'Sin rastreo'),
+   s2=('Un entrenador que<br><em>explica</em> cada<br>error', 'Mmm. Esa pieza<br>se puede capturar.', 'Error detectado'),
+   s3=('Cada jugada,<br><em>evaluada</em>', 'Aquí cambió<br>la partida.', 'Brillante', 'Error grave'),
+   s4=('Tus errores<br>se vuelven<br><em>problemas</em>', 'Se te escapó esto.<br>¡Inténtalo otra vez!', 'De tus propias partidas'),
+   s5=('Un plan para<br><em>cada día</em>', 'Diez minutos<br>al día. ¡Vamos!'),
+   s6=('Bots de<br><em>600 a 2300</em>', 'Empieza con Pip.<br>Llega hasta Vera.'),
+   s7=('Descubre qué te<br>cuesta <em>puntos</em>', 'Te dejas capturas<br>gratis.'),
+   s8=('Paga una vez,<br><em>úsalo siempre</em>', 'Mensual, anual<br>o para siempre.')),
+ 'hi': dict(
+   app='Chess Coach', h1='तुम्हारा अपना<br><em>शतरंज कोच</em>', sub='तुम्हारे खेले गेम से सीखता है।',
+   l1=('Stockfish 18', 'तुम्हारे iPhone पर'), l2=('कोई विज्ञापन नहीं', 'कोई ट्रैकिंग नहीं'),
+   s2=('ऐसा कोच जो हर<br>गलती <em>समझाए</em>', 'हम्म। यह मोहरा<br>पिट सकता है।', 'ब्लंडर पकड़ा'),
+   s3=('हर चाल का<br><em>ग्रेड</em>', 'यहीं से गेम<br>पलटा।', 'ब्रिलियंट', 'ब्लंडर'),
+   s4=('तुम्हारी गलतियाँ<br>बनें <em>पज़ल</em>', 'यह छूट गया था।<br>फिर कोशिश करो!', 'तुम्हारे अपने गेम से'),
+   s5=('हर दिन का<br><em>प्लान</em>', 'रोज़ दस मिनट।<br>चलो शुरू करें!'),
+   s6=('बॉट्स<br><em>600 से 2300</em> तक', 'Pip से शुरू करो।<br>Vera तक पहुँचो।'),
+   s7=('देखो किससे<br><em>पॉइंट</em> कटते हैं', 'तुम फ़्री कैप्चर<br>छोड़ देते हो।'),
+   s8=('एक बार पेमेंट,<br><em>हमेशा के लिए</em>', 'महीना, साल<br>या हमेशा।')),
+}
+
+LEAF = ''.join(
+    f'<ellipse cx="{cx}" cy="{cy}" rx="16" ry="7" fill="#FF6A1A" transform="rotate({r} {cx} {cy})"/>'
+    for cx, cy, r in [(43.3, 170.3, -166.6), (60.4, 159.0, -80.7), (30.9, 144.4, -157.4), (49.5, 135.9, -71.4),
+                      (23.5, 117.6, -147.2), (43.4, 112.6, -61.3), (21.2, 90.2, -136.9), (41.6, 88.8, -50.9),
+                      (23.7, 62.4, -126.9), (44.0, 64.6, -40.9), (30.8, 34.3, -117.8), (50.5, 39.7, -31.8),
+                      (42.4, 5.8, -109.8), (61.2, 13.9, -23.9)])
+BRANCH = ('<svg viewBox="-20 -10 120 210" width="92" height="160"><path d="M70 190 Q4 110 52 10" stroke="#FF6A1A" '
+          f'stroke-width="4" fill="none" stroke-linecap="round"/>{LEAF}</svg>')
+
+def laurel(top, bottom):
+    return (f'<div class="laurel"><div class="lf">{BRANCH}</div><div class="lt"><b>{top}</b><span>{bottom}</span></div>'
+            f'<div class="lf r">{BRANCH}</div></div>')
+
+HEAD = ('<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><link rel="stylesheet" href="file://{S}/tilt.css">'
+        '<style>{css}</style></head><body>')
+
+def render(lang, name, body, css=''):
+    os.makedirs(f'{OUT}/{lang}', exist_ok=True)
+    html = f'{S}/.{lang}-{name}.html'
+    open(html, 'w').write(HEAD.format(lang=lang, S=S, css=css) + body + '</body></html>')
+    subprocess.run([CH, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
+                    '--window-size=1320,2868', '--virtual-time-budget=8000', '--run-all-compositor-stages-before-draw', f'--screenshot={OUT}/{lang}/{name}.png', f'file://{html}'], capture_output=True)
+    os.remove(html)
+
+BANNER = '''
+.hero{position:absolute;inset:0;background:url(file://%(S)s/bg/plate-9x16.png) center/cover}
+.knight{position:absolute;left:50%%;bottom:940px;height:1050px;transform:translateX(-50%%);filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.shade{position:absolute;inset:0;background:linear-gradient(#0b0c0d 0%%,rgba(11,12,13,.7) 20%%,rgba(11,12,13,0) 36%%,rgba(11,12,13,0) 80%%,rgba(11,12,13,.9) 100%%)}
+.top{position:absolute;top:190px;left:60px;right:60px;text-align:center}
 .app{display:inline-flex;align-items:center;gap:26px;margin-bottom:56px}
 .app img{width:120px;height:120px;border-radius:27px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .app span{font-size:54px;font-weight:700}
-.top h1{font-size:136px;letter-spacing:-4px}
-.top p{font-size:54px;color:rgba(236,238,238,.72);margin-top:34px;font-weight:500}
-.laurels{position:absolute;bottom:150px;left:0;right:0;display:flex;justify-content:center;gap:70px}
+.top h1{font-size:124px;letter-spacing:-3px}
+.top p{font-size:52px;color:rgba(236,238,238,.72);margin-top:34px;font-weight:500}
+.laurels{position:absolute;bottom:150px;left:0;right:0;display:flex;justify-content:center;gap:50px}
 .laurel{display:flex;align-items:center;gap:6px}
 .lf.r{transform:scaleX(-1)}
-.lt{text-align:center;display:flex;flex-direction:column;min-width:300px}
-.lt b{font-size:52px;font-weight:800}
-.lt span{font-size:32px;color:rgba(236,238,238,.7);margin-top:6px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
-'''
-render("s1",f'''<div class="hero"></div><div class="shade"></div>
-<div class="top"><div class="app"><img src="icon.png"><span>Chess Coach</span></div>
-<h1>Your own<br><em>chess coach</em></h1><p>It learns from the games you play.</p></div>
-<div class="laurels">{laurel("Stockfish 18","On your iPhone")}{laurel("No ads","No tracking")}</div>''',banner_css)
+.lt{text-align:center;display:flex;flex-direction:column;min-width:300px;max-width:360px}
+.lt b{font-size:48px;font-weight:800;line-height:1.1}
+.lt span{font-size:32px;color:rgba(236,238,238,.75);margin-top:8px;font-weight:600}
+''' % {'S': S}
 
-def tilt(name, eyebrow, h1, shot, mascot, bubble, chips="", flip=False, rot="rotateY(-16deg) rotateX(8deg) rotateZ(-7deg)", px=330, py=860, mx=-30, my=2180, ms=640, bx=70, by=1930, side="tl"):
-    render(name,f'''<div class="bg{' flip' if flip else ''}"></div><div class="grid"></div>
-<div class="cap"><div class="eyebrow">{eyebrow}</div><h1>{h1}</h1></div>
-<div class="stage"><div class="phone" style="left:{px}px;top:{py}px;transform:{rot}"><img src="{shot}"></div></div>
+def tilt(lang, name, h1, shot, mascot, bubble, chips='', flip=False, rot='rotateY(-16deg) rotateX(8deg) rotateZ(-7deg)',
+         px=330, py=820, mx=-30, my=2180, ms=640, bx=70, by=1930, side='tl'):
+    render(lang, name, f'''<div class="bg{' flip' if flip else ''}"></div><div class="grid"></div>
+<div class="cap"><h1>{h1}</h1></div>
+<div class="stage"><div class="phone" style="left:{px}px;top:{py}px;transform:{rot}"><img src="file://{CAPS}/{lang}/{shot}.png"></div></div>
 {chips}
-<img class="mascot" src="coach-{mascot}@3x.png" style="left:{mx}px;top:{my}px;width:{ms}px">
+<img class="mascot" src="file://{S}/coach-{mascot}@3x.png" style="left:{mx}px;top:{my}px;width:{ms}px">
 <div class="bubble {side}" style="left:{bx}px;top:{by}px">{bubble}</div>''')
 
-def chip(x,y,color,glyph,text): return f'<div class="chip" style="left:{x}px;top:{y}px"><div class="dot" style="background:{color}">{glyph}</div>{text}</div>'
+def chip(x, y, color, glyph, text):
+    return f'<div class="chip" style="left:{x}px;top:{y}px"><div class="dot" style="background:{color}">{glyph}</div>{text}</div>'
 
-tilt("s2","Training mode","A coach that<br><em>explains</em> every<br>mistake","merged-coach.png","concerned","Hmm. That bishop<br>can be taken.",
-     chip(700,1500,"#FF3B46","??","Blunder caught"))
-tilt("s3","Game review","Every move,<br><em>graded</em>","merged-review.png","thinking","Here’s where<br>it turned.",
-     chip(80,1060,"#26C2A3","!!","Brilliant")+chip(760,1260,"#FF3B46","??","Blunder"),flip=True,rot="rotateY(16deg) rotateX(8deg) rotateZ(7deg)",px=120,mx=710,my=2180,bx=600,by=1930,side="tr")
-tilt("s4","Puzzles","Your mistakes<br>become <em>puzzles</em>","merged-puzzle-solver.png","neutral","You missed this<br>fork. Try again!",
-     chip(640,1180,"#FF6A1A","♞","From your own games"))
-tilt("s5","Daily plan","A plan for<br><em>each day</em>","final-home.png","pleased","Ten minutes<br>a day. Let’s go!",
-     chip(90,1150,"#FF6A1A","1","day streak"),flip=True,rot="rotateY(16deg) rotateX(8deg) rotateZ(7deg)",px=120,mx=710,my=2180,bx=600,by=1930,side="tr")
-tilt("s6","Play bots","Bots rated<br><em>600 to 2300</em>","plan4-deslop-botladder-new.png","neutral","Start with Pip.<br>Work up to Vera.")
-tilt("s7","Your profile","See what costs<br>you <em>points</em>","final-onb-reveal.png","thinking","You leave pieces<br>undefended.",
-     flip=True,rot="rotateY(16deg) rotateX(8deg) rotateZ(7deg)",px=120,mx=710,my=2180,bx=600,by=1930,side="tr")
+RIGHT = dict(flip=True, rot='rotateY(16deg) rotateX(8deg) rotateZ(7deg)', px=120, mx=710, my=2180, bx=560, by=1930, side='tr')
+
+for lang, t in T.items():
+    if sys.argv[2:] and lang not in sys.argv[2:]:
+        continue
+    render(lang, '01', f'''<div class="hero"></div><img class="knight" src="file://{S}/bg/knight-hero.png"><div class="shade"></div>
+<div class="top"><div class="app"><img src="file://{S}/icon.png"><span>{t['app']}</span></div>
+<h1>{t['h1']}</h1><p>{t['sub']}</p></div>
+<div class="laurels">{laurel(*t['l1'])}{laurel(*t['l2'])}</div>''', BANNER)
+    h, b, c = t['s2']; tilt(lang, '02', h, 'coach', 'concerned', b, chip(640, 1420, '#FF3B46', '??', c))
+    h, b, c1, c2 = t['s3']; tilt(lang, '03', h, 'review', 'thinking', b,
+                                 chip(80, 1020, '#26C2A3', '!!', c1) + chip(760, 1240, '#FF3B46', '??', c2), **RIGHT)
+    h, b, c = t['s4']; tilt(lang, '04', h, 'puzzles', 'neutral', b, chip(560, 760, '#FF6A1A', '♞', c))
+    h, b = t['s5']; tilt(lang, '05', h, 'home', 'pleased', b, **RIGHT)
+    h, b = t['s6']; tilt(lang, '06', h, 'bots', 'neutral', b)
+    h, b = t['s7']; tilt(lang, '07', h, 'profile', 'thinking', b, **RIGHT)
+    h, b = t['s8']; tilt(lang, '08', h, 'paywall', 'pleased', b)
+    print(lang)
