@@ -24,7 +24,6 @@ struct SettingsView: View {
     @Query(sort: \UserProfile.updated, order: .reverse) private var profiles: [UserProfile]
 
     @State private var showingPaywall = false
-    @State private var showingManage = false
     @State private var restoring = false
     @State private var restoreNote: String?
     @State private var confirmingReset = false
@@ -32,6 +31,7 @@ struct SettingsView: View {
     @State private var importing = false
     @State private var confirmingUnlink = false
     @State private var showingLicenses = false
+    @State private var showingProPage = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -56,12 +56,13 @@ struct SettingsView: View {
             switch UserDefaults.standard.string(forKey: "debugOpen") {
             case "paywall": showingPaywall = true
             case "licenses": showingLicenses = true
+            case "pro": showingProPage = true
             default: break
             }
         }
         #endif
         .navigationDestination(isPresented: $showingLicenses) { LicensesView() }
-        .manageSubscriptionsSheet(isPresented: $showingManage)
+        .navigationDestination(isPresented: $showingProPage) { ProPage() }
         .fullScreenCover(isPresented: $importing) {
             OnboardingFlow(reimport: true) { importing = false }
         }
@@ -168,9 +169,11 @@ struct SettingsView: View {
     private var pro: some View {
         SettingsGroup(String(localized: "Coach Pro"), footer: restoreNote) {
             if entitlements.isPro {
-                SettingsRow(String(localized: "Coach Pro"), detail: String(localized: "Active", comment: "Subscription status")) { EmptyView() }
-                Button { showingManage = true } label: { SettingsLinkLabel(title: String(localized: "Manage subscription"), kind: .external) }
-                    .buttonStyle(.plain)
+                // The plan, renewal, Apple's sheet and the lifetime offer live on their own page.
+                NavigationLink { ProPage() } label: {
+                    SettingsLinkLabel(title: String(localized: "Coach Pro"), value: String(localized: "Active", comment: "Subscription status"))
+                }
+                .buttonStyle(.plain)
             } else {
                 Button { showingPaywall = true } label: {
                     SettingsLinkLabel(title: String(localized: "Get Coach Pro"), kind: .push, color: DS.Color.accent)
@@ -234,7 +237,7 @@ struct SettingsView: View {
         Task {
             do {
                 let pro = try await entitlements.restore()
-                restoreNote = pro ? String(localized: "Coach Pro restored.") : String(localized: "No Coach Pro purchase found on this Apple Account.")
+                restoreNote = MembershipCopy.restoreNote(proAfterRestore: pro)
             } catch {
                 restoreNote = String(localized: "Couldn't reach the App Store. Try again in a moment.")
             }

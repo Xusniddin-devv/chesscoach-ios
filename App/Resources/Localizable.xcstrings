@@ -3708,6 +3708,34 @@
         }
       }
     },
+    "A gift" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un regalo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक तोहफ़ा"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подарок"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sovgʻa"
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "es" : {
@@ -6010,6 +6038,34 @@
         }
       }
     },
+    "Cancel subscription" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar suscripción"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सब्सक्रिप्शन कैंसल करो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить подписку"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obunani bekor qilish"
+          }
+        }
+      }
+    },
     "Castling, en passant, the lot" : {
       "localizations" : {
         "es" : {
@@ -6569,6 +6625,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coach Pro"
+          }
+        }
+      }
+    },
+    "Coach Pro Lifetime" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro de por vida"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro लाइफ़टाइम"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro навсегда"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro umrbod"
+          }
+        }
+      }
+    },
+    "Coach Pro Monthly" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro mensual"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro मंथली"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro на месяц"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro oylik"
+          }
+        }
+      }
+    },
+    "Coach Pro Yearly" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro anual"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro सालाना"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro на год"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro yillik"
+          }
+        }
+      }
+    },
+    "Coach Pro is active on this Apple Account." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro está activo en esta cuenta de Apple."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस Apple अकाउंट पर Coach Pro चालू है।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro активен в этом Аккаунте Apple."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Apple hisobida Coach Pro faol."
           }
         }
       }
@@ -8324,6 +8492,34 @@
         }
       }
     },
+    "Ends %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina el %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को ख़त्म होगा"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закончится: %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tugaydi: %@"
+          }
+        }
+      }
+    },
     "Engine benchmark (debug)" : {
       "localizations" : {
         "es" : {
@@ -9595,6 +9791,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coach Pro लो"
+          }
+        }
+      }
+    },
+    "Get Lifetime" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener de por vida"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइफ़टाइम लो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купить навсегда"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umrbod olish"
           }
         }
       }
@@ -11102,6 +11326,34 @@
         }
       }
     },
+    "Launch price until %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precio de lanzamiento hasta el %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉन्च प्राइस %@ तक।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цена запуска до %@."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ishga tushirish narxi %@ gacha."
+          }
+        }
+      }
+    },
     "Learn" : {
       "localizations" : {
         "es" : {
@@ -11760,6 +12012,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "लाइफ़टाइम पर %lld%% छूट।"
+          }
+        }
+      }
+    },
+    "Lifetime is yours. Cancel your subscription now so you aren't charged again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes Coach Pro de por vida. Cancela tu suscripción ahora para que no te cobren de nuevo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइफ़टाइम अब तुम्हारा है। अपना सब्सक्रिप्शन अभी कैंसल करो ताकि दोबारा पैसे न कटें।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro навсегда твой. Отмени подписку сейчас, чтобы деньги больше не списывались."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umrbod tarif endi seniki. Qayta pul yechilmasligi uchun obunani hozir bekor qil."
           }
         }
       }
@@ -13563,6 +13843,34 @@
         }
       }
     },
+    "No end date" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin fecha de fin"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई आख़िरी तारीख़ नहीं"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без срока"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muddatsiz"
+          }
+        }
+      }
+    },
     "No game" : {
       "localizations" : {
         "es" : {
@@ -14406,6 +14714,34 @@
         }
       }
     },
+    "Paid once" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago único"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक बार पेमेंट किया"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено один раз"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir marta toʻlangan"
+          }
+        }
+      }
+    },
     "Pawn" : {
       "localizations" : {
         "es" : {
@@ -14463,6 +14799,62 @@
         }
       },
       "comment" : "Paywall, lifetime purchase: no subscription"
+    },
+    "Pay once.\nKeep me for good." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paga una vez.\nY me quedo contigo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक बार पेमेंट करो।\nमैं हमेशा तुम्हारे साथ।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заплати один раз.\nИ я с тобой навсегда."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir marta toʻla.\nMen doim sen bilan."
+          }
+        }
+      }
+    },
+    "Payment didn't go through. Update it in Manage subscription." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pago no se completó. Actualízalo en Gestionar suscripción."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पेमेंट नहीं हुआ। सब्सक्रिप्शन मैनेज करो में इसे अपडेट करो।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платёж не прошёл. Обнови оплату в «Управлять подпиской»."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toʻlov oʻtmadi. Uni «Obunani boshqarish» boʻlimida yangila."
+          }
+        }
+      }
     },
     "Pick a piece below, then tap a square." : {
       "localizations" : {
@@ -15887,6 +16279,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "बचाने वाले को हटाओ।"
+          }
+        }
+      }
+    },
+    "Renews %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se renueva el %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को रिन्यू होगा"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продление: %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yangilanish: %@"
           }
         }
       }
@@ -18908,6 +19328,62 @@
         }
       }
     },
+    "Until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta el %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gacha"
+          }
+        }
+      }
+    },
+    "Upgrade" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejora tu plan"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपग्रेड"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Улучшить"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaxshilash"
+          }
+        }
+      }
+    },
     "Version" : {
       "localizations" : {
         "es" : {
@@ -21483,6 +21959,34 @@
         }
       }
     },
+    "Your plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्हारा प्लान"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой план"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarifing"
+          }
+        }
+      }
+    },
     "Your plan is ready." : {
       "localizations" : {
         "es" : {
@@ -21647,6 +22151,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "तुम्हारी शुरुआती रेटिंग"
+          }
+        }
+      }
+    },
+    "Your subscription keeps renewing until you cancel it in Manage subscription." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu suscripción se seguirá renovando hasta que la canceles en Gestionar suscripción."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक तुम सब्सक्रिप्शन मैनेज करो में इसे कैंसल नहीं करते, सब्सक्रिप्शन रिन्यू होता रहेगा।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка продолжит продлеваться, пока ты не отменишь её в «Управлять подпиской»."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obunangni «Obunani boshqarish» boʻlimida bekor qilmaguningcha u yangilanib turadi."
+          }
+        }
+      }
+    },
+    "Yours for good" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuyo para siempre"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हमेशा के लिए तुम्हारा"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой навсегда"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butunlay seniki"
           }
         }
       }

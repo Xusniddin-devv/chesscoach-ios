@@ -4,7 +4,8 @@ import ChessCore
 
 /// The hard paywall (build setting `HARD_PAYWALL`, Config/App.xcconfig → Info.plist
 /// `HardPaywall`). On: onboarding ends on the paywall and a launch without the `pro`
-/// entitlement shows the same paywall before the tabs. Off: the free tier with `ProGate`.
+/// entitlement shows the same paywall before the tabs, except for users who downloaded the
+/// app before 1.2 (`FreeTier`). Off: the free tier with `ProGate` for everyone.
 enum HardPaywall {
     /// Read once, at first use (launch).
     static let isOn: Bool = {
@@ -49,13 +50,20 @@ enum LaunchRoute: Equatable {
     case tabs
 
     static func resolve(onboarded: Bool, onboardingInProgress: Bool, hardPaywall: Bool,
-                        status: EntitlementStatus) -> LaunchRoute {
+                        status: EntitlementStatus, freeTier: FreeTier.State) -> LaunchRoute {
         if onboardingInProgress || !onboarded { return .onboarding }
         guard hardPaywall else { return .tabs }
         switch status {
         case .pro: return .tabs
         case .unknown: return .checking
-        case .free: return .paywall
+        case .free:
+            switch freeTier {
+            // Downloaded before 1.2: the free tier (owner, 2026-12-06).
+            case .grandfathered: return .tabs
+            // Not known yet: never flash the gate at someone who keeps the free tier.
+            case .unknown: return .checking
+            case .newUser: return .paywall
+            }
         }
     }
 
@@ -67,9 +75,10 @@ enum LaunchRoute: Equatable {
     }
 
     /// Whether the onboarding paywall has an X. Without the hard paywall the X leads to the
-    /// free tier; with it there is nowhere to go but the launch gate, so no X.
-    static func onboardingPaywallClosable(hardPaywall: Bool) -> Bool {
-        !hardPaywall
+    /// free tier; with it a new user has nowhere to go but the launch gate, so no X. A user
+    /// from before 1.2 keeps it, and so does one whose check hasn't answered (`FreeTier`).
+    static func onboardingPaywallClosable(hardPaywall: Bool, freeTier: FreeTier.State) -> Bool {
+        !hardPaywall || freeTier != .newUser
     }
 }
 

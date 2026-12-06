@@ -11,6 +11,7 @@ struct RootTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(Entitlements.self) private var entitlements
     @Environment(\.hardPaywall) private var hardPaywall
+    @Environment(FreeTier.self) private var freeTier: FreeTier?
     @Environment(GameAutoSync.self) private var autoSync: GameAutoSync?
     @Environment(BackgroundAnalysis.self) private var analysis: BackgroundAnalysis?
     @AppStorage(Pref.hasOnboarded) private var hasOnboarded = false
@@ -44,7 +45,8 @@ struct RootTabView: View {
     private var route: LaunchRoute {
         if Self.skipsOnboarding { return .tabs }
         return LaunchRoute.resolve(onboarded: isOnboarded, onboardingInProgress: onboardingInProgress,
-                                   hardPaywall: hardPaywall, status: entitlements.status)
+                                   hardPaywall: hardPaywall, status: entitlements.status,
+                                   freeTier: freeTier?.state ?? .newUser)
     }
 
     var body: some View {
@@ -132,7 +134,7 @@ struct RootTabView: View {
             case "learn": tab = .learn
             default: break
             }
-            if ["settings", "paywall", "licenses"].contains(UserDefaults.standard.string(forKey: "debugOpen")) { tab = .profile }
+            if ["settings", "paywall", "licenses", "pro"].contains(UserDefaults.standard.string(forKey: "debugOpen")) { tab = .profile }
         }
         #endif
     }

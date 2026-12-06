@@ -28,31 +28,86 @@ struct HardPaywallTests {
 
     @Test func appBuildCarriesTheSetting() {
         let value = Bundle.main.object(forInfoDictionaryKey: "HardPaywall") as? String
-        // Default 0: the onboarding paywall closes into the free tier (owner, 2026-11-24).
-        #expect(value == "0", "Config/App.xcconfig HARD_PAYWALL → Info.plist HardPaywall, default 0")
+        // 1.2: the hard paywall is on for new installs (owner, 2026-12-06).
+        #expect(value == "1", "Config/App.xcconfig HARD_PAYWALL → Info.plist HardPaywall, on since 1.2")
+    }
+
+    // MARK: Free tier for users from before the hard paywall (owner, 2026-12-06)
+
+    @Test func originalBuildDecidesTheFreeTier() {
+        // Production reports the build number the user first downloaded (CFBundleVersion).
+        #expect(FreeTier.isGrandfathered(originalBuild: "1"))
+        #expect(FreeTier.isGrandfathered(originalBuild: "6"))
+        #expect(FreeTier.isGrandfathered(originalBuild: " 6 "))
+        #expect(!FreeTier.isGrandfathered(originalBuild: "7"))
+        #expect(!FreeTier.isGrandfathered(originalBuild: "12"))
+        // Sandbox and TestFlight always report "1.0": treated as a new user, so testers see the gate.
+        #expect(!FreeTier.isGrandfathered(originalBuild: "1.0"))
+        #expect(!FreeTier.isGrandfathered(originalBuild: ""))
+    }
+
+    @Test func onboardedBeforeTheUpdateIsMarkedOnce() throws {
+        let defaults = try #require(UserDefaults(suiteName: "FreeTierTests.\(UUID().uuidString)"))
+        // An install that onboarded on 1.0 / 1.1 opens 1.2.
+        defaults.set(true, forKey: Pref.hasOnboarded)
+        FreeTier.markLegacyInstall(defaults)
+        #expect(defaults.bool(forKey: FreeTier.legacyKey))
+        // Reset all data clears onboarding; the mark stays.
+        defaults.set(false, forKey: Pref.hasOnboarded)
+        FreeTier.markLegacyInstall(defaults)
+        #expect(defaults.bool(forKey: FreeTier.legacyKey))
+    }
+
+    @Test func newInstallIsNotMarked() throws {
+        let defaults = try #require(UserDefaults(suiteName: "FreeTierTests.\(UUID().uuidString)"))
+        FreeTier.markLegacyInstall(defaults)
+        #expect(!defaults.bool(forKey: FreeTier.legacyKey))
+        // Finishing onboarding later on 1.2 doesn't make it legacy.
+        defaults.set(true, forKey: Pref.hasOnboarded)
+        FreeTier.markLegacyInstall(defaults)
+        #expect(!defaults.bool(forKey: FreeTier.legacyKey))
+    }
+
+    @Test func legacyMarkGrandfathersWithoutTheStore() throws {
+        let defaults = try #require(UserDefaults(suiteName: "FreeTierTests.\(UUID().uuidString)"))
+        defaults.set(true, forKey: Pref.hasOnboarded)
+        FreeTier.markLegacyInstall(defaults)
+        #expect(FreeTier(defaults: defaults).state == .grandfathered)
     }
 
     // MARK: Routing matrix
 
     @Test(arguments: [false, true], [EntitlementStatus.unknown, .pro, .free])
     func notOnboardedAlwaysOnboards(hardPaywall: Bool, status: EntitlementStatus) {
-        #expect(LaunchRoute.resolve(onboarded: false, onboardingInProgress: false, hardPaywall: hardPaywall, status: status) == .onboarding)
-        // The flow saves the profile before its own paywall step: it stays on screen.
-        #expect(LaunchRoute.resolve(onboarded: true, onboardingInProgress: true, hardPaywall: hardPaywall, status: status) == .onboarding)
+        for tier in [FreeTier.State.unknown, .grandfathered, .newUser] {
+            #expect(LaunchRoute.resolve(onboarded: false, onboardingInProgress: false, hardPaywall: hardPaywall,
+                                        status: status, freeTier: tier) == .onboarding)
+            // The flow saves the profile before its own paywall step: it stays on screen.
+            #expect(LaunchRoute.resolve(onboarded: true, onboardingInProgress: true, hardPaywall: hardPaywall,
+                                        status: status, freeTier: tier) == .onboarding)
+        }
     }
 
     @Test func onboardedMatrix() {
-        func route(_ hard: Bool, _ status: EntitlementStatus) -> LaunchRoute {
-            LaunchRoute.resolve(onboarded: true, onboardingInProgress: false, hardPaywall: hard, status: status)
+        func route(_ hard: Bool, _ status: EntitlementStatus, _ tier: FreeTier.State = .newUser) -> LaunchRoute {
+            LaunchRoute.resolve(onboarded: true, onboardingInProgress: false, hardPaywall: hard, status: status, freeTier: tier)
         }
-        // HARD_PAYWALL=1: Pro in, free gated, unknown waits (no flash of the gate).
+        // HARD_PAYWALL=1, new user: Pro in, free gated, unknown waits (no flash of the gate).
         #expect(route(true, .pro) == .tabs)
         #expect(route(true, .free) == .paywall)
         #expect(route(true, .unknown) == .checking)
+        // HARD_PAYWALL=1, user from 1.0 / 1.1: the free tier.
+        #expect(route(true, .free, .grandfathered) == .tabs)
+        #expect(route(true, .unknown, .grandfathered) == .checking)
+        // Free tier not known yet: wait, never flash the gate at a grandfathered user.
+        #expect(route(true, .free, .unknown) == .checking)
+        #expect(route(true, .pro, .unknown) == .tabs)
         // HARD_PAYWALL=0: the free tier, as before.
-        #expect(route(false, .pro) == .tabs)
-        #expect(route(false, .free) == .tabs)
-        #expect(route(false, .unknown) == .tabs)
+        for tier in [FreeTier.State.unknown, .grandfathered, .newUser] {
+            #expect(route(false, .pro, tier) == .tabs)
+            #expect(route(false, .free, tier) == .tabs)
+            #expect(route(false, .unknown, tier) == .tabs)
+        }
     }
 
     @Test func onboardingEndsOnPaywallOnlyWhenNeeded() {
@@ -65,9 +120,14 @@ struct HardPaywallTests {
     }
 
     @Test func onboardingPaywallClosesIntoTheFreeTierOnly() {
-        // HARD_PAYWALL=0: the X leads to the free tier. HARD_PAYWALL=1: there is nowhere to go.
-        #expect(LaunchRoute.onboardingPaywallClosable(hardPaywall: false))
-        #expect(!LaunchRoute.onboardingPaywallClosable(hardPaywall: true))
+        // HARD_PAYWALL=0: the X leads to the free tier. HARD_PAYWALL=1: no X for a new user.
+        for tier in [FreeTier.State.unknown, .grandfathered, .newUser] {
+            #expect(LaunchRoute.onboardingPaywallClosable(hardPaywall: false, freeTier: tier))
+        }
+        #expect(!LaunchRoute.onboardingPaywallClosable(hardPaywall: true, freeTier: .newUser))
+        // A user from 1.0 / 1.1 who onboards now keeps the X; so does an unanswered check.
+        #expect(LaunchRoute.onboardingPaywallClosable(hardPaywall: true, freeTier: .grandfathered))
+        #expect(LaunchRoute.onboardingPaywallClosable(hardPaywall: true, freeTier: .unknown))
     }
     @Test func entitlementStatus() {
         #expect(Entitlements(apiKey: "", forcedPro: true).status == .pro)
@@ -99,7 +159,12 @@ struct HardPaywallTests {
         #expect(try tabsShown(onboarded: false, pro: true, hardPaywall: true) == false)
     }
 
-    private func tabsShown(onboarded: Bool, pro: Bool, hardPaywall: Bool) throws -> Bool {
+    @Test func userFromBeforeTheHardPaywallKeepsTheFreeTier() throws {
+        #expect(try tabsShown(onboarded: true, pro: false, hardPaywall: true, freeTier: .grandfathered) == true)
+    }
+
+    private func tabsShown(onboarded: Bool, pro: Bool, hardPaywall: Bool,
+                           freeTier: FreeTier.State = .newUser) throws -> Bool {
         let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
         let window = UIWindow(windowScene: scene)
         let container = try ModelContainer(
@@ -112,6 +177,7 @@ struct HardPaywallTests {
             .environment(EngineHub())
             .environment(Entitlements(apiKey: "", forcedPro: pro))
             .environment(\.hardPaywall, hardPaywall)
+            .environment(FreeTier(forced: freeTier))
             .modelContainer(container))
         window.rootViewController = host
         window.makeKeyAndVisible()

@@ -10,6 +10,7 @@ struct OnboardingFlow: View {
     @Environment(BackgroundAnalysis.self) private var background: BackgroundAnalysis?
     @Environment(Entitlements.self) private var entitlements
     @Environment(\.hardPaywall) private var hardPaywall
+    @Environment(FreeTier.self) private var freeTier: FreeTier?
     @Query private var lessons: [LessonProgress]
     let onFinish: () -> Void
     /// Whether the flow must stay up against a synced profile (`OnboardingModel.holdsOnboarding`).
@@ -40,7 +41,8 @@ struct OnboardingFlow: View {
                     finishPlan()
                 }
                 case .paywall: PaywallScreen(moment: .onboarding,
-                                             onClose: LaunchRoute.onboardingPaywallClosable(hardPaywall: hardPaywall) ? onFinish : nil,
+                                             onClose: LaunchRoute.onboardingPaywallClosable(hardPaywall: hardPaywall,
+                                                                                           freeTier: freeTier?.state ?? .newUser) ? onFinish : nil,
                                              onUnlocked: onFinish)
                 }
             }

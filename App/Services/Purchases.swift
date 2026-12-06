@@ -18,14 +18,16 @@ import RevenueCat
 /// Under `HARD_PAYWALL` the launch gate reads `status` (App/Features/Paywall/HardPaywall.swift).
 @MainActor @Observable
 final class Entitlements {
-    static let entitlementID = "pro"
-    static let yearlyID = "uz.xq.chessc.pro.yearly"
-    static let monthlyID = "uz.xq.chessc.pro.monthly"
+    nonisolated static let entitlementID = "pro"
+    nonisolated static let yearlyID = "uz.xq.chessc.pro.yearly"
+    nonisolated static let monthlyID = "uz.xq.chessc.pro.monthly"
     /// One-time purchase (non-consumable), Pro forever. RevenueCat package `$rc_lifetime`.
-    static let lifetimeID = "uz.xq.chessc.pro.lifetime"
-    static let productIDs = [yearlyID, monthlyID, lifetimeID]
+    nonisolated static let lifetimeID = "uz.xq.chessc.pro.lifetime"
+    nonisolated static let productIDs = [yearlyID, monthlyID, lifetimeID]
 
     private(set) var isPro = false
+    /// The active plan and its renewal, for the Coach Pro page; nil without Pro.
+    private(set) var membership: Membership?
     private(set) var plans: [Plan] = []
     private(set) var loadingPlans = false
     private(set) var plansFailed = false
@@ -77,7 +79,31 @@ final class Entitlements {
             isPro = forced
             resolved = true
         }
+        #if DEBUG
+        // `-debugMembership yearly|monthly|lifetime|gift|yearly-ending|yearly-billing`: the
+        // Coach Pro page's states in screenshots (implies Pro).
+        if let debug = UserDefaults.standard.string(forKey: "debugMembership") {
+            membership = Self.debugMembership(debug)
+            if membership != nil { isPro = true; resolved = true }
+        }
+        #endif
     }
+
+    #if DEBUG
+    private static func debugMembership(_ name: String) -> Membership? {
+        let inAYear = Calendar.current.date(byAdding: .year, value: 1, to: .now)
+        let inAMonth = Calendar.current.date(byAdding: .month, value: 1, to: .now)
+        return switch name {
+        case "yearly": Membership(kind: .yearly, expires: inAYear, willRenew: true)
+        case "yearly-ending": Membership(kind: .yearly, expires: inAYear, willRenew: false)
+        case "yearly-billing": Membership(kind: .yearly, expires: inAYear, willRenew: true, billingIssue: true)
+        case "monthly": Membership(kind: .monthly, expires: inAMonth, willRenew: true)
+        case "lifetime": Membership(kind: .lifetime)
+        case "gift": Membership(kind: .gift, expires: Date(timeIntervalSince1970: 4_102_444_800))
+        default: nil
+        }
+    }
+    #endif
 
     /// Call once at launch: current status, plans, and a listener for renewals / refunds.
     func start() async {
@@ -334,21 +360,47 @@ final class Entitlements {
     // MARK: Status
 
     private func apply(_ info: CustomerInfo) {
-        guard forced == nil else { return }
-        isPro = info.entitlements[Self.entitlementID]?.isActive == true
+        guard forced == nil, !debugPinned else { return }
+        let pro = info.entitlements[Self.entitlementID]
+        isPro = pro?.isActive == true
+        if let pro, pro.isActive {
+            membership = Membership(kind: .init(productID: pro.productIdentifier, promotional: pro.store == .promotional),
+                                    expires: pro.expirationDate, willRenew: pro.willRenew,
+                                    billingIssue: pro.billingIssueDetectedAt != nil)
+        } else {
+            membership = nil
+        }
         resolved = true
     }
 
+    /// DEBUG `-debugMembership` pins the page's state; the store mustn't overwrite it.
+    private var debugPinned: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "debugMembership") != nil && membership != nil
+        #else
+        false
+        #endif
+    }
+
     private func refreshStoreKit() async {
-        guard forced == nil else { return }
-        var active = false
+        guard forced == nil, !debugPinned else { return }
+        var found: Membership?
         for await entitlement in Transaction.currentEntitlements {
-            if case .verified(let t) = entitlement, Self.productIDs.contains(t.productID),
-               t.revocationDate == nil {
-                active = true
+            guard case .verified(let t) = entitlement, Self.productIDs.contains(t.productID),
+                  t.revocationDate == nil else { continue }
+            let kind = Membership.Kind(productID: t.productID, promotional: false)
+            // Lifetime wins over a subscription bought before it.
+            if kind == .lifetime { found = Membership(kind: .lifetime); break }
+            var renews = false
+            var billingIssue = false
+            if let status = await t.subscriptionStatus {
+                if case .verified(let renewal) = status.renewalInfo { renews = renewal.willAutoRenew }
+                billingIssue = status.state == .inBillingRetryPeriod || status.state == .inGracePeriod
             }
+            found = Membership(kind: kind, expires: t.expirationDate, willRenew: renews, billingIssue: billingIssue)
         }
-        isPro = active
+        membership = found
+        isPro = found != nil
     }
 }
 

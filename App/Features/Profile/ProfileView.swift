@@ -79,7 +79,7 @@ struct ProfileView: View {
         .fullScreenCover(item: $fixSession) { PuzzleSessionView(setup: $0) }
         .paywall(isPresented: $paywall, feature: .unlimitedPuzzles)
         #if DEBUG
-        .task { if ["settings", "paywall", "licenses"].contains(UserDefaults.standard.string(forKey: "debugOpen")) { path = [.settings] } }
+        .task { if ["settings", "paywall", "licenses", "pro"].contains(UserDefaults.standard.string(forKey: "debugOpen")) { path = [.settings] } }
         .task {
             // `-debugFix 1`: "Fix it" for the top habit (screenshots).
             guard UserDefaults.standard.string(forKey: "debugFix") != nil,

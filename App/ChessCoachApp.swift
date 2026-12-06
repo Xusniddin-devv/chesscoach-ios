@@ -9,8 +9,16 @@ struct ChessCoachApp: App {
     @State private var entitlements = Entitlements()
     @State private var analysis = BackgroundAnalysis()
     @State private var autoSync = GameAutoSync()
+    /// Users from before 1.2 keep the free tier under the hard paywall.
+    @State private var freeTier: FreeTier
     @Environment(\.scenePhase) private var scenePhase
     private let container = ModelStore.makeContainer()
+
+    init() {
+        // Before anything reads or sets onboarding: did this install onboard on 1.0 / 1.1?
+        FreeTier.markLegacyInstall()
+        _freeTier = State(initialValue: FreeTier())
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -24,9 +32,11 @@ struct ChessCoachApp: App {
                 .environment(entitlements)
                 .environment(analysis)
                 .environment(autoSync)
+                .environment(freeTier)
                 // Pro status on its own task: the launch gate stays blank until it answers, so it
                 // must not wait for the engine to load its nets (seconds on a cold start).
                 .task { await entitlements.start() }
+                .task { await freeTier.start() }
                 .task {
                     // Bot strength: last downloaded numbers now, a fresh copy in the background.
                     BotTuningSync.applyCached()
