@@ -35,7 +35,7 @@ struct LearnView: View {
                 }
                 .contentMargins(.bottom, DS.Spacing.xl, for: .scrollContent)
                 .scrollIndicators(.hidden)
-                .background(DS.Color.background)
+                .background { ScreenBackground().ignoresSafeArea() }
                 .task {
                     if let current { proxy.scrollTo(current.id, anchor: .center) }
                     #if DEBUG

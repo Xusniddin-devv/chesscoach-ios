@@ -53,6 +53,8 @@ struct PlayerBar: View {
 private struct CapturedTray: View {
     let codes: [String]
     let lead: Int
+    @AppStorage(Pref.pieceSet) private var set = PieceSet.classic
+    @AppStorage(Pref.characters) private var characters = Pref.Default.characters
 
     private static let size: CGFloat = 22
 
@@ -61,7 +63,7 @@ private struct CapturedTray: View {
             ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                 HStack(spacing: -Self.size * 0.55) {
                     ForEach(0..<group.count, id: \.self) { _ in
-                        Image("Pieces/\(group.code)")
+                        Image(PieceLook.asset(code: group.code, set: set, characters: characters))
                             .resizable()
                             .interpolation(.high)
                             .aspectRatio(contentMode: .fit)

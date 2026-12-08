@@ -25,7 +25,7 @@ struct PromotionPicker: View {
                         PieceImage(piece: Piece(kind, color: color, square: .a1))
                             .padding(DS.Spacing.xs)
                             .frame(width: Self.tile, height: Self.tile)
-                            .background(index.isMultiple(of: 2) ? DS.Color.boardLight : DS.Color.boardDark)
+                            .background(index.isMultiple(of: 2) ? BoardTheme.current.light : BoardTheme.current.dark)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Self.name(kind))

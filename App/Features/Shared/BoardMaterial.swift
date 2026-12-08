@@ -36,7 +36,7 @@ enum BoardMaterial {
 
     /// "bp", "wn": the piece's asset name without the folder.
     static func code(_ piece: Piece) -> String {
-        String(PieceImage.assetName(piece).dropFirst("Pieces/".count))
+        PieceLook.code(piece)
     }
 
     /// A player bar's tray for `color` in `fen`.

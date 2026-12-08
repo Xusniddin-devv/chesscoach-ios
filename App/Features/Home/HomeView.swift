@@ -89,7 +89,7 @@ struct HomeView: View {
             .contentMargins(.bottom, 96, for: .scrollContent)
             .scrollIndicators(.hidden)
             .autoSyncRefreshable()
-            .background(DS.Color.background)
+            .background { ScreenBackground().ignoresSafeArea() }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {

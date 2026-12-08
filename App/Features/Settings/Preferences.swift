@@ -16,6 +16,11 @@ enum Pref {
     static let puzzleRating = "puzzles.elo"
     /// Auto-sync games from the linked chess.com / Lichess account (Pro; on by default).
     static let autoSync = "pref.autoSync"
+    /// Board look (`BoardTheme`, `PieceSet`), character pieces, and the holiday decorations.
+    static let boardTheme = "pref.boardTheme"
+    static let pieceSet = "pref.pieceSet"
+    static let characters = "pref.characterPieces"
+    static let holiday = "pref.holiday"
 
     enum Default {
         static let sound = true
@@ -25,6 +30,8 @@ enum Pref {
         static let wording = Wording.words
         static let defaultMode = PlayMode.training
         static let autoSync = true
+        static let characters = true
+        static let holiday = true
     }
 
     /// "Show moves as" (spec: Words below ~1200, the default for beginners).
@@ -41,7 +48,7 @@ enum Pref {
 
     static var all: [String] {
         [sound, haptics, voice, coordinates, wording, defaultMode, hasOnboarded, "puzzles.rating", puzzleRating, "learn.track",
-         autoSync, GameAutoSync.scheduleKey, GameAutoSync.proSeenKey]
+         autoSync, GameAutoSync.scheduleKey, GameAutoSync.proSeenKey, boardTheme, pieceSet, characters, holiday]
     }
 
     /// A Bool preference with its default when never set.

@@ -302,11 +302,12 @@ struct EditorBoard: View {
 
     private func squares(side: CGFloat) -> some View {
         Canvas { context, _ in
+            let theme = BoardTheme.current
+            BoardView.drawSquares(theme, side: side, orientation: orientation, in: &context)
             for square in Square.allCases {
                 let rect = BoardGeometry.rect(for: square, orientation: orientation, side: side)
                 let light = BoardView.isLight(square)
-                context.fill(Path(rect), with: .color(light ? DS.Color.boardLight : DS.Color.boardDark))
-                let color = light ? DS.Color.boardDark : DS.Color.boardLight
+                let color = light ? theme.dark : theme.light
                 if square.file == (orientation == .white ? .a : .h) {
                     context.draw(Text(String(square.rank.value)).font(DS.Font.label).foregroundStyle(color),
                                  at: CGPoint(x: rect.minX + 3, y: rect.minY + 2), anchor: .topLeading)

@@ -51,7 +51,7 @@ struct ProfileView: View {
             .scrollIndicators(.hidden)
             .scrollPosition($scroll)
             .autoSyncRefreshable()
-            .background(DS.Color.background)
+            .background { ScreenBackground().ignoresSafeArea() }
             .navigationTitle("You")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

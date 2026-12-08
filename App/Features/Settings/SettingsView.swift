@@ -21,6 +21,7 @@ struct SettingsView: View {
     @AppStorage(Pref.wording) private var explicitWording: Pref.Wording?
     @AppStorage(Pref.defaultMode) private var defaultMode = Pref.Default.defaultMode
     @AppStorage(Pref.autoSync) private var autoSync = Pref.Default.autoSync
+    @AppStorage(Pref.holiday) private var holiday = Pref.Default.holiday
     @Query(sort: \UserProfile.updated, order: .reverse) private var profiles: [UserProfile]
 
     @State private var showingPaywall = false
@@ -39,6 +40,7 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: DS.Spacing.l) {
                 games
                 play
+                board
                 feedback
                 pro
                 about
@@ -145,7 +147,16 @@ struct SettingsView: View {
                 .frame(width: 176)
                 .labelsHidden()
             }
+        }
+    }
+
+    private var board: some View {
+        SettingsGroup(String(localized: "Look", comment: "Settings group: board style, pieces, decorations")) {
+            BoardLookPicker()
             SettingsToggle(String(localized: "Board coordinates"), isOn: $coordinates)
+            if Holiday.isSeason() {
+                SettingsToggle(String(localized: "Snow and holiday hat", comment: "Settings: New Year decorations (snow on screens, Santa hat on the coach)"), isOn: $holiday)
+            }
         }
     }
 

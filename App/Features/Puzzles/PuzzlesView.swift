@@ -38,7 +38,7 @@ struct PuzzlesView: View {
             .contentMargins(.bottom, 96, for: .scrollContent)
             .scrollPosition($scroll)
             .scrollIndicators(.hidden)
-            .background(DS.Color.background)
+            .background { ScreenBackground().ignoresSafeArea() }
             .navigationTitle("Puzzles")
         }
         .fullScreenCover(item: $session) { PuzzleSessionView(setup: $0) }

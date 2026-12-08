@@ -60,10 +60,7 @@ struct MiniBoard: View {
             let cell = side / 8
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
-                    for square in Square.allCases {
-                        let rect = BoardGeometry.rect(for: square, orientation: orientation, side: side)
-                        context.fill(Path(rect), with: .color(BoardView.isLight(square) ? DS.Color.boardLight : DS.Color.boardDark))
-                    }
+                    BoardView.drawSquares(BoardTheme.current, side: side, orientation: orientation, in: &context)
                 }
                 ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
                     let rect = BoardGeometry.rect(for: piece.square, orientation: orientation, side: side)

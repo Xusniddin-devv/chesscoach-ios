@@ -20,6 +20,9 @@ enum CoachPose: String, CaseIterable, Sendable {
     }
 
     var asset: String { "Coach/\(rawValue)" }
+
+    /// The same pose in a Santa hat (`Coach/<pose>-holiday`), for the New Year season.
+    var holidayAsset: String { "Coach/\(rawValue)-holiday" }
 }
 
 /// The coach figure alone. Transparent canvas; the piece stands on the bottom edge.
@@ -28,9 +31,10 @@ struct CoachAvatar: View {
     var size: CGFloat = 72
     /// Draws a soft contact shadow under the base, for when the coach stands on a board.
     var grounded = false
+    @AppStorage(Pref.holiday) private var holiday = Pref.Default.holiday
 
     var body: some View {
-        Image(pose.asset)
+        Image(holiday && Holiday.isSeason() && UIImage(named: pose.holidayAsset) != nil ? pose.holidayAsset : pose.asset)
             .resizable()
             .interpolation(.high)
             .aspectRatio(contentMode: .fit)

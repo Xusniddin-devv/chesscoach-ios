@@ -177,14 +177,17 @@ struct Glyph: View {
     }
 }
 
-/// A big 3D piece from the board set.
+/// A big 3D piece from the brand set (rating tiers are always the classic pieces).
 struct PieceArt: View {
     let kind: Piece.Kind
     var color: Piece.Color = .white
     var size: CGFloat
 
     var body: some View {
-        PieceImage(piece: Piece(kind, color: color, square: .a1))
+        Image(PieceImage.assetName(Piece(kind, color: color, square: .a1)))
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }

@@ -48,6 +48,7 @@ struct BoardView: View {
     @State private var promotion: PendingPromotion?
     @State private var movesPlayed = 0
     @AppStorage(Pref.coordinates) private var showsCoordinates = Pref.Default.coordinates  // Settings
+    @AppStorage(Pref.boardTheme) private var theme = BoardTheme.stone  // Settings
 
     private struct Drag: Equatable {
         let from: Square
@@ -117,11 +118,11 @@ struct BoardView: View {
             var highlighted = Set<Square>()
             if let lastMove { highlighted.formUnion([lastMove.0, lastMove.1]) }
             if let selected = interaction.selected { highlighted.insert(selected) }
+            Self.drawSquares(theme, side: side, orientation: orientation, in: &context)
 
             for square in Square.allCases {
                 let rect = BoardGeometry.rect(for: square, orientation: orientation, side: side)
                 let light = Self.isLight(square)
-                context.fill(Path(rect), with: .color(light ? DS.Color.boardLight : DS.Color.boardDark))
 
                 if let tint = squareTint[square] {
                     context.fill(Path(rect), with: .color(tint.opacity(Style.tintOpacity)))
@@ -150,7 +151,7 @@ struct BoardView: View {
     /// Rank numbers top-left in the left column, file letters bottom-right in the bottom row,
     /// each in the opposite square colour.
     private func drawCoordinates(for square: Square, in rect: CGRect, light: Bool, context: GraphicsContext) {
-        let color = light ? DS.Color.boardDark : DS.Color.boardLight
+        let color = light ? theme.dark : theme.light
         let inset: CGFloat = 3
         let leftFile: Square.File = orientation == .white ? .a : .h
         let bottomRank = orientation == .white ? 1 : 8
@@ -161,6 +162,19 @@ struct BoardView: View {
         if square.rank.value == bottomRank {
             let label = Text(square.file.rawValue).font(DS.Font.label).foregroundStyle(color)
             context.draw(label, at: CGPoint(x: rect.maxX - inset, y: rect.maxY - inset + 1), anchor: .bottomTrailing)
+        }
+    }
+
+    /// The empty board in `theme`: its texture edge to edge (both orientations put a light square
+    /// in the top-left corner, so one image fits either way), else flat squares.
+    static func drawSquares(_ theme: BoardTheme, side: CGFloat, orientation: Piece.Color, in context: inout GraphicsContext) {
+        if let texture = theme.texture {
+            context.draw(Image(texture).resizable(), in: CGRect(x: 0, y: 0, width: side, height: side))
+            return
+        }
+        for square in Square.allCases {
+            let rect = BoardGeometry.rect(for: square, orientation: orientation, side: side)
+            context.fill(Path(rect), with: .color(isLight(square) ? theme.light : theme.dark))
         }
     }
 
@@ -286,20 +300,23 @@ struct BoardView: View {
     }
 }
 
-/// One piece from the asset catalogue (`Pieces/<colour><kind>`), aspect-fit.
+/// One piece in the player's chosen look (`PieceSet`, or the character pieces), aspect-fit.
 struct PieceImage: View {
     let piece: Piece
+    @AppStorage(Pref.pieceSet) private var set = PieceSet.classic
+    @AppStorage(Pref.characters) private var characters = Pref.Default.characters
 
     var body: some View {
-        Image(Self.assetName(piece))
+        Image(PieceLook.asset(piece, set: set, characters: characters))
             .resizable()
             .interpolation(.high)
             .aspectRatio(contentMode: .fit)
     }
 
+    /// The brand (classic) art for `piece`, for places that show a piece as identity rather
+    /// than as a board piece (rating tiers): `Pieces/<colour><kind>`.
     static func assetName(_ piece: Piece) -> String {
-        let kind = piece.kind == .pawn ? "p" : piece.kind.rawValue.lowercased()
-        return "Pieces/\(piece.color.rawValue)\(kind)"
+        "Pieces/\(PieceLook.code(piece))"
     }
 }
 

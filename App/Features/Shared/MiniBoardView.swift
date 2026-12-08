@@ -9,6 +9,7 @@ struct MiniBoardView: View {
     var highlight: Square?
     var badge: MoveClass?
     var orientation: Piece.Color = .white
+    @AppStorage(Pref.boardTheme) private var theme = BoardTheme.stone
 
     var body: some View {
         GeometryReader { geo in
@@ -16,14 +17,7 @@ struct MiniBoardView: View {
             let pieces = Position(fen: fen)?.pieces ?? []
             ZStack(alignment: .topLeading) {
                 Canvas { context, size in
-                    let cell = size.width / 8
-                    for row in 0..<8 {
-                        for column in 0..<8 {
-                            let rect = CGRect(x: CGFloat(column) * cell, y: CGFloat(row) * cell, width: cell, height: cell)
-                            let light = (row + column).isMultiple(of: 2)
-                            context.fill(Path(rect), with: .color(light ? DS.Color.boardLight : DS.Color.boardDark))
-                        }
-                    }
+                    BoardView.drawSquares(theme, side: size.width, orientation: orientation, in: &context)
                     if let highlight {
                         let rect = BoardGeometry.rect(for: highlight, orientation: orientation, side: size.width)
                         context.fill(Path(rect), with: .color(DS.Color.moveClass(badge ?? .blunder).opacity(0.55)))
