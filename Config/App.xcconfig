@@ -23,9 +23,9 @@ CLOUDKIT_SYNC_FLAG_0 =
 HARD_PAYWALL = 1
 
 // WEB_REDEMPTION_SCHEME: the custom URL scheme RevenueCat gives the web purchase config
-// (the App Store app's custom_url_scheme in RevenueCat, app6ccd22e8b3). Redemption
+// (RevenueCat > Web > ChessCoach (Paddle) appac54c07f96 > Redemption links). Redemption
 // Links open `<scheme>://redeem_web_purchase?redemption_token=…` after a purchase on
 // pay.rev.cat, and the app unlocks Pro for this user (Entitlements.handle).
-WEB_REDEMPTION_SCHEME = rc-6ccd22e8b3
+WEB_REDEMPTION_SCHEME = rc-ac54c07f96
 
 #include? "Secrets.xcconfig"
