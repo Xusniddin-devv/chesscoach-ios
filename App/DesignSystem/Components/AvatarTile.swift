@@ -34,9 +34,9 @@ struct PlayerAvatarTile: View {
 }
 
 /// An avatar asset on the board-dark tile. Bot figures are already fitted into 80 % of
-/// their canvas; piece art (`Pieces/…`) stands on a shared baseline at its board size (a pawn
-/// is 61 % of the canvas, a king 92 %), so a piece is scaled to one figure height and lifted
-/// off the tile's bottom edge, and every tier reads as large as a bot.
+/// their canvas; piece art (`Pieces/…`) is centred on its canvas at its board size (a pawn
+/// is 61 % of the canvas, a king 92 %), so a piece is scaled to one figure height and every
+/// tier reads as large as a bot.
 struct AvatarImage: View {
     let asset: String
     var size: CGFloat = 32
@@ -47,8 +47,7 @@ struct AvatarImage: View {
             .interpolation(.high)
             .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)
-            .scaleEffect(pieceScale, anchor: .bottom)
-            .offset(y: isPiece ? -size * 0.08 : 0)
+            .scaleEffect(pieceScale)
             .frame(width: size, height: size)
             .background(DS.Color.boardDark)
             .clipShape(RoundedRectangle(cornerRadius: AvatarTile.radius(size)))

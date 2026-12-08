@@ -81,6 +81,7 @@ Other uses of the class colour: destination `squareTint` = class fill at 45 % op
 - Style C soft matte 3D, generated one piece per image with Higgsfield `gpt_image_2_6` (1k, high), references: approved sheet job `597af496-…` + our first king (job `33675b7a-…`) to lock camera, light and framing. The first black pawn came out slimmer than the white one and was regenerated from the white pawn (job `435ae713-…`).
 - Cut out locally (flat-background flood fill with soft alpha and colour decontamination). Higgsfield `remove_background` was tried on the king and left a faint grey fringe on light squares; the local cut-out was cleaner.
 - Normalised: shared baseline at 96 % of the canvas, king 92 % of canvas height, other pieces by fixed ratio of the king (from the approved reference sheet, nudged up for small-size legibility): Q 0.90, B 0.84, N 0.82, R 0.72, P 0.66. Centred on the base, so knights sit like the other pieces.
+- 2026-12-09 (owner: pieces looked low in their squares): every image's visible pixels are now centred on the canvas both ways (`scripts/center-pieces.py`), so each piece sits in the middle of its square; relative heights unchanged.
 - Square transparent canvas, 180 pt (@1x 180, @2x 360, @3x 540 px). Smallest piece (pawn) is 327 px tall at @3x. `BoardView` draws each image aspect-fit into the square.
 - Cream `#F1E6CF`-ish and dark slate. **Both knights face left** (no mirroring for black), as in the approved sheet.
 - Review: `references/pieces-final-sheet.png` (all 12 on both square colours at 44 pt, a full position, and 22 / 30 pt sizes).
