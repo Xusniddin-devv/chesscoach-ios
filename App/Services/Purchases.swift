@@ -3,6 +3,9 @@ import Observation
 import OSLog
 import StoreKit
 import RevenueCat
+#if CLOUDKIT_SYNC
+import CloudKit
+#endif
 
 /// Who has Coach Pro, the plans (yearly, monthly, lifetime) and buying / restoring them.
 ///
@@ -40,7 +43,7 @@ final class Entitlements {
     enum Backend: Equatable { case revenueCat, storeKit }
     let backend: Backend
 
-    private static let log = Logger(subsystem: "uz.xq.chessc", category: "purchases")
+    nonisolated private static let log = Logger(subsystem: "uz.xq.chessc", category: "purchases")
     @ObservationIgnored private var packages: [String: Package] = [:]
     @ObservationIgnored private var updates: Task<Void, Never>?
     @ObservationIgnored private var started = false
@@ -67,7 +70,9 @@ final class Entitlements {
         } else {
             backend = .revenueCat
             Purchases.logLevel = .warn
-            Purchases.configure(withAPIKey: key)
+            // The iCloud user from the last launch (`identifyWithICloud`), so Pro is right from
+            // the first frame; nil (first launch, no iCloud) starts an anonymous user.
+            Purchases.configure(withAPIKey: key, appUserID: UserDefaults.standard.string(forKey: Self.iCloudUserKey))
         }
         #if DEBUG
         // Launch arguments arrive as strings ("YES"): `bool(forKey:)` reads them, `as? Bool` doesn't.
@@ -130,7 +135,57 @@ final class Entitlements {
         }
         resolved = true
         await loadPlans()
+        await identifyWithICloud()
     }
+
+    // MARK: iCloud user
+
+    /// UserDefaults: the RevenueCat user id taken from iCloud, used to configure the next launch.
+    nonisolated static let iCloudUserKey = "purchases.iCloudUserID"
+
+    /// Makes RevenueCat's user the iCloud account's user, so Pro (bought, gifted by hand or
+    /// redeemed from the web) follows the Apple ID to a reinstall or another iPhone, with no
+    /// login. CloudKit's user record id is stable per Apple ID for this app's container and
+    /// says nothing about the person. Without iCloud the anonymous user stays.
+    ///
+    /// RevenueCat moves what the anonymous user had (purchases, promotional grants) to the
+    /// iCloud user the first time it's seen; a second iPhone on the same Apple ID logs into
+    /// the same user. Signing out of iCloud keeps the last user (`logOut` would drop Pro).
+    private func identifyWithICloud() async {
+        #if CLOUDKIT_SYNC
+        guard backend == .revenueCat, let id = await Self.iCloudUserID() else { return }
+        guard Purchases.shared.appUserID != id else {
+            UserDefaults.standard.set(id, forKey: Self.iCloudUserKey)
+            return
+        }
+        do {
+            let (info, _) = try await Purchases.shared.logIn(id)
+            UserDefaults.standard.set(id, forKey: Self.iCloudUserKey)
+            apply(info)
+        } catch {
+            Self.log.error("RevenueCat logIn with the iCloud user failed: \(error.localizedDescription, privacy: .public)")
+        }
+        #endif
+    }
+
+    #if CLOUDKIT_SYNC
+    /// "icloud_" + the iCloud user record name, or nil without a usable iCloud account.
+    nonisolated private static func iCloudUserID() async -> String? {
+        #if DEBUG
+        // `-debugICloudUser <name>`: stands in for an iCloud account (the Simulator usually has none).
+        if let name = UserDefaults.standard.string(forKey: "debugICloudUser") { return "icloud_" + name }
+        #endif
+        let container = CKContainer(identifier: ModelStore.containerID)
+        do {
+            guard try await container.accountStatus() == .available else { return nil }
+            let record = try await container.userRecordID()
+            return "icloud_" + record.recordName
+        } catch {
+            log.info("No iCloud user for purchases: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+    }
+    #endif
 
     /// Status for the launch gate: unknown until the first check answers.
     var status: EntitlementStatus {
