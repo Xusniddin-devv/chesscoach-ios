@@ -22,4 +22,10 @@ CLOUDKIT_SYNC_FLAG_0 =
 // Info.plist `HardPaywall` (App/Features/Paywall/HardPaywall.swift).
 HARD_PAYWALL = 1
 
+// WEB_REDEMPTION_SCHEME: the custom URL scheme RevenueCat gives the web purchase config
+// (RevenueCat > Web > ChessCoach (Paddle) appac54c07f96 > Redemption links). Redemption
+// Links open `<scheme>://redeem_web_purchase?redemption_token=…` after a purchase on
+// pay.rev.cat, and the app unlocks Pro for this user (Entitlements.handle).
+WEB_REDEMPTION_SCHEME = rc-ac54c07f96
+
 #include? "Secrets.xcconfig"
