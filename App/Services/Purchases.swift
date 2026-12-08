@@ -357,6 +357,69 @@ final class Entitlements {
         return isPro
     }
 
+    // MARK: Web purchases
+
+    /// What became of a Redemption Link the app was opened with; the app shows it in an alert.
+    enum Redemption: Equatable {
+        case unlocked
+        /// Not a link RevenueCat knows (mistyped or from another app).
+        case invalid
+        /// Already redeemed on another install (another iPhone or a reinstall).
+        case otherUser
+        /// Links last an hour; RevenueCat has emailed a fresh one to this (obfuscated) address.
+        case expired(email: String)
+        case failed(String)
+    }
+
+    /// The last redemption's outcome until the alert is dismissed (`dismissRedemption`).
+    private(set) var redemption: Redemption?
+    private(set) var redeeming = false
+
+    /// Opens a RevenueCat Redemption Link
+    /// (`<WEB_REDEMPTION_SCHEME>://redeem_web_purchase?redemption_token=…`) from a purchase on
+    /// the web (Paddle checkout on pay.rev.cat): the purchase moves to this install's anonymous
+    /// RevenueCat user and `pro` turns on. Returns false when the URL isn't such a link.
+    @discardableResult
+    func handle(_ url: URL) -> Bool {
+        guard backend == .revenueCat, url.asWebPurchaseRedemption != nil else { return false }
+        redeeming = true
+        Task {
+            let result = await Self.redeem(url)
+            redeeming = false
+            if let result { redemption = outcome(of: result) }
+        }
+        return true
+    }
+
+    /// Off the main actor: `WebPurchaseRedemption` isn't Sendable, so it's made where it's used.
+    nonisolated private static func redeem(_ url: URL) async -> WebPurchaseRedemptionResult? {
+        guard let link = url.asWebPurchaseRedemption else { return nil }
+        return await Purchases.shared.redeemWebPurchase(link)
+    }
+
+    func dismissRedemption() { redemption = nil }
+
+    private func outcome(of result: WebPurchaseRedemptionResult) -> Redemption {
+        switch result {
+        case .success(let info):
+            apply(info)
+            return isPro ? .unlocked : .failed(String(localized: "The purchase was found, but Coach Pro isn't on it. Write to us and we'll sort it out."))
+        case .error(let error):
+            Self.log.error("Web redemption failed: \(error.localizedDescription, privacy: .public)")
+            return .failed(error.localizedDescription)
+        case .invalidToken: return .invalid
+        case .purchaseBelongsToOtherUser: return .otherUser
+        case .expired(let email): return .expired(email: email)
+        }
+    }
+
+    /// This install's RevenueCat user id, shown as "Support ID" in Settings so a player who
+    /// can't pay in their App Store can send it, and Pro can be granted to it by hand.
+    /// Nil when purchases go through StoreKit alone.
+    var supportID: String? {
+        backend == .revenueCat ? Purchases.shared.appUserID : nil
+    }
+
     // MARK: Status
 
     private func apply(_ info: CustomerInfo) {

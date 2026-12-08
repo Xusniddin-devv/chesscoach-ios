@@ -36,6 +36,13 @@ struct ChessCoachApp: App {
                 // Pro status on its own task: the launch gate stays blank until it answers, so it
                 // must not wait for the engine to load its nets (seconds on a cold start).
                 .task { await entitlements.start() }
+                // Redemption Links from a web purchase (Entitlements.handle).
+                .onOpenURL { entitlements.handle($0) }
+                .alert(redemptionTitle, isPresented: redemptionShown) {
+                    Button(String(localized: "OK")) { entitlements.dismissRedemption() }
+                } message: {
+                    Text(redemptionMessage)
+                }
                 .task { await freeTier.start() }
                 .task {
                     // Bot strength: last downloaded numbers now, a fresh copy in the background.
@@ -62,6 +69,33 @@ struct ChessCoachApp: App {
         .backgroundTask(.appRefresh(GameAutoSync.backgroundTaskID)) {
             Self.scheduleBackgroundSync()
             await syncInBackground()
+        }
+    }
+
+    // MARK: Web purchase redemption
+
+    private var redemptionShown: Binding<Bool> {
+        Binding { entitlements.redemption != nil } set: { if !$0 { entitlements.dismissRedemption() } }
+    }
+
+    private var redemptionTitle: String {
+        entitlements.redemption == .unlocked
+            ? String(localized: "Coach Pro is on")
+            : String(localized: "Couldn't unlock Coach Pro")
+    }
+
+    private var redemptionMessage: String {
+        switch entitlements.redemption {
+        case .unlocked, nil:
+            String(localized: "Thanks for your purchase. Everything in Coach Pro is open on this iPhone.")
+        case .invalid:
+            String(localized: "This link isn't valid. Open the newest link from your receipt email.")
+        case .otherUser:
+            String(localized: "This purchase is already in use on another install. Write to us if that wasn't you.")
+        case .expired(let email):
+            String(localized: "This link has expired. We've sent a new one to \(email).", comment: "An obfuscated email address, like j***@gmail.com")
+        case .failed(let reason):
+            reason
         }
     }
 

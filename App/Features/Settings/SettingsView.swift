@@ -32,6 +32,7 @@ struct SettingsView: View {
     @State private var confirmingUnlink = false
     @State private var showingLicenses = false
     @State private var showingProPage = false
+    @State private var copiedSupportID = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -206,6 +207,16 @@ struct SettingsView: View {
                     .font(DS.Font.body.monospacedDigit())
                     .foregroundStyle(DS.Color.textSecondary)
             }
+            // Support sends this to grant Coach Pro by hand (e.g. when the App Store rejects the card).
+            if let id = entitlements.supportID {
+                Button { copySupportID(id) } label: {
+                    SettingsLinkLabel(title: String(localized: "Support ID"),
+                                      value: copiedSupportID ? String(localized: "Copied") : String(id.suffix(8)),
+                                      kind: .action)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(String(localized: "Copies the ID to send to support"))
+            }
         }
     }
 
@@ -242,6 +253,15 @@ struct SettingsView: View {
                 restoreNote = String(localized: "Couldn't reach the App Store. Try again in a moment.")
             }
             restoring = false
+        }
+    }
+
+    private func copySupportID(_ id: String) {
+        UIPasteboard.general.string = id
+        copiedSupportID = true
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            copiedSupportID = false
         }
     }
 
