@@ -304,7 +304,9 @@ struct BoardView: View {
 struct PieceImage: View {
     let piece: Piece
     @AppStorage(Pref.pieceSet) private var set = PieceSet.classic
-    @AppStorage(Pref.characters) private var characters = Pref.Default.characters
+    @AppStorage(Pref.characters) private var characterSwitch = Pref.Default.characters
+    @AppStorage(Pref.characterSet) private var characterStyle = PieceCharacters.family
+    private var characters: PieceCharacters? { characterSwitch ? characterStyle : nil }
 
     var body: some View {
         Image(PieceLook.asset(piece, set: set, characters: characters))

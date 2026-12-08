@@ -52,6 +52,9 @@ struct HomeView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
+                    HolidayGarland()
+                        .padding(.horizontal, -20)
+                        .padding(.bottom, -DS.Spacing.s)
                     HomeHeader(streak: streak, rating: profile.rating ?? profiles.first.map(\.currentRating),
                                hasEstimate: profile.rating != nil || profiles.first != nil,
                                goal: profiles.first?.goalRating, goalDate: profiles.first?.goalDate,

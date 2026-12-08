@@ -20,6 +20,7 @@ enum Pref {
     static let boardTheme = "pref.boardTheme"
     static let pieceSet = "pref.pieceSet"
     static let characters = "pref.characterPieces"
+    static let characterSet = "pref.characterSet"
     static let holiday = "pref.holiday"
 
     enum Default {
@@ -48,7 +49,7 @@ enum Pref {
 
     static var all: [String] {
         [sound, haptics, voice, coordinates, wording, defaultMode, hasOnboarded, "puzzles.rating", puzzleRating, "learn.track",
-         autoSync, GameAutoSync.scheduleKey, GameAutoSync.proSeenKey, boardTheme, pieceSet, characters, holiday]
+         autoSync, GameAutoSync.scheduleKey, GameAutoSync.proSeenKey, boardTheme, pieceSet, characters, characterSet, holiday]
     }
 
     /// A Bool preference with its default when never set.

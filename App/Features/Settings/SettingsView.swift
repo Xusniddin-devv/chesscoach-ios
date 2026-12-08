@@ -22,6 +22,7 @@ struct SettingsView: View {
     @AppStorage(Pref.defaultMode) private var defaultMode = Pref.Default.defaultMode
     @AppStorage(Pref.autoSync) private var autoSync = Pref.Default.autoSync
     @AppStorage(Pref.holiday) private var holiday = Pref.Default.holiday
+    @AppStorage(Pref.characters) private var characterPieces = Pref.Default.characters
     @Query(sort: \UserProfile.updated, order: .reverse) private var profiles: [UserProfile]
 
     @State private var showingPaywall = false
@@ -153,6 +154,7 @@ struct SettingsView: View {
     private var board: some View {
         SettingsGroup(String(localized: "Look", comment: "Settings group: board style, pieces, decorations")) {
             BoardLookPicker()
+            SettingsToggle(String(localized: "Character pieces", comment: "Settings switch: pieces drawn as cartoon characters"), isOn: $characterPieces)
             SettingsToggle(String(localized: "Board coordinates"), isOn: $coordinates)
             if Holiday.isSeason() {
                 SettingsToggle(String(localized: "Snow and holiday hat", comment: "Settings: New Year decorations (snow on screens, Santa hat on the coach)"), isOn: $holiday)

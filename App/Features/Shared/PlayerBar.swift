@@ -54,7 +54,9 @@ private struct CapturedTray: View {
     let codes: [String]
     let lead: Int
     @AppStorage(Pref.pieceSet) private var set = PieceSet.classic
-    @AppStorage(Pref.characters) private var characters = Pref.Default.characters
+    @AppStorage(Pref.characters) private var characterSwitch = Pref.Default.characters
+    @AppStorage(Pref.characterSet) private var characterStyle = PieceCharacters.family
+    private var characters: PieceCharacters? { characterSwitch ? characterStyle : nil }
 
     private static let size: CGFloat = 22
 

@@ -7,11 +7,11 @@ struct BoardLookPicker: View {
     @AppStorage(Pref.boardTheme) private var theme = BoardTheme.stone
     @AppStorage(Pref.pieceSet) private var set = PieceSet.classic
     @AppStorage(Pref.characters) private var characterSwitch = Pref.Default.characters
+    @AppStorage(Pref.characterSet) private var characterStyle = PieceCharacters.family
 
     private static let tile: CGFloat = 72
 
-    /// Character pieces are showing (switched on and in this build).
-    private var characters: Bool { characterSwitch && PieceLook.hasCharacters }
+    private var characters: PieceCharacters? { characterSwitch ? characterStyle : nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.m) {
@@ -22,19 +22,24 @@ struct BoardLookPicker: View {
                     } action: { theme = option }
                 }
             }
+            row(String(localized: "Characters", comment: "Settings: character pieces row")) {
+                ForEach(PieceCharacters.allCases) { option in
+                    choice(option.title, selected: characters == option) {
+                        BoardSwatch(theme: theme, set: set, characters: option)
+                    } action: {
+                        characterStyle = option
+                        characterSwitch = true
+                    }
+                }
+            }
             row(String(localized: "Pieces", comment: "Settings: piece set row")) {
                 ForEach(PieceSet.allCases) { option in
-                    choice(option.title, selected: !characters && option == set) {
-                        BoardSwatch(theme: theme, set: option, characters: false)
+                    choice(option.title, selected: characters == nil && option == set) {
+                        BoardSwatch(theme: theme, set: option, characters: nil)
                     } action: {
                         set = option
                         characterSwitch = false
                     }
-                }
-                if PieceLook.hasCharacters {
-                    choice(String(localized: "Characters", comment: "Piece set: cartoon characters"), selected: characters) {
-                        BoardSwatch(theme: theme, set: set, characters: true)
-                    } action: { characterSwitch = true }
                 }
             }
         }
@@ -79,7 +84,7 @@ struct BoardLookPicker: View {
 private struct BoardSwatch: View {
     let theme: BoardTheme
     let set: PieceSet
-    let characters: Bool
+    let characters: PieceCharacters?
 
     private static let pieces: [(Piece.Kind, Piece.Color)] = [(.knight, .black), (.pawn, .black), (.pawn, .white), (.knight, .white)]
 

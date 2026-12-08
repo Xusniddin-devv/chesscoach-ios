@@ -72,3 +72,19 @@ struct SnowfallView: View {
         }
     }
 }
+
+/// A pine garland hung edge to edge across the top of Home in the season (`Holiday/garland`).
+struct HolidayGarland: View {
+    @AppStorage(Pref.holiday) private var holiday = Pref.Default.holiday
+
+    var body: some View {
+        if holiday && Holiday.isSeason() {
+            Image("Holiday/garland")
+                .resizable()
+                .interpolation(.high)
+                .aspectRatio(contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+        }
+    }
+}
