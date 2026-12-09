@@ -5840,6 +5840,34 @@
         }
       }
     },
+    "Brass" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latón"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पीतल"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Латунь"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jez"
+          }
+        }
+      }
+    },
     "Bring your chess.com and Lichess games in and review them here." : {
       "localizations" : {
         "es" : {
@@ -6146,6 +6174,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "अकाउंट बदलने पर किसी दूसरे chess.com या Lichess अकाउंट के ताज़ा 20 गेम पढ़े जाते हैं।"
+          }
+        }
+      }
+    },
+    "Character pieces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piezas con personajes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैरेक्टर मोहरे"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фигуры-персонажи"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personaj donalar"
+          }
+        }
+      }
+    },
+    "Characters" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personajes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैरेक्टर"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Персонажи"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personajlar"
           }
         }
       }
@@ -6460,6 +6544,34 @@
         }
       }
     },
+    "Classic" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clásico"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्लासिक"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Классика"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klassik"
+          }
+        }
+      }
+    },
     "Classical" : {
       "localizations" : {
         "es" : {
@@ -6741,6 +6853,34 @@
         }
       }
     },
+    "Coach Pro is on" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro está activo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro चालू है"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro включён"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro yoqildi"
+          }
+        }
+      }
+    },
     "Coach Pro renews at %@ a month on %@ unless you cancel. To cancel: Settings, your name, Subscriptions." : {
       "localizations" : {
         "es" : {
@@ -6827,6 +6967,34 @@
         }
       }
     },
+    "Coach's family" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La familia del entrenador"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोच का परिवार"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Семья тренера"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Murabbiy oilasi"
+          }
+        }
+      }
+    },
     "Coach: %@" : {
       "localizations" : {
         "es" : {
@@ -6883,6 +7051,62 @@
         }
       },
       "comment" : "Section title: games and board to pick up again"
+    },
+    "Copied" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiado"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉपी हो गया"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nusxalandi"
+          }
+        }
+      }
+    },
+    "Copies the ID to send to support" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia el ID para enviarlo a soporte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सपोर्ट को भेजने के लिए ID कॉपी करता है"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копирует ID для поддержки"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yordamga yuborish uchun ID nusxalanadi"
+          }
+        }
+      }
     },
     "Correct" : {
       "localizations" : {
@@ -7468,6 +7692,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "तुम्हारी स्ट्रीक सेव नहीं हो सकी।"
+          }
+        }
+      }
+    },
+    "Couldn't unlock Coach Pro" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo activar Coach Pro"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro अनलॉक नहीं हो सका"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть Coach Pro"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coach Pro ochilmadi"
           }
         }
       }
@@ -9879,6 +10131,34 @@
         }
       }
     },
+    "Glass" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cristal"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कांच"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стекло"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shisha"
+          }
+        }
+      }
+    },
     "Goal %@ by %@ · %lld to go" : {
       "localizations" : {
         "es" : {
@@ -10334,6 +10614,34 @@
         }
       },
       "comment" : "One training topic, then a sentence about daily time"
+    },
+    "Heroes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Héroes"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हीरो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Герои"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qahramonlar"
+          }
+        }
+      }
     },
     "Hi, I'm your coach." : {
       "localizations" : {
@@ -10808,6 +11116,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "शुरू करने लायक देख लिया। जब तक हम तुम्हारा लक्ष्य तय करते हैं, बाकी पढ़ता रहूँगा।"
+          }
+        }
+      }
+    },
+    "Ice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hielo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बर्फ़"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёд"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muz"
           }
         }
       }
@@ -12416,6 +12752,34 @@
         }
       }
     },
+    "Look" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aspecto"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लुक"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вид"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koʻrinish"
+          }
+        }
+      }
+    },
     "Looking you up" : {
       "localizations" : {
         "es" : {
@@ -12581,6 +12945,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "सब्सक्रिप्शन मैनेज करो"
+          }
+        }
+      }
+    },
+    "Marble" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mármol"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संगमरमर"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мрамор"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marmar"
           }
         }
       }
@@ -14434,6 +14826,34 @@
       },
       "comment" : "What to do today, e.g. 'daily puzzle, then **Cadet**'"
     },
+    "OK" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ठीक है"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОК"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
     "Off, depth 14" : {
       "localizations" : {
         "es" : {
@@ -14936,6 +15356,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "खिलाड़ियों के बीच अपना लक्ष्य चुनो। मौके के बारे में मैं सच बताऊँगा।"
+          }
+        }
+      }
+    },
+    "Pieces" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piezas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मोहरे"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фигуры"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donalar"
           }
         }
       }
@@ -17042,6 +17490,34 @@
         }
       }
     },
+    "Snow and holiday hat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieve y gorro navideño"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बर्फ़ और त्योहार की टोपी"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снег и новогодняя шапка"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qor va bayram qalpogʻi"
+          }
+        }
+      }
+    },
     "Software" : {
       "localizations" : {
         "es" : {
@@ -17719,6 +18195,34 @@
         }
       }
     },
+    "Stone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piedra"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पत्थर"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камень"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tosh"
+          }
+        }
+      }
+    },
     "Stop giving pieces away" : {
       "localizations" : {
         "es" : {
@@ -17800,6 +18304,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "सब्सक्राइब करो"
+          }
+        }
+      }
+    },
+    "Support ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de soporte"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सपोर्ट ID"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID для поддержки"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yordam ID"
           }
         }
       }
@@ -17940,6 +18472,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "शर्तें"
+          }
+        }
+      }
+    },
+    "Thanks for your purchase. Everything in Coach Pro is open on this iPhone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias por tu compra. Todo Coach Pro está abierto en este iPhone."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ख़रीदारी के लिए शुक्रिया। इस iPhone पर Coach Pro में सब कुछ खुल गया है।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спасибо за покупку. Всё в Coach Pro открыто на этом iPhone."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xarid uchun rahmat. Bu iPhoneʼda Coach Proʼning hammasi ochiq."
           }
         }
       }
@@ -18364,6 +18924,34 @@
         }
       }
     },
+    "The purchase was found, but Coach Pro isn't on it. Write to us and we'll sort it out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontramos la compra, pero no incluye Coach Pro. Escríbenos y lo resolvemos."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ख़रीदारी मिल गई, पर उसमें Coach Pro नहीं है। हमें लिखो, हम ठीक कर देंगे।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка найдена, но Coach Pro в ней нет. Напиши нам, и мы разберёмся."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xarid topildi, lekin unda Coach Pro yoʻq. Bizga yoz, hal qilamiz."
+          }
+        }
+      }
+    },
     "The top piece" : {
       "localizations" : {
         "es" : {
@@ -18478,6 +19066,62 @@
         }
       }
     },
+    "This link has expired. We've sent a new one to %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace ha caducado. Te enviamos uno nuevo a %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस लिंक की मियाद ख़त्म हो गई। हमने नया लिंक %@ पर भेजा है।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок действия ссылки истёк. Мы отправили новую на %@."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu havolaning muddati tugagan. Yangisini %@ manziliga yubordik."
+          }
+        }
+      }
+    },
+    "This link isn't valid. Open the newest link from your receipt email." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace no es válido. Abre el enlace más reciente del correo con tu recibo."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह लिंक सही नहीं है। रसीद वाले ईमेल से सबसे नया लिंक खोलो।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта ссылка недействительна. Открой самую новую ссылку из письма с чеком."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu havola yaroqsiz. Chek kelgan xatdagi eng yangi havolani och."
+          }
+        }
+      }
+    },
     "This plan isn't available right now." : {
       "localizations" : {
         "es" : {
@@ -18502,6 +19146,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "यह प्लान अभी उपलब्ध नहीं है।"
+          }
+        }
+      }
+    },
+    "This purchase is already in use on another install. Write to us if that wasn't you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta compra ya se usa en otra instalación. Escríbenos si no fuiste tú."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह ख़रीदारी पहले से किसी और इंस्टॉल पर इस्तेमाल हो रही है। अगर यह तुमने नहीं किया, तो हमें लिखो।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта покупка уже используется на другой установке. Если это не ты, напиши нам."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu xarid boshqa oʻrnatmada ishlatilmoqda. Bu sen boʻlmasang, bizga yoz."
           }
         }
       }
@@ -19554,6 +20226,34 @@
         }
       }
     },
+    "Walnut" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nogal"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अखरोट"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Орех"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yongʻoq"
+          }
+        }
+      }
+    },
     "Was %@" : {
       "comment" : "VoiceOver, paywall tile: the regular price before the launch discount",
       "localizations" : {
@@ -20483,6 +21183,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ से जीते, सटीकता %lld प्रतिशत"
+          }
+        }
+      }
+    },
+    "Wood" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Madera"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लकड़ी"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дерево"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yogʻoch"
           }
         }
       }
