@@ -30,18 +30,18 @@ enum BoardTheme: String, CaseIterable, Identifiable {
     var light: Color {
         switch self {
         case .stone: DS.Color.boardLight
-        case .walnut: Color(hex: 0xE3CFAE)
-        case .marble: Color(hex: 0xE4E3DF)
-        case .ice: Color(hex: 0xD3E2EC)
+        case .walnut: Color(hex: 0xE4D0B9)
+        case .marble: Color(hex: 0xDDDDDD)
+        case .ice: Color(hex: 0xCDD9E3)
         }
     }
 
     var dark: Color {
         switch self {
         case .stone: DS.Color.boardDark
-        case .walnut: Color(hex: 0x6E4A33)
-        case .marble: Color(hex: 0x6B7570)
-        case .ice: Color(hex: 0x4F7393)
+        case .walnut: Color(hex: 0x694A37)
+        case .marble: Color(hex: 0x75776A)
+        case .ice: Color(hex: 0x4F7999)
         }
     }
 

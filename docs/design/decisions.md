@@ -252,3 +252,12 @@ Look at these first, in this order:
 6. **Avatar tile colour** is board dark `#7D8483` (Task 14), not `surface2`: slate figures are legible; the cost is a mid-grey tile in every list row. See `screens/plan1-botpicker.png`, `screens/plan1-home.png`.
 7. **Captured-piece size** in the Play rows is 22 pt (was 16 pt), so the matte pieces stay recognisable. See `screens/plan1-gameover.png` (opponent row).
 8. Credits: pieces 17.25 (13 images × 1.25 + one background-removal trial 1.0), avatars 8.0 (8 × 1.0) — within the 20 / 10 budgets.
+
+## Board looks and New Year (1.3, 2026-12-09)
+
+Owner: "create 2 more board and piece images… add cartoonish characters per piece, toggle, default on… new year mode with snow, toys, a cap on the knight", then "add all".
+
+- **Settings → Look**: Board row (Stone, Walnut, Marble, Ice), Characters row (Coach's family, Heroes), Pieces row (Classic, Wood, Marble, Glass, Brass), then switches Character pieces (default on), Board coordinates, Snow and holiday hat (shown 1 Dec – 14 Jan only). Each tile is a 2 × 2 board corner drawn with the real art. Picking a character tile turns the switch on; picking a piece set turns it off.
+- Rating tiers (Profile hero, onboarding reveal, avatar tiles) always use the classic set: they are identity, not board pieces.
+- **Art pipeline** (`~/dev/chesscoach-signing/art-gen`, outside the repo): option sheets with Vertex `gemini-3-pro-image`; each final piece rendered alone at 1024 px with its approved sheet as reference; subject lifted with Vision (`tools/lift`), heights by the classic ratios (K 1, Q .90, B .84, N .82, R .72, P .66 of 92 % canvas), centred (`tools/make_set_dir.py`). Boards are composed from two material textures into an exact 8 × 8 grid (`tools/make_board.py`), toned so both piece colours read on both squares; the theme's `light`/`dark` are the textures' averages (coordinates, promotion picker).
+- **Snow**: one `Canvas` of 46 flakes behind the four tab screens' content, never on a board screen; static with Reduce Motion. **Garland** on top of Home. **Coach** poses `Coach/<pose>-holiday` with a Santa hat.

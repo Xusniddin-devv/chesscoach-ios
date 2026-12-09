@@ -71,7 +71,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
-        MARKETING_VERSION: "1.2"
+        MARKETING_VERSION: "1.3"
         # Settings / Paywall / Voice / CloudKit (feat/settings-paywall)
         INFOPLIST_FILE: App/Info.plist
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Chess Coach listens while you hold the mic button so you can say your move."
@@ -80,7 +80,7 @@ targets:
         # Owner's individual Apple Developer team (App ID uz.xq.chessc, container iCloud.uz.xq.chessc).
         DEVELOPMENT_TEAM: 6V8WGQWXMT
         CODE_SIGN_STYLE: Automatic
-        CURRENT_PROJECT_VERSION: "7"
+        CURRENT_PROJECT_VERSION: "8"
         # Only HTTPS (Apple's exempt encryption): no export-compliance question per build.
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
       configs:
