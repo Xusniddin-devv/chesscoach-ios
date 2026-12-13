@@ -3,6 +3,8 @@ import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { Shell, isTabRoot } from './app/Shell'
 import { getProfile } from './data/db'
 import { usePref } from './data/prefsStore'
+import { resolveLaunchRoute } from './purchases/LaunchRoute'
+import { usePurchases } from './purchases/store'
 import { OnboardingScreen } from './features/onboarding/OnboardingScreen'
 import { PaywallScreen } from './features/paywall/PaywallScreen'
 import { FreeplayScreen } from './features/freeplay/FreeplayScreen'
@@ -49,12 +51,14 @@ export default function App() {
 }
 
 /**
- * First launch (iOS `LaunchRoute`): with no profile stored and onboarding never finished, the
- * tabs give way to onboarding. Waits for the profile check before showing a tab.
+ * iOS `LaunchRoute`: with no profile stored and onboarding never finished, the tabs give way to
+ * onboarding (waits for the profile check before showing a tab). Onboarded without Pro under the
+ * hard paywall (payments configured), every screen gives way to the paywall gate.
  */
 function OnboardingGate({ children }: { children: ReactNode }) {
   const hasOnboarded = usePref('hasOnboarded')
   const { pathname } = useLocation()
+  const store = usePurchases()
   const [hasProfile, setHasProfile] = useState<boolean>()
   useEffect(() => {
     if (hasOnboarded) return
@@ -66,6 +70,12 @@ function OnboardingGate({ children }: { children: ReactNode }) {
       live = false
     }
   }, [hasOnboarded, pathname])
+  const onboarded = hasOnboarded || hasProfile === true
+  if (onboarded && pathname !== '/paywall' && pathname !== '/onboarding') {
+    const route = resolveLaunchRoute({ onboarded, configured: store.configured, status: store.forced === undefined ? store.status : store.forced ? 'pro' : 'free', freeFallback: store.freeFallback })
+    if (route === 'checking') return null
+    if (route === 'paywall') return <Navigate to="/paywall?from=launch" replace />
+  }
   if (hasOnboarded || !isTabRoot(pathname)) return children
   if (hasProfile === undefined) return null
   return hasProfile ? children : <Navigate to="/onboarding" replace />

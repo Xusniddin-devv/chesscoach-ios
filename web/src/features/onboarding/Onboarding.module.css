@@ -1083,22 +1083,3 @@
   font-size: var(--type-caption-size);
   color: var(--color-text-secondary);
 }
-
-/* MARK: Paywall placeholder */
-
-.paywall {
-  justify-content: center;
-  gap: var(--space-sm);
-  padding: var(--space-l) var(--space-m) calc(var(--space-l) + env(safe-area-inset-bottom));
-}
-.paywall h1 {
-  margin: 0;
-  font-size: var(--type-large-title-size);
-  font-weight: 700;
-  letter-spacing: -0.5px;
-}
-.paywall p {
-  margin: 0 0 var(--space-l);
-  font-size: var(--type-body-size);
-  color: var(--color-text-secondary);
-}

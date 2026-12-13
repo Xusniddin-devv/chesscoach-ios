@@ -10,6 +10,8 @@ import { completedLessonIds, getGame, saveGame, savePlan, saveProfile } from '..
 import { writePref } from '../../data/prefsStore'
 import { notifyDataChanged } from '../../data/training'
 import { t } from '../../i18n'
+import { onboardingEndsOnPaywall } from '../../purchases/LaunchRoute'
+import { purchases } from '../../purchases/store'
 import { useLanguage, useObserved } from '../../ui/observable'
 import { FindStep } from './FindStep'
 import { GoalStep } from './GoalStep'
@@ -59,7 +61,7 @@ export function OnboardingScreen() {
     model.go('plan')
   }
 
-  /** Saves everything first, then the paywall (first launch) or Home (a re-import). */
+  /** Saves everything first, then the paywall (first launch, iOS `onboardingEndsOnPaywall`) or Home. */
   const finishPlan = async () => {
     if (busy) return
     setBusy(true)
@@ -69,7 +71,8 @@ export function OnboardingScreen() {
       notifyDataChanged()
       setBusy(false)
     }
-    navigate(reimport ? '/' : '/paywall?from=onboarding', { replace: true })
+    const paywall = onboardingEndsOnPaywall({ configured: purchases.configured, isPro: purchases.isPro, reimport })
+    navigate(paywall ? '/paywall?from=onboarding' : '/', { replace: true })
   }
 
   const step = model.step

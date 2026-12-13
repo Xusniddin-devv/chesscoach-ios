@@ -17,5 +17,47 @@
     "ru": "Читает твои партии на этом устройстве · На движке Stockfish",
     "es": "Lee tus partidas en este dispositivo · Funciona con Stockfish",
     "hi": "तुम्हारे गेम इसी डिवाइस पर पढ़ता है · Stockfish से चलता है"
+  },
+  "Couldn't reach the checkout. Check your connection and try again.": {
+    "uz": "Toʻlov sahifasiga ulanib boʻlmadi. Internetni tekshirib, qayta urinib koʻr.",
+    "ru": "Не удалось открыть оплату. Проверь подключение и попробуй ещё раз.",
+    "es": "No se pudo abrir el pago. Revisa tu conexión e inténtalo de nuevo.",
+    "hi": "भुगतान पेज नहीं खुला। अपना कनेक्शन जाँचो और फिर से कोशिश करो।"
+  },
+  "Checkout isn't available right now.": {
+    "uz": "Toʻlov hozircha ishlamayapti.",
+    "ru": "Оплата сейчас недоступна.",
+    "es": "El pago no está disponible ahora mismo.",
+    "hi": "भुगतान अभी उपलब्ध नहीं है।"
+  },
+  "Continue with the free version": {
+    "uz": "Bepul versiya bilan davom etish",
+    "ru": "Продолжить с бесплатной версией",
+    "es": "Seguir con la versión gratis",
+    "hi": "मुफ़्त वर्ज़न के साथ जारी रखो"
+  },
+  "Refunds": {
+    "uz": "Pulni qaytarish",
+    "ru": "Возврат",
+    "es": "Reembolsos",
+    "hi": "रिफ़ंड"
+  },
+  "Also unlock on iPhone": {
+    "uz": "iPhone’da ham ochish",
+    "ru": "Открыть и на iPhone",
+    "es": "Desbloquear también en el iPhone",
+    "hi": "iPhone पर भी अनलॉक करो"
+  },
+  "Open this on your iPhone with Chess Coach installed.": {
+    "uz": "Buni Chess Coach oʻrnatilgan iPhone’da och.",
+    "ru": "Открой это на iPhone, где установлен Chess Coach.",
+    "es": "Ábrelo en tu iPhone con Chess Coach instalado.",
+    "hi": "इसे उस iPhone पर खोलो जिसमें Chess Coach इंस्टॉल है।"
+  },
+  "Get the iPhone app": {
+    "uz": "iPhone ilovasini olish",
+    "ru": "Приложение для iPhone",
+    "es": "Descargar la app para iPhone",
+    "hi": "iPhone ऐप लो"
   }
 }
