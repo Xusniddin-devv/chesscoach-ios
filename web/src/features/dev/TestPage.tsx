@@ -16,7 +16,7 @@ function Board() {
       const light = (file + rank) % 2 === 1
       squares.push(
         <div key={sq} className={light ? styles.light : styles.dark} data-square={sq}>
-          {piece && <img src={`/assets/pieces/default/${piece.color}${piece.kind}.webp`} alt={`${piece.color}${piece.kind}`} draggable={false} />}
+          {piece && <img src={`/assets/pieces/classic/${piece.color}${piece.kind}.webp`} alt={`${piece.color}${piece.kind}`} draggable={false} />}
         </div>,
       )
     }

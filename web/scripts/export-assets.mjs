@@ -1,6 +1,6 @@
 // Exports the iOS art (App/Resources/Assets.xcassets) into web/public/assets/.
 //
-//   pieces/<set>/<wk|bq|...>.webp   default + glass/marble/metal/wood (256 px)
+//   pieces/<set>/<wk|bq|...>.webp   classic (the default set) + glass/marble/metal/wood (256 px)
 //   characters/<family|heroes>/<wk|...>.webp                             (256 px)
 //   boards/<ice|marble|walnut>.webp                                      (1024 px)
 //   coach/<pose>.webp   neutral, pleased, concerned, thinking (holiday poses skipped, 400 px)
@@ -57,8 +57,8 @@ async function exportSet(dir, dstDir, size) {
 
 rmSync(out, { recursive: true, force: true })
 
-// Pieces: the default set at the top level, the four alternative sets in subfolders.
-await exportSet(join(xcassets, 'Pieces'), join(out, 'pieces/default'), 256)
+// Pieces: the default set (iOS `PieceSet.classic`) and the four alternative sets.
+await exportSet(join(xcassets, 'Pieces'), join(out, 'pieces/classic'), 256)
 for (const set of ['Glass', 'Marble', 'Metal', 'Wood']) {
   await exportSet(join(xcassets, 'Pieces', set), join(out, 'pieces', set.toLowerCase()), 256)
 }

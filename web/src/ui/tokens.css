@@ -14,6 +14,14 @@
   --color-danger: #ff3b46;
   --color-board-light: #d6d9d8;
   --color-board-dark: #7d8483;
+  /* Board looks (App/Board/BoardLook.swift BoardTheme): stone = the default colours above;
+     walnut / marble / ice also have textures in /assets/boards/. */
+  --board-walnut-light: #e4d0b9;
+  --board-walnut-dark: #694a37;
+  --board-marble-light: #dddddd;
+  --board-marble-dark: #75776a;
+  --board-ice-light: #cdd9e3;
+  --board-ice-dark: #4f7999;
   /* Dark text / glyph colour on light fills. */
   --color-ink: #131516;
 
