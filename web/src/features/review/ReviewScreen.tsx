@@ -1,0 +1,198 @@
+// Port of App/Features/Review/ReviewView.swift: a saved game on the shared board scaffold: the
+// classified move strip, both players' accuracy in the header, the selected move's class on the
+// board, the eval bar, and the coach's comment above the action bar. Action bar: move list (back
+// to the game inside a branch) · Guess · Best · ‹ › · flip. Moves played on the board try a line.
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import type { Verdict } from '../../core/analysis/Classifier'
+import { getGame } from '../../data/db'
+import { loadPlayerContext, useIsPro, wordingFor } from '../../data/player'
+import { getEngine } from '../../engine/StockfishEngine'
+import { getLanguage, t } from '../../i18n'
+import { Board } from '../../ui/board/Board'
+import { EvalBar, EVAL_BAR_WIDTH } from '../../ui/board/EvalBar'
+import { CoachAvatar, CoachText, marked, poseFor } from '../../ui/Coach'
+import { ClassPill, tierAvatar } from '../../ui/components'
+import { oneDecimal } from '../../ui/format'
+import { NavHeader } from '../../ui/NavHeader'
+import { useObserved } from '../../ui/observable'
+import { playSound, soundForSan } from '../../ui/sound'
+import { GameAction, type StatusAccessory } from '../shared/GameParts'
+import { GameBoardScaffold } from '../shared/GameBoardScaffold'
+import { ReviewModel } from './ReviewModel'
+import { ReviewMoveList } from './ReviewMoveList'
+import s from './Review.module.css'
+
+export function ReviewScreen() {
+  const { id } = useParams()
+  const [model, setModel] = useState<ReviewModel>()
+  const [missing, setMissing] = useState(false)
+
+  useEffect(() => {
+    let live = true
+    let m: ReviewModel | undefined
+    void (async () => {
+      const [snapshot, player] = await Promise.all([id ? getGame(id) : undefined, loadPlayerContext()])
+      if (!live) return
+      if (!snapshot) {
+        setMissing(true)
+        return
+      }
+      m = new ReviewModel(snapshot, getEngine(), wordingFor(player.trainingRating), tierAvatar(player.tier))
+      setModel(m)
+      void m.start()
+    })()
+    return () => {
+      live = false
+      m?.cancel()
+    }
+  }, [id])
+
+  if (missing)
+    return (
+      <div className={s.missing}>
+        <NavHeader title={t('Review')} />
+        <p>{t("This game can't be read.")}</p>
+      </div>
+    )
+  if (!model) return <div className={s.blank} />
+  return <ReviewView model={model} />
+}
+
+function ReviewView({ model }: { model: ReviewModel }) {
+  useObserved(model)
+  const navigate = useNavigate()
+  const full = useIsPro()
+  const [showingMoves, setShowingMoves] = useState(false)
+  const snapshot = model.snapshot
+  const user = snapshot.userColor
+  const other = user === 'w' ? 'b' : 'w'
+
+  // A move's sound when stepping forward through the game.
+  const [lastPly, setLastPly] = useState(model.selectedPly)
+  if (lastPly !== model.selectedPly) {
+    if (model.selectedPly === lastPly + 1) {
+      const san = model.stripItems[model.selectedPly - 1]?.san
+      if (san) playSound(soundForSan(san))
+    }
+    setLastPly(model.selectedPly)
+  }
+
+  const mine = model.accuracy(user)
+  const theirs = model.accuracy(other)
+  const subtitle =
+    mine !== undefined && theirs !== undefined
+      ? t('You %@ · %@ %@', oneDecimal(mine), model.botName, oneDecimal(theirs))
+      : (model.openingName ?? snapshot.date.toLocaleDateString(getLanguage(), { dateStyle: 'medium' }))
+
+  let accessory: StatusAccessory | undefined
+  if (model.analysisProgress !== undefined) accessory = { kind: 'progress', fraction: model.analysisProgress }
+  else if (model.analysisFailed) accessory = { kind: 'action', title: t('Retry'), run: () => void model.start() }
+  else if (model.isInBranch && model.grader.hasError) accessory = { kind: 'action', title: t('Retry'), run: () => model.grader.retry() }
+
+  const verdict = model.selectedVerdict
+  const text = model.explanation
+  const marks = full ? model.marks : {}
+  const strip = full ? model.stripItems : model.stripItems.map((i) => ({ ...i, moveClass: undefined }))
+
+  return (
+    <>
+      <GameBoardScaffold
+        header={<NavHeader title={t('vs %@', model.botName)} subtitle={subtitle} />}
+        moves={strip}
+        startFen={snapshot.startFen}
+        currentPly={model.selectedPly > 0 ? model.selectedPly : undefined}
+        onSelectPly={(ply) => model.select(ply ?? 0)}
+        top={model.opponentBar}
+        bottom={model.userBar}
+        status={model.statusText}
+        statusAccessory={accessory}
+        cardPlacement="aboveBar"
+        board={(side) => (
+          <div className={s.boardWrap} style={{ width: side, height: side }}>
+            {model.analysis && <EvalBar whiteCp={model.whiteCp} orientation={model.orientation} height={side} style={{ left: -(EVAL_BAR_WIDTH + 1), top: 0 }} />}
+            <Board
+              tracker={model.displayedTracker}
+              fen={model.displayedFen}
+              orientation={model.orientation}
+              interactive={model.interactive}
+              size={side}
+              lastMove={model.displayedLastMove}
+              squareTint={marks}
+              badges={marks}
+              arrows={full ? model.arrows : []}
+              onMove={(uci) => (full ? model.playBranchMove(uci) : false)}
+            />
+          </div>
+        )}
+        actions={
+          <>
+            {model.isInBranch ? (
+              <GameAction title={t('Game')} icon="return" onClick={() => model.exitBranch()} testId="action-game" />
+            ) : (
+              <GameAction title={t('Moves')} icon="moves" onClick={() => setShowingMoves(true)} disabled={snapshot.moves.length === 0} testId="action-moves" />
+            )}
+            <GameAction
+              title={t('Guess')}
+              icon="guess"
+              onClick={() => navigate(`/review/${snapshot.id}/guess`)}
+              disabled={!model.analysis || snapshot.moves.length === 0}
+              testId="action-guess"
+            />
+            <GameAction
+              title={t('Best')}
+              icon="hint"
+              isOn={full && model.showsBest && model.canShowBest}
+              onClick={() => model.toggleBest()}
+              disabled={!model.canShowBest}
+              testId="action-best"
+            />
+            <GameAction title={t('Back')} icon="back" onClick={() => model.step(-1)} disabled={!model.canStepBack} testId="action-back" />
+            <GameAction title={t('Forward')} icon="forward" onClick={() => model.step(1)} disabled={!model.canStepForward} testId="action-forward" />
+            <GameAction title={t('Flip')} icon="flip" onClick={() => model.flip()} testId="action-flip" />
+          </>
+        }
+        card={verdict && text ? full ? <ExplanationCard key={verdict.ply} verdict={verdict} text={text} /> : <LockedReviewCard /> : undefined}
+      />
+      {showingMoves && (
+        <ReviewMoveList
+          model={model}
+          onClose={() => setShowingMoves(false)}
+          onSelect={(ply) => {
+            model.exitBranch()
+            model.select(ply)
+            setShowingMoves(false)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
+/** The selected move's class pill and the coach's comment. Opaque `surface` with a hairline. */
+function ExplanationCard({ verdict, text }: { verdict: Verdict; text: string }) {
+  return (
+    <div className={s.card} data-testid="explanation-card">
+      <CoachAvatar pose={poseFor(verdict.classification)} size={44} className={s.cardAvatar} />
+      <div className={s.cardWords}>
+        <ClassPill moveClass={verdict.classification} />
+        <CoachText text={marked(text, verdict.san)} />
+      </div>
+    </div>
+  )
+}
+
+/** Free users' card: the grades, comments, best moves and tried lines are Pro. */
+function LockedReviewCard() {
+  return (
+    <div className={s.card}>
+      <CoachAvatar pose="neutral" size={44} className={s.cardAvatar} />
+      <div className={s.cardWords}>
+        <span className={s.lockedText}>{t('I graded every move of this game. Seeing the grades, the better moves and why is part of Pro.')}</span>
+        <button type="button" className={s.upgrade}>
+          {t('Unlock full review')}
+        </button>
+      </div>
+    </div>
+  )
+}
