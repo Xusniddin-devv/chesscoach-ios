@@ -258,6 +258,8 @@ export interface Prefs {
   'puzzles.elo': number | undefined
   /** The practice level (Puzzles tab ruler, seeded by onboarding); undefined = the default. */
   'puzzles.rating': number | undefined
+  /** Onboarding's "how often do you play?" answer (PlayFrequency raw value). */
+  'onboarding.frequency': 'daily' | 'fewTimesAWeek' | 'weekends' | undefined
   /** RevenueCat anonymous app user id. */
   'rc.appUserId': string
 }
@@ -275,6 +277,7 @@ export const PREF_DEFAULTS: Prefs = {
   hasOnboarded: false,
   'puzzles.elo': undefined,
   'puzzles.rating': undefined,
+  'onboarding.frequency': undefined,
   'rc.appUserId': '',
 }
 
