@@ -16,7 +16,7 @@ const TABS = [
 ] as const
 
 /** Tab roots show the tab bar; everything else is a pushed screen. */
-function isTabRoot(pathname: string): boolean {
+export function isTabRoot(pathname: string): boolean {
   return TABS.some((tab) => tab.path === pathname)
 }
 
@@ -24,10 +24,12 @@ export function Shell({ children }: { children: ReactNode }) {
   useLanguage()
   const desktop = useIsDesktop()
   const { pathname } = useLocation()
-  const showTabs = desktop || isTabRoot(pathname)
+  // Onboarding and the paywall stand alone: no tab bar, no rail.
+  const bare = pathname === '/onboarding' || pathname === '/paywall'
+  const showTabs = !bare && (desktop || isTabRoot(pathname))
   return (
-    <div className={desktop ? s.desktop : s.phone}>
-      {desktop && <TabList className={s.rail} />}
+    <div className={desktop && !bare ? s.desktop : s.phone}>
+      {desktop && !bare && <TabList className={s.rail} />}
       <main className={s.content} style={{ paddingBottom: !desktop && showTabs ? 'calc(64px + env(safe-area-inset-bottom))' : undefined }}>
         {children}
       </main>

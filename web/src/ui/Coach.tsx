@@ -89,13 +89,28 @@ export function CoachText({ text, className }: { text: string; className?: strin
   // Bold can span chips ("**Nf3** on [f3]" never does, but be safe): track the state across segments.
   let inBold = false
   const nodes: ReactNode[] = []
-  segments(text).forEach((seg, i) => {
+  const segs = segments(text)
+  segs.forEach((seg, i) => {
     if (seg.kind === 'square') {
-      nodes.push(
+      const chip = (
         <span key={i} className={`${s.chip} ${chipIsLight(seg.text) ? s.chipLight : s.chipDark}`}>
           {seg.text}
-        </span>,
+        </span>
       )
+      // Punctuation right after a chip stays on its line ("[e6]." never wraps before the dot).
+      const next = segs[i + 1]
+      const tail = next?.kind === 'words' ? (next.text.match(/^[.,;:!?)»”]+/)?.[0] ?? '') : ''
+      if (tail && next) {
+        next.text = next.text.slice(tail.length)
+        nodes.push(
+          <span key={`${i}-nb`} style={{ whiteSpace: 'nowrap' }}>
+            {chip}
+            {tail}
+          </span>,
+        )
+      } else {
+        nodes.push(chip)
+      }
       return
     }
     const words = (inBold ? '**' : '') + seg.text

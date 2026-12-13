@@ -5,5 +5,17 @@
     "ru": "Ваши партии, прогресс и настройки на этом устройстве будут удалены.",
     "es": "Se eliminan tus partidas, tu progreso y tus ajustes en este dispositivo.",
     "hi": "इस डिवाइस पर आपके गेम, प्रगति और सेटिंग्स हटा दिए जाएँगे।"
+  },
+  "Bring your chess.com or Lichess games. Every move is read right here on this device. Powered by Stockfish.": {
+    "uz": "chess.com yoki Lichess oʻyinlaringni olib kel. Har bir yurish shu yerning oʻzida, shu qurilmada tahlil qilinadi. Stockfish asosida.",
+    "ru": "Загрузи партии с chess.com или Lichess. Каждый ход разбирается прямо на этом устройстве. На движке Stockfish.",
+    "es": "Trae tus partidas de chess.com o Lichess. Cada jugada se analiza aquí mismo, en este dispositivo. Funciona con Stockfish.",
+    "hi": "अपने chess.com या Lichess गेम लाओ। हर चाल यहीं इसी डिवाइस पर पढ़ी जाती है। Stockfish से चलता है।"
+  },
+  "Reads your games on this device · Powered by Stockfish": {
+    "uz": "Oʻyinlaringni shu qurilmada tahlil qiladi · Stockfish asosida",
+    "ru": "Читает твои партии на этом устройстве · На движке Stockfish",
+    "es": "Lee tus partidas en este dispositivo · Funciona con Stockfish",
+    "hi": "तुम्हारे गेम इसी डिवाइस पर पढ़ता है · Stockfish से चलता है"
   }
 }
