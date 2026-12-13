@@ -83,5 +83,17 @@
     "ru": "Связаться с поддержкой",
     "es": "Contactar con soporte",
     "hi": "सपोर्ट से संपर्क करो"
+  },
+  "Coach Pro lifetime: %@ once.": {
+    "uz": "Coach Pro umrbod: bir marta %@.",
+    "ru": "Coach Pro навсегда: %@ один раз.",
+    "es": "Coach Pro de por vida: %@ una sola vez.",
+    "hi": "Coach Pro लाइफ़टाइम: एक बार %@।"
+  },
+  "Pricing": {
+    "uz": "Narxlar",
+    "ru": "Цены",
+    "es": "Precios",
+    "hi": "कीमतें"
   }
 }

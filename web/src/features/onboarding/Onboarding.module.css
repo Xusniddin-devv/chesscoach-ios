@@ -119,6 +119,25 @@
   line-height: 1.38;
   color: var(--color-text-secondary);
 }
+.priceLine {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.legal {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-l);
+  padding-top: var(--space-sm);
+}
+.legal a {
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
 .boardEdge {
   display: block;
   width: 100%;
