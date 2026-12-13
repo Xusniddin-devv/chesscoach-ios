@@ -1,0 +1,178 @@
+.blank {
+  min-height: 100dvh;
+}
+.boardWrap {
+  position: relative;
+}
+.deep {
+  height: 44px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-surface2);
+  border-radius: 22px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Position editor */
+
+.editor {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 0 calc(var(--space-s) + env(safe-area-inset-bottom));
+  background: var(--color-background);
+  overflow-y: auto;
+}
+.editorBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.editorBoardArea {
+  flex: 1;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-s);
+}
+.editorControls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 0 var(--space-m);
+}
+.editorBoard {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.editorPiece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12.5%;
+  height: 12.5%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform 200ms cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+.tray {
+  display: flex;
+  gap: var(--space-xs);
+  padding: var(--space-s);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.trayRows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.trayRow {
+  display: flex;
+  gap: var(--space-xs);
+}
+.trayCell,
+.eraser {
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.trayCell {
+  flex: 1;
+  height: 44px;
+  padding: 3px;
+}
+.trayCell img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.eraser {
+  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+}
+.toolOn {
+  background: var(--color-surface2);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.castleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.castleLabel {
+  flex: 1;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.castleChip {
+  height: 32px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-surface2);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+.castleOn {
+  background: var(--color-text);
+  color: var(--color-ink);
+}
+.castleChip:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.quietRow {
+  display: flex;
+  gap: var(--space-s);
+}
+.message {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-s);
+  min-height: 20px;
+  padding: 0 var(--space-xs);
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.problemDot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--class-inaccuracy);
+  transform: translateY(-1px);
+}
+.problem {
+  color: var(--color-text);
+}
+.ghost {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  object-fit: contain;
+}
