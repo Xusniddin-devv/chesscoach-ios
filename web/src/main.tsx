@@ -2,8 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { OpeningBook } from './core/analysis/OpeningBook'
-import { loadPrefs } from './data/prefsStore'
+import { loadPrefs, readPref } from './data/prefsStore'
 import { initI18n } from './i18n'
+import { startPurchases } from './purchases/store'
 import App from './App'
 import './ui/tokens.css'
 
@@ -11,6 +12,9 @@ import './ui/tokens.css'
 void OpeningBook.load().catch(() => {})
 
 void Promise.allSettled([initI18n(), loadPrefs()]).finally(() => {
+  // Pro status from the cache now, RevenueCat in the background. An earlier build kept the
+  // Support ID in prefs: reuse it.
+  startPurchases(readPref('rc.appUserId') || undefined)
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <BrowserRouter>

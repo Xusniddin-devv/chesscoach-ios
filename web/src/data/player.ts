@@ -9,6 +9,7 @@ import type { MoveWording } from '../core/analysis/Explainer'
 import { userAccuracyFromVerdicts } from '../core/analysis/UserAccuracy'
 import { getProfile, listGames } from './db'
 import { readPref } from './prefsStore'
+import { usePurchases } from '../purchases/store'
 
 export interface PlayerContext {
   /** The rating once there is one (undefined until enough games). */
@@ -95,7 +96,7 @@ export function usePlayerContext(): PlayerContext | undefined {
   return ctx
 }
 
-/** Pro access. The web has no store yet: everything is open (see spec → Pro). */
+/** Pro access: RevenueCat's `pro` entitlement (cached; `?debugPro=1` on localhost). */
 export function useIsPro(): boolean {
-  return true
+  return usePurchases().isPro
 }

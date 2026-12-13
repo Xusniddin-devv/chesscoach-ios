@@ -17,6 +17,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@revenuecat/purchases-js": "^1.82.0",
     "chess.js": "^1.4.0",
     "dexie": "^4.4.7",
     "react": "^19.3.1",
