@@ -29,10 +29,13 @@
 .hero {
   position: relative;
   height: 250px;
+  /* The piece bleeds off the screen edge, never past it (no sideways scroll). */
+  margin-right: -20px;
+  overflow-x: clip;
 }
 .heroPiece {
   position: absolute;
-  right: -56px;
+  right: -36px;
   top: -6px;
   width: 250px;
   height: 250px;
