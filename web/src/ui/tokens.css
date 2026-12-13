@@ -55,7 +55,7 @@
 
   /* Fonts: system words, mono numbers (clocks, Elo, accuracy, scores, move numbers). */
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'Roboto Mono', monospace;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Roboto Mono', 'Liberation Mono', monospace;
 
   /* Type scale (DS.Font, iOS default Dynamic Type sizes). */
   --type-large-title-size: 34px; /* .largeTitle bold */
