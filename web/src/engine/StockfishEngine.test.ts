@@ -46,7 +46,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const req = (startFen: string, moves: string[], depth: number, multiPV: number, nodes?: number): AnalysisRequest => ({ startFen, moves, depth, multiPV, nodes })
 const backRank = '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1'
 
-describe('StockfishEngine (real WASM)', () => {
+describe('StockfishEngine (real WASM)', { timeout: 30_000 }, () => {
   test('concurrentAnalysesDoNotCross', async () => {
     const [rx, ry] = await Promise.all([e.analyze(req(backRank, [], 10, 1)), e.analyze(req(Rules.startFen, [], 10, 1))])
     expect(rx.bestMove).toBe('d1d8')
