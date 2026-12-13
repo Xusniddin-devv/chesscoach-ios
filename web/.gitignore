@@ -7,3 +7,4 @@ public/engine/
 src/i18n/strings/*.json
 .env.local
 .env.*.local
+.wrangler/

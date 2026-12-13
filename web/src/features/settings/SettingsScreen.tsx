@@ -4,7 +4,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import pkg from '../../../package.json'
-import { LEGAL } from '../../purchases/config'
+import { APP_STORE_URL, LEGAL } from '../../purchases/config'
+import { promptInstall, useInstallOffer } from '../../app/install'
 import { backgroundAnalysis } from '../../data/backgroundAnalysis'
 import { getProfile, resetAll, saveProfile, type BoardWording, type ProfileRow } from '../../data/db'
 import { usePref, writePref } from '../../data/prefsStore'
@@ -41,6 +42,7 @@ export function SettingsScreen() {
   const [profile, setProfile] = useState<ProfileRow>()
   const [confirm, setConfirm] = useState<'unlink' | 'reset'>()
   const [resetFailed, setResetFailed] = useState(false)
+  const install = useInstallOffer()
 
   useEffect(() => {
     void getProfile().then(setProfile)
@@ -136,6 +138,8 @@ export function SettingsScreen() {
 
         <SettingsGroup title={t('About')} footer={`${t('Support uses your Support ID to restore Coach Pro in a new browser.')} ${t('Chess Coach is free software (GPLv3). Powered by Stockfish.')}`}>
           <SettingsLink title={t('Language')} value={LANGUAGE_NAMES[getLanguage()]} onClick={() => navigate('/you/settings/language')} testId="language" />
+          {install === 'prompt' && <SettingsLink title={t('Install app')} kind="action" color="var(--color-accent)" onClick={() => void promptInstall()} testId="install-app" />}
+          {install === 'appStore' && <SettingsLink title={t('Get the iPhone app')} kind="external" href={APP_STORE_URL} testId="install-appstore" />}
           <SettingsLink title={t('Licenses')} onClick={() => navigate('/you/settings/licenses')} testId="licenses" />
           <SettingsLink title={t('Source code')} kind="external" href={SOURCE_URL} />
           <SettingsLink title={t('Terms')} kind="external" href={LEGAL.terms} testId="terms" />

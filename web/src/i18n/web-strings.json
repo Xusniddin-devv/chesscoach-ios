@@ -95,5 +95,47 @@
     "ru": "Цены",
     "es": "Precios",
     "hi": "कीमतें"
+  },
+  "Chess Coach for iPhone": {
+    "uz": "iPhone uchun Chess Coach",
+    "ru": "Chess Coach для iPhone",
+    "es": "Chess Coach para iPhone",
+    "hi": "iPhone के लिए Chess Coach"
+  },
+  "Install Chess Coach": {
+    "uz": "Chess Coach’ni oʻrnatish",
+    "ru": "Установи Chess Coach",
+    "es": "Instala Chess Coach",
+    "hi": "Chess Coach इंस्टॉल करो"
+  },
+  "The iPhone app is on the App Store.": {
+    "uz": "iPhone ilovasi App Store’da bor.",
+    "ru": "Приложение для iPhone есть в App Store.",
+    "es": "La app para iPhone está en el App Store.",
+    "hi": "iPhone ऐप App Store पर है।"
+  },
+  "Opens like an app and works offline.": {
+    "uz": "Ilova kabi ochiladi va internetsiz ishlaydi.",
+    "ru": "Открывается как приложение и работает без интернета.",
+    "es": "Se abre como una app y funciona sin conexión.",
+    "hi": "ऐप की तरह खुलता है और ऑफ़लाइन भी चलता है।"
+  },
+  "Install": {
+    "uz": "Oʻrnatish",
+    "ru": "Установить",
+    "es": "Instalar",
+    "hi": "इंस्टॉल करो"
+  },
+  "Not now": {
+    "uz": "Hozir emas",
+    "ru": "Не сейчас",
+    "es": "Ahora no",
+    "hi": "अभी नहीं"
+  },
+  "Install app": {
+    "uz": "Ilovani oʻrnatish",
+    "ru": "Установить приложение",
+    "es": "Instalar la app",
+    "hi": "ऐप इंस्टॉल करो"
   }
 }

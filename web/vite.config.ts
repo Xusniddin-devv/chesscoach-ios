@@ -50,11 +50,17 @@ export default defineConfig(({ mode }) => ({
     supportContact(loadEnv(mode, process.cwd(), 'VITE_').VITE_SUPPORT_EMAIL?.trim() ?? ''),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'favicon.svg', 'assets/app/apple-touch-icon.png'],
+      // No includeAssets / manifest icons: globPatterns already covers them, and a second copy
+      // of an assets/app/*.png (with a revision) made the worker throw
+      // add-to-cache-list-conflicting-entries on install, so nothing was precached.
+      includeManifestIcons: false,
       manifest: {
-        name: 'ChessC',
-        short_name: 'ChessC',
+        name: 'ChessC - Chess Coach',
+        short_name: 'Chess Coach',
         description: 'Your chess coach: review your games, train on your own mistakes.',
+        id: '/',
+        lang: 'en',
+        categories: ['games', 'education'],
         theme_color: '#131516',
         background_color: '#131516',
         display: 'standalone',
@@ -72,7 +78,8 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,webp,png,ico,wasm,json,txt}'],
         // Alternative piece sets, character sets and board looks load on first use instead.
-        globIgnores: ['assets/pieces/{glass,marble,metal,wood}/**', 'assets/characters/**', 'assets/boards/**'],
+        // The share image is for link previews, never shown in the app.
+        globIgnores: ['assets/pieces/{glass,marble,metal,wood}/**', 'assets/characters/**', 'assets/boards/**', 'og-image.jpg'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => /^\/assets\/(pieces|characters|boards)\//.test(url.pathname),

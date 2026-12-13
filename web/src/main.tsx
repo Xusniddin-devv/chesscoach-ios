@@ -5,8 +5,11 @@ import { OpeningBook } from './core/analysis/OpeningBook'
 import { loadPrefs, readPref } from './data/prefsStore'
 import { initI18n } from './i18n'
 import { startPurchases } from './purchases/store'
+import { listenForInstallPrompt } from './app/install'
 import App from './App'
 import './ui/tokens.css'
+
+listenForInstallPrompt()
 
 // Opening names (book moves, the status line) load in the background.
 void OpeningBook.load().catch(() => {})

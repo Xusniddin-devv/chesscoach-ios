@@ -20,6 +20,7 @@ import { Rules, START_FEN } from '../../core/rules/Rules'
 import { backgroundAnalysis } from '../../data/backgroundAnalysis'
 import { allPuzzleProgress, completedLessonIds, latestPlan, savePlan, type PuzzleProgressRow } from '../../data/db'
 import { useIsPro } from '../../data/player'
+import { InstallCard } from './InstallCard'
 import { blunderPuzzleCount, finalFen, ProfileModel, useProfileData, userVerdicts, type ProfileGame } from '../../data/profileModel'
 import { currentStreak, LessonAllowance, notifyDataChanged, PuzzleAllowance, useDataVersion } from '../../data/training'
 import { getLanguage, t } from '../../i18n'
@@ -217,6 +218,7 @@ export function HomeScreen() {
         ))}
       </div>
       {model.games.length === 0 && <p className={`${p.secondary} ${s.done}`} style={{ marginTop: 8 }}>{t('Your games show up here, ready to review.')}</p>}
+      <InstallCard />
     </div>
   )
 }
