@@ -1,10 +1,27 @@
-import { Route, Routes } from 'react-router'
-import TestPage from './features/dev/TestPage'
+import { Navigate, Route, Routes } from 'react-router'
+import { Shell } from './app/Shell'
+import { FreeplayScreen } from './features/freeplay/FreeplayScreen'
+import { GuessScreen } from './features/guess/GuessScreen'
+import { HomePlaceholder, TabPlaceholder } from './features/home/HomePlaceholder'
+import { BotPicker } from './features/play/BotPicker'
+import { PlayScreen } from './features/play/PlayScreen'
+import { ReviewScreen } from './features/review/ReviewScreen'
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<TestPage />} />
-    </Routes>
+    <Shell>
+      <Routes>
+        <Route path="/" element={<HomePlaceholder />} />
+        <Route path="/puzzles" element={<TabPlaceholder title="Puzzles" />} />
+        <Route path="/learn" element={<TabPlaceholder title="Learn" />} />
+        <Route path="/you" element={<TabPlaceholder title="You" />} />
+        <Route path="/play" element={<BotPicker />} />
+        <Route path="/play/game" element={<PlayScreen />} />
+        <Route path="/review/:id" element={<ReviewScreen />} />
+        <Route path="/review/:id/guess" element={<GuessScreen />} />
+        <Route path="/analysis" element={<FreeplayScreen />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Shell>
   )
 }
