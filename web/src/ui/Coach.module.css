@@ -1,0 +1,70 @@
+.avatar {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+
+.text {
+  font-size: var(--type-body-size);
+  line-height: 1.38;
+}
+.text b {
+  font-weight: 600;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 5px;
+  margin: 0 1px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.82em;
+  line-height: 1.5;
+  color: var(--color-ink);
+  vertical-align: 1px;
+}
+.chipLight {
+  background: var(--color-board-light);
+}
+.chipDark {
+  background: var(--color-board-dark);
+}
+
+.bubbleRow {
+  display: flex;
+  align-items: flex-end;
+}
+
+.bubble {
+  position: relative;
+  flex: 1;
+  padding: var(--space-sm) var(--space-m);
+  border-radius: var(--radius-large);
+  animation: pop 350ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  transform-origin: bottom left;
+}
+/* The tail on the left edge, 22 pt above the bottom. */
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 16px;
+  width: 14px;
+  height: 12px;
+  background: var(--fill);
+  clip-path: path('M8 0 Q6 6 0 10 Q6 9 9 9 Z');
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: none;
+  }
+}
