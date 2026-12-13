@@ -52,6 +52,18 @@ for (const path of catalogs) {
   }
 }
 
+// Web-only strings (screens iOS words differently, e.g. "this device" for "this iPhone"):
+// { "<English key>": { "uz": "...", "ru": "...", ... } }. The iOS catalogs win on a clash.
+const webCatalog = JSON.parse(readFileSync(join(web, 'src/i18n/web-strings.json'), 'utf8'))
+for (const [key, entry] of Object.entries(webCatalog)) {
+  if (key.startsWith('//')) continue
+  for (const [lang, value] of Object.entries(entry)) {
+    if (!LANGS.includes(lang) || out[lang][key] !== undefined) continue
+    out[lang][key] = value
+    count++
+  }
+}
+
 const dir = join(web, 'src/i18n/strings')
 mkdirSync(dir, { recursive: true })
 for (const lang of LANGS) {

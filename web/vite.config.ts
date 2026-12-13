@@ -27,7 +27,7 @@ export default defineConfig({
       workbox: {
         // The Stockfish WASM (~7.3 MB) must be precached so the coach works offline.
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,webp,png,ico,wasm,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,webp,png,ico,wasm,json,txt}'],
         // Alternative piece sets, character sets and board looks load on first use instead.
         globIgnores: ['assets/pieces/{glass,marble,metal,wood}/**', 'assets/characters/**', 'assets/boards/**'],
         runtimeCaching: [

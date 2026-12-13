@@ -1,0 +1,9 @@
+{
+  "// note": "Web-only strings; merged into strings/<lang>.json by scripts/gen-strings.mjs.",
+  "Your games, progress and settings on this device are removed.": {
+    "uz": "Ushbu qurilmadagi oʻyinlaringiz, natijalaringiz va sozlamalaringiz oʻchiriladi.",
+    "ru": "Ваши партии, прогресс и настройки на этом устройстве будут удалены.",
+    "es": "Se eliminan tus partidas, tu progreso y tus ajustes en este dispositivo.",
+    "hi": "इस डिवाइस पर आपके गेम, प्रगति और सेटिंग्स हटा दिए जाएँगे।"
+  }
+}
