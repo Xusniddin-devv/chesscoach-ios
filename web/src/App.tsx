@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router'
 import { Shell } from './app/Shell'
 import { FreeplayScreen } from './features/freeplay/FreeplayScreen'
 import { GuessScreen } from './features/guess/GuessScreen'
+import { LearnScreen } from './features/learn/LearnScreen'
+import { LessonScreen } from './features/learn/LessonScreen'
 import { HomeScreen } from './features/home/HomeScreen'
 import { TabPlaceholder } from './features/home/HomePlaceholder'
 import { BotPicker } from './features/play/BotPicker'
@@ -17,7 +19,8 @@ export default function App() {
         <Route path="/" element={<HomeScreen />} />
         <Route path="/puzzles" element={<PuzzlesScreen />} />
         <Route path="/puzzles/session" element={<PuzzleSessionScreen />} />
-        <Route path="/learn" element={<TabPlaceholder title="Learn" />} />
+        <Route path="/learn" element={<LearnScreen />} />
+        <Route path="/learn/lesson/:id" element={<LessonScreen />} />
         <Route path="/you" element={<TabPlaceholder title="You" />} />
         <Route path="/play" element={<BotPicker />} />
         <Route path="/play/game" element={<PlayScreen />} />
