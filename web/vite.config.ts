@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'ChessC',
         short_name: 'ChessC',
         description: 'Your chess coach: review your games, train on your own mistakes.',
-        theme_color: '#1C1C1E',
-        background_color: '#1C1C1E',
+        theme_color: '#131516',
+        background_color: '#131516',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -28,6 +28,15 @@ export default defineConfig({
         // The Stockfish WASM (~7.3 MB) must be precached so the coach works offline.
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,webp,png,ico,wasm,json}'],
+        // Alternative piece sets, character sets and board looks load on first use instead.
+        globIgnores: ['assets/pieces/{glass,marble,metal,wood}/**', 'assets/characters/**', 'assets/boards/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /^\/assets\/(pieces|characters|boards)\//.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'art', expiration: { maxEntries: 200 } },
+          },
+        ],
         navigateFallback: '/index.html',
       },
     }),
