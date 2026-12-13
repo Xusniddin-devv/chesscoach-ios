@@ -7,6 +7,7 @@ import { resolveLaunchRoute } from './purchases/LaunchRoute'
 import { usePurchases } from './purchases/store'
 import { OnboardingScreen } from './features/onboarding/OnboardingScreen'
 import { PaywallScreen } from './features/paywall/PaywallScreen'
+import { ProPage } from './features/paywall/ProPage'
 import { FreeplayScreen } from './features/freeplay/FreeplayScreen'
 import { GuessScreen } from './features/guess/GuessScreen'
 import { LearnScreen } from './features/learn/LearnScreen'
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/you" element={<ProfileScreen />} />
           <Route path="/you/settings" element={<SettingsScreen />} />
           <Route path="/you/settings/language" element={<LanguageScreen />} />
+          <Route path="/you/settings/pro" element={<ProPage />} />
           <Route path="/you/settings/licenses" element={<LicensesScreen />} />
           <Route path="/you/settings/licenses/:id" element={<LicenseTextScreen />} />
           <Route path="/play" element={<BotPicker />} />

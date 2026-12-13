@@ -4,9 +4,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import pkg from '../../../package.json'
+import { LEGAL } from '../../purchases/config'
 import { backgroundAnalysis } from '../../data/backgroundAnalysis'
 import { getProfile, resetAll, saveProfile, type BoardWording, type ProfileRow } from '../../data/db'
-import { readPref, usePref, writePref } from '../../data/prefsStore'
+import { usePref, writePref } from '../../data/prefsStore'
 import { useIsPro } from '../../data/player'
 import { notifyDataChanged } from '../../data/training'
 import { getLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage, t, type Language } from '../../i18n'
@@ -15,6 +16,7 @@ import { useLanguage } from '../../ui/observable'
 import { useUpgrade } from '../../ui/ProGate'
 import { BoardLookPicker } from './BoardLookPicker'
 import { NavHeader, SettingsGroup, SettingsLink, SettingsRow, SettingsToggle } from './SettingsRows'
+import { LostAccessRow, SupportIdRow } from './SupportRows'
 import p from '../../ui/page.module.css'
 import s from './Settings.module.css'
 
@@ -23,17 +25,6 @@ export const APP_VERSION: string = pkg.version
 
 function platformTitle(platform: string): string {
   return platform === 'lichess' ? 'Lichess' : 'chess.com'
-}
-
-/** The anonymous purchase id support asks for; made once and kept (Settings › Support ID). */
-function supportId(): string {
-  let id = readPref('rc.appUserId')
-  if (!id) {
-    const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
-    id = `$RCAnonymousID:${hex}`
-    void writePref('rc.appUserId', id)
-  }
-  return id
 }
 
 export function SettingsScreen() {
@@ -50,8 +41,6 @@ export function SettingsScreen() {
   const [profile, setProfile] = useState<ProfileRow>()
   const [confirm, setConfirm] = useState<'unlink' | 'reset'>()
   const [resetFailed, setResetFailed] = useState(false)
-  const [copied, setCopied] = useState(false)
-  const [id] = useState(supportId)
 
   useEffect(() => {
     void getProfile().then(setProfile)
@@ -78,12 +67,6 @@ export function SettingsScreen() {
     } catch {
       setResetFailed(true)
     }
-  }
-
-  const copySupportId = () => {
-    void navigator.clipboard?.writeText(id).catch(() => {})
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
   }
 
   const importTitle = linked ? t('Change account') : t('Import games')
@@ -144,17 +127,25 @@ export function SettingsScreen() {
         </SettingsGroup>
 
         <SettingsGroup title={t('Coach Pro')}>
-          {isPro ? <SettingsLink title={t('Coach Pro')} value={t('Active')} kind="action" /> : <SettingsLink title={t('Get Coach Pro')} color="var(--color-accent)" onClick={() => upgrade()} />}
+          {isPro ? (
+            <SettingsLink title={t('Coach Pro')} value={t('Active')} onClick={() => navigate('/you/settings/pro')} testId="pro-row" />
+          ) : (
+            <SettingsLink title={t('Get Coach Pro')} color="var(--color-accent)" onClick={() => upgrade()} testId="get-pro" />
+          )}
         </SettingsGroup>
 
-        <SettingsGroup title={t('About')} footer={t('Chess Coach is free software (GPLv3). Powered by Stockfish.')}>
+        <SettingsGroup title={t('About')} footer={`${t('Support uses your Support ID to restore Coach Pro in a new browser.')} ${t('Chess Coach is free software (GPLv3). Powered by Stockfish.')}`}>
           <SettingsLink title={t('Language')} value={LANGUAGE_NAMES[getLanguage()]} onClick={() => navigate('/you/settings/language')} testId="language" />
           <SettingsLink title={t('Licenses')} onClick={() => navigate('/you/settings/licenses')} testId="licenses" />
           <SettingsLink title={t('Source code')} kind="external" href={SOURCE_URL} />
+          <SettingsLink title={t('Terms')} kind="external" href={LEGAL.terms} testId="terms" />
+          <SettingsLink title={t('Privacy')} kind="external" href={LEGAL.privacy} />
+          <SettingsLink title={t('Refunds')} kind="external" href={LEGAL.refunds} />
           <SettingsRow title={t('Version')}>
             <span className={`${s.value} ${s.mono}`}>{APP_VERSION}</span>
           </SettingsRow>
-          <SettingsLink title={t('Support ID')} value={copied ? t('Copied') : id.slice(-8)} kind="action" onClick={copySupportId} />
+          <SupportIdRow />
+          <LostAccessRow />
         </SettingsGroup>
 
         <SettingsGroup footer={resetFailed ? t("Couldn't delete everything. Try again.") : undefined}>

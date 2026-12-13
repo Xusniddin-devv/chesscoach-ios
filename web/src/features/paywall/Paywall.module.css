@@ -218,6 +218,9 @@
   border-radius: var(--radius-large);
   background: var(--color-surface);
 }
+.wide {
+  max-width: none;
+}
 .iphoneButton {
   display: block;
   width: 100%;

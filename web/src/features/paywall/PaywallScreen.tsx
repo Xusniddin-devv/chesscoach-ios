@@ -215,9 +215,9 @@ function Unlocked({ celebrate, redeemUrl }: { celebrate: boolean; redeemUrl?: st
 }
 
 /** RevenueCat's redemption link opens the iOS app (scheme `rc-ac54c07f96`) and moves Pro there. */
-export function IPhoneUnlock({ redeemUrl }: { redeemUrl: string }) {
+export function IPhoneUnlock({ redeemUrl, wide = false }: { redeemUrl: string; wide?: boolean }) {
   return (
-    <div className={s.iphone} data-testid="iphone-unlock">
+    <div className={`${s.iphone} ${wide ? s.wide : ''}`} data-testid="iphone-unlock">
       <a className={s.iphoneButton} href={redeemUrl}>
         {t('Also unlock on iPhone')}
       </a>

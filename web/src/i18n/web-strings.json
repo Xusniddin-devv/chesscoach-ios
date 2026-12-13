@@ -59,5 +59,29 @@
     "ru": "Приложение для iPhone",
     "es": "Descargar la app para iPhone",
     "hi": "iPhone ऐप लो"
+  },
+  "Support uses your Support ID to restore Coach Pro in a new browser.": {
+    "uz": "Yordam xizmati Coach Pro’ni yangi brauzerda tiklash uchun Support ID’dan foydalanadi.",
+    "ru": "По Support ID поддержка восстановит Coach Pro в новом браузере.",
+    "es": "Soporte usa tu Support ID para restaurar Coach Pro en otro navegador.",
+    "hi": "नए ब्राउज़र में Coach Pro वापस लाने के लिए सपोर्ट तुम्हारी Support ID इस्तेमाल करता है।"
+  },
+  "Lost access?": {
+    "uz": "Kirish yoʻqoldimi?",
+    "ru": "Пропал доступ?",
+    "es": "¿Perdiste el acceso?",
+    "hi": "एक्सेस खो गया?"
+  },
+  "Email support": {
+    "uz": "Yordamga yozish",
+    "ru": "Написать в поддержку",
+    "es": "Escribir a soporte",
+    "hi": "सपोर्ट को ईमेल करो"
+  },
+  "Contact support": {
+    "uz": "Yordamga murojaat",
+    "ru": "Связаться с поддержкой",
+    "es": "Contactar con soporte",
+    "hi": "सपोर्ट से संपर्क करो"
   }
 }
