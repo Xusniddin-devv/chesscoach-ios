@@ -5,6 +5,8 @@ import { GuessScreen } from './features/guess/GuessScreen'
 import { HomePlaceholder, TabPlaceholder } from './features/home/HomePlaceholder'
 import { BotPicker } from './features/play/BotPicker'
 import { PlayScreen } from './features/play/PlayScreen'
+import { PuzzleSessionScreen } from './features/puzzles/PuzzleSessionScreen'
+import { PuzzlesScreen } from './features/puzzles/PuzzlesScreen'
 import { ReviewScreen } from './features/review/ReviewScreen'
 
 export default function App() {
@@ -12,7 +14,8 @@ export default function App() {
     <Shell>
       <Routes>
         <Route path="/" element={<HomePlaceholder />} />
-        <Route path="/puzzles" element={<TabPlaceholder title="Puzzles" />} />
+        <Route path="/puzzles" element={<PuzzlesScreen />} />
+        <Route path="/puzzles/session" element={<PuzzleSessionScreen />} />
         <Route path="/learn" element={<TabPlaceholder title="Learn" />} />
         <Route path="/you" element={<TabPlaceholder title="You" />} />
         <Route path="/play" element={<BotPicker />} />

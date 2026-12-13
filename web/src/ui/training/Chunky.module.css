@@ -1,0 +1,55 @@
+.button {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0 0 var(--d);
+  width: 100%;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  display: block;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+.button::before {
+  content: '';
+  position: absolute;
+  inset: var(--d) 0 0;
+  border-radius: var(--r);
+  background: var(--edge);
+}
+.face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--h);
+  padding: 0 var(--space-sm);
+  border-radius: var(--r);
+  background: var(--face);
+  color: var(--label);
+  font-size: 17px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 120ms ease-out;
+}
+.button:active:not(:disabled) .face {
+  transform: translateY(var(--d));
+}
+.button:disabled {
+  cursor: default;
+}
+.button:disabled::before {
+  background: var(--color-surface);
+}
+.button:disabled .face {
+  background: var(--color-surface2);
+  color: rgb(236 238 238 / 0.42);
+}
+.icon {
+  width: 56px;
+  flex: none;
+}

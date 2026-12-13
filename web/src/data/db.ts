@@ -254,8 +254,10 @@ export interface Prefs {
   /** PieceCharacters raw value = folder under /assets/characters/. */
   'pref.characterSet': 'family' | 'heroes'
   hasOnboarded: boolean
-  /** Puzzle rating (Elo). */
-  'puzzles.elo': number
+  /** Puzzle rating (Elo from first outcomes); undefined until the first rated puzzle. */
+  'puzzles.elo': number | undefined
+  /** The practice level (Puzzles tab ruler, seeded by onboarding); undefined = the default. */
+  'puzzles.rating': number | undefined
   /** RevenueCat anonymous app user id. */
   'rc.appUserId': string
 }
@@ -271,7 +273,8 @@ export const PREF_DEFAULTS: Prefs = {
   'pref.characterPieces': true,
   'pref.characterSet': 'family',
   hasOnboarded: false,
-  'puzzles.elo': 800,
+  'puzzles.elo': undefined,
+  'puzzles.rating': undefined,
   'rc.appUserId': '',
 }
 

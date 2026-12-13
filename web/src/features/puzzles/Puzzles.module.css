@@ -1,0 +1,199 @@
+.coach {
+  padding: var(--space-xs) 0 var(--space-m);
+}
+.para {
+  margin: 0;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.monoDigits {
+  font-variant-numeric: tabular-nums;
+}
+.flex {
+  flex: 1;
+}
+
+/* Daily puzzle hero */
+.daily {
+  display: flex;
+  gap: var(--space-m);
+  height: 164px;
+  width: 100%;
+  margin-top: var(--space-s);
+}
+.dailyText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dailyTitle {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+.solveIt {
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.solvedToday {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+
+/* Own mistakes filmstrip */
+.filmstrip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  margin: 0 -20px;
+  padding: 0 20px;
+  scrollbar-width: none;
+}
+.filmstrip::-webkit-scrollbar {
+  display: none;
+}
+.film {
+  flex: none;
+}
+
+/* Practice ruler */
+.ruler {
+  position: relative;
+  margin-top: var(--space-s);
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+  outline: none;
+}
+.ruler:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.bars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-end;
+}
+.barCell {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 100%;
+}
+.bar {
+  border-radius: 99px;
+  background: var(--color-surface2);
+}
+.handle {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+.handleValue {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 22px;
+}
+.handleLine {
+  width: 2px;
+  background: var(--color-accent);
+}
+
+/* Theme rows */
+.themes {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-sm);
+}
+.themeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px 0;
+  width: 100%;
+}
+.token {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 48px;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-surface2);
+  box-shadow: 0 4px 0 #0e1011;
+  color: var(--color-text);
+}
+.themeText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.themeTitle {
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+}
+.themeDetail {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ticks {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.tickRow {
+  display: flex;
+  gap: 2px;
+}
+.tick {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--color-surface2);
+}
+.tickCount {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.limit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+  padding: var(--space-l) 0;
+}

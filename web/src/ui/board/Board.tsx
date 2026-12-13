@@ -35,8 +35,8 @@ export interface BoardProps {
   /** Side length in CSS px. */
   size: number
   lastMove?: { from: Square; to: Square }
-  /** Destination tints by move class (drawn at 45 %). */
-  squareTint?: Partial<Record<Square, MoveClass>>
+  /** Destination tints by move class, or any CSS colour (drawn at 45 %). */
+  squareTint?: Partial<Record<Square, MoveClass | `var(${string})` | `#${string}`>>
   badges?: Partial<Record<Square, MoveClass>>
   arrows?: BoardArrow[]
   /** UCI (with a promotion suffix once the picker is answered); true when accepted. */
@@ -280,7 +280,7 @@ export function Board(props: BoardProps) {
   }
   for (const [sq, cls] of Object.entries(squareTint ?? {})) {
     if (!cls) continue
-    marks.push(<span key={`t${sq}`} className={s.tint} style={{ ...boxStyle(sq, orientation), background: moveClassColor(cls), opacity: TINT_OPACITY }} />)
+    marks.push(<span key={`t${sq}`} className={s.tint} style={{ ...boxStyle(sq, orientation), background: cls.startsWith('var(') || cls.startsWith('#') ? cls : moveClassColor(cls as MoveClass), opacity: TINT_OPACITY }} />)
   }
   const hints = interaction.current.targets.map((sq) => (
     <span key={`d${sq}`} className={occupied.has(sq) ? s.captureHint : s.moveHint} style={boxStyle(sq, orientation)} />
