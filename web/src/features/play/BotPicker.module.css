@@ -1,0 +1,123 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.ladder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-m) var(--space-m);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-large);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms;
+}
+.rowSelected {
+  background: var(--color-surface);
+}
+.row[aria-disabled='true'] {
+  cursor: default;
+}
+.figure {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+.rail {
+  position: absolute;
+  left: 25px;
+  width: 2px;
+}
+.figure > span:nth-child(3) {
+  position: relative;
+}
+.locked {
+  filter: saturate(0);
+  opacity: 0.35;
+}
+.ring {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--color-accent);
+  border-radius: 17px;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.nameLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-s);
+}
+.name {
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-headline-weight);
+}
+.elo {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.next {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.blurb {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.setup {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-m) calc(var(--space-s) + env(safe-area-inset-bottom));
+  background: var(--color-background);
+  box-shadow: 0 -1px 0 var(--color-surface2);
+}
+.settingRow {
+  display: flex;
+  align-items: center;
+  margin-top: var(--space-xs);
+}
+.settingLabel {
+  width: 72px;
+  flex: none;
+  font-size: 15px;
+}
+.explanation {
+  margin: 0 0 var(--space-xs) 72px;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.play {
+  margin-top: var(--space-sm);
+}
