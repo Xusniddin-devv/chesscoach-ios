@@ -5,7 +5,7 @@
 // FEN parity with ChessKit: after a double pawn push ChessKit always writes the skipped square
 // as the en-passant field (chess.js only writes it when a capture is possible). `apply` rewrites
 // the field so FENs, cache keys and repetition keys match the iOS app byte for byte.
-import { Chess, type Move as CjsMove, type Square as CjsSquare } from 'chess.js'
+import { Chess, type Move as CjsMove } from 'chess.js'
 
 export type Color = 'w' | 'b'
 export type PieceKind = 'p' | 'n' | 'b' | 'r' | 'q' | 'k'
@@ -290,23 +290,23 @@ export const Rules: RulesApi = {
     if (!position) return undefined
     const mover = position.piece(from)
     if (!mover || mover.color !== position.sideToMove) return undefined
-    const chess = chessFor(fen)
-    if (!chess) return undefined
-    const candidates = chess.moves({ square: from as CjsSquare, verbose: true }).filter((m) => m.to === to)
-    if (candidates.length === 0) return undefined
-    const isPromotion = candidates.some((m) => m.promotion !== undefined)
     // Promotion without a suffix is not a valid UCI move, nor a suffix on a non-promotion.
+    const lastRank = mover.color === 'w' ? '8' : '1'
+    const isPromotion = mover.kind === 'p' && to[1] === lastRank
     if (isPromotion !== (promotion !== undefined)) return undefined
-    const move = candidates.find((m) => m.promotion === promotion)
-    if (!move) return undefined
-    chess.move(move)
-    return {
-      fenAfter: chessKitFen(chess.fen(), move),
-      san: move.san,
-      isCapture: move.isCapture() || move.isEnPassant(),
-      isEnPassant: move.isEnPassant(),
-      isCastle: move.isKingsideCastle() || move.isQueensideCastle(),
-      promotion,
+    try {
+      const chess = new Chess(fen, { skipValidation: true })
+      const move = chess.move({ from, to, promotion })
+      return {
+        fenAfter: chessKitFen(chess.fen(), move),
+        san: move.san,
+        isCapture: move.isCapture() || move.isEnPassant(),
+        isEnPassant: move.isEnPassant(),
+        isCastle: move.isKingsideCastle() || move.isQueensideCastle(),
+        promotion,
+      }
+    } catch {
+      return undefined // not legal here
     }
   },
 
