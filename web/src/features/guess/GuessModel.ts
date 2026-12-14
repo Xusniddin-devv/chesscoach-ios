@@ -30,6 +30,9 @@ export class GuessModel extends Observable {
   readonly opponentName: string
   readonly userAvatar: string
   readonly opponentAvatar: string | undefined
+  /** Pro games: both players by name (no "you"), their photos, and the opening skipped. */
+  readonly names: Record<Color, string> | undefined
+  readonly avatars: Partial<Record<Color, string>> | undefined
   phase: GuessPhase = { kind: 'choosing' }
   side: Color
   orientation: Color
@@ -40,7 +43,17 @@ export class GuessModel extends Observable {
   private abort: AbortController | undefined
   private positionCache: { ply: number; fen: string; tracker: PieceTracker } | undefined
 
-  constructor(o: { snapshot: GameSnapshot; analysis: GameAnalysis; opponentName: string; userAvatar: string; opponentAvatar?: string; engine: ChessEngine }) {
+  constructor(o: {
+    snapshot: GameSnapshot
+    analysis: GameAnalysis
+    opponentName: string
+    userAvatar: string
+    opponentAvatar?: string
+    engine: ChessEngine
+    names?: Record<Color, string>
+    avatars?: Partial<Record<Color, string>>
+    side?: Color
+  }) {
     super()
     this.snapshot = o.snapshot
     this.analysis = o.analysis
@@ -48,13 +61,26 @@ export class GuessModel extends Observable {
     this.userAvatar = o.userAvatar
     this.opponentAvatar = o.opponentAvatar
     this.engine = o.engine
-    this.side = o.snapshot.userColor
-    this.orientation = o.snapshot.userColor
+    this.names = o.names
+    this.avatars = o.avatars
+    this.side = o.side ?? o.snapshot.userColor
+    this.orientation = this.side
+  }
+
+  /** A pro game: both sides are named players. */
+  get isPro(): boolean {
+    return this.names !== undefined
+  }
+
+  /** Guessing your own moves (never in a pro game). */
+  get guessingSelf(): boolean {
+    return !this.isPro && this.side === this.snapshot.userColor
   }
 
   plies(color: Color): number[] {
     return this.analysis.verdicts
-      .filter((v) => v.mover === color && v.ply <= this.snapshot.moves.length)
+      // Pro games start after the opening book: the guesses are the player's own ideas.
+      .filter((v) => v.mover === color && v.ply <= this.snapshot.moves.length && !(this.isPro && v.classification === 'book'))
       .map((v) => v.ply)
       .sort((a, b) => a - b)
   }
@@ -72,6 +98,7 @@ export class GuessModel extends Observable {
   }
 
   name(color: Color): string {
+    if (this.names) return this.names[color]
     return color === this.snapshot.userColor ? t('You') : this.opponentName
   }
 
@@ -245,7 +272,7 @@ export class GuessModel extends Observable {
         return t('Pick a side to guess')
       case 'guessing': {
         const n = Math.floor((this.ply + 1) / 2)
-        return this.side === this.snapshot.userColor ? t('Move %lld · what would you play?', n) : t('Move %lld · what would %@ play?', n, this.opponentName)
+        return this.guessingSelf ? t('Move %lld · what would you play?', n) : t('Move %lld · what would %@ play?', n, this.name(this.side))
       }
       case 'grading':
         return t('Checking %@…', p.san)
@@ -278,6 +305,7 @@ export class GuessModel extends Observable {
   bar(color: Color): PlayerBarModel {
     const tr = tray(color, this.displayedFen)
     const isUser = color === this.snapshot.userColor
-    return { name: this.name(color), avatar: isUser ? this.userAvatar : this.opponentAvatar, captured: tr.captured, materialLead: tr.lead }
+    const avatar = this.avatars ? this.avatars[color] : isUser ? this.userAvatar : this.opponentAvatar
+    return { name: this.name(color), avatar, captured: tr.captured, materialLead: tr.lead }
   }
 }

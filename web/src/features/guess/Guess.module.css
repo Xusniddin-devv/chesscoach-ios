@@ -183,3 +183,29 @@
     transform: translateY(30px);
   }
 }
+
+/* Pro games: the coach reading the game first, and the free player's daily limit. */
+.readingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.lockedCard {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-m);
+  padding: var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.lockedWords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  flex: 1;
+}
+.lockedText {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: 1.35;
+}

@@ -4,6 +4,9 @@
 // to the game inside a branch) · Guess · Best · ‹ › · flip. Moves played on the board try a line.
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { ProGuessAllowance } from '../../pro/daily'
+import { refreshProGame } from '../../pro/openGame'
+import { useUpgrade } from '../../ui/ProGate'
 import type { Verdict } from '../../core/analysis/Classifier'
 import { getGame } from '../../data/db'
 import { loadPlayerContext, outcomeOf, useIsPro, wordingFor } from '../../data/player'
@@ -24,6 +27,9 @@ import { ReviewModel } from './ReviewModel'
 import { ReviewMoveList } from './ReviewMoveList'
 import s from './Review.module.css'
 
+/** How often a live pro game asks the broadcast for new moves. */
+const LIVE_REFRESH_MS = 30_000
+
 export function ReviewScreen() {
   const { id } = useParams()
   const [model, setModel] = useState<ReviewModel>()
@@ -39,9 +45,26 @@ export function ReviewScreen() {
         setMissing(true)
         return
       }
-      m = new ReviewModel(snapshot, getEngine(), wordingFor(player.trainingRating), tierAvatar(player.tier))
+      const wording = wordingFor(player.trainingRating)
+      const avatar = tierAvatar(player.tier)
+      m = new ReviewModel(snapshot, getEngine(), wording, avatar)
       setModel(m)
-      void m.start()
+      // A live pro game is read by the coach once it ends; until then it follows the broadcast.
+      if (!m.isLive) void m.start()
+      while (live && m.isLive) {
+        await new Promise((r) => setTimeout(r, LIVE_REFRESH_MS))
+        if (!live) return
+        const next = await refreshProGame(m.snapshot)
+        if (!live || !next) continue
+        const old: ReviewModel = m
+        const atEnd = old.selectedPly >= old.snapshot.moves.length && !old.isInBranch
+        m = new ReviewModel(next, getEngine(), wording, avatar)
+        m.orientation = old.orientation
+        m.select(atEnd ? next.moves.length : old.selectedPly)
+        old.cancel()
+        setModel(m)
+        if (!m.isLive) void m.start()
+      }
     })()
     return () => {
       live = false
@@ -64,6 +87,7 @@ function ReviewView({ model }: { model: ReviewModel }) {
   useObserved(model)
   const navigate = useNavigate()
   const full = useIsPro()
+  const upgradeGuess = useUpgrade('guessTheMove')
   const [showingMoves, setShowingMoves] = useState(false)
   const snapshot = model.snapshot
   const user = snapshot.userColor
@@ -81,8 +105,14 @@ function ReviewView({ model }: { model: ReviewModel }) {
 
   const mine = model.accuracy(user)
   const theirs = model.accuracy(other)
-  const subtitle =
-    mine !== undefined && theirs !== undefined
+  const pro = model.isPro ? snapshot.pro : undefined
+  const subtitle = pro
+    ? model.analysis
+      ? `${model.nameOf('w')} ${oneDecimal(model.accuracy('w') ?? 0)} · ${model.nameOf('b')} ${oneDecimal(model.accuracy('b') ?? 0)}`
+      : model.isLive
+        ? t('Live · %@', pro.round ?? pro.event)
+        : pro.event
+    : mine !== undefined && theirs !== undefined
       ? t('You %@ · %@ %@', oneDecimal(mine), model.botName, oneDecimal(theirs))
       : (model.openingName ?? snapshot.date.toLocaleDateString(getLanguage(), { dateStyle: 'medium' }))
 
@@ -93,11 +123,24 @@ function ReviewView({ model }: { model: ReviewModel }) {
   const resultWord = outcome === 'win' ? t('Won') : outcome === 'loss' ? t('Lost') : outcome === 'draw' ? t('Drawn') : t('Unfinished')
   const infoRows: InfoRow[] = model.openingName ? [{ label: t('Opening'), value: model.openingName }] : []
   const accuracyRows: InfoRow[] = []
-  if (mine !== undefined) accuracyRows.push({ label: t('You'), value: oneDecimal(mine) })
-  if (theirs !== undefined) accuracyRows.push({ label: model.botName, value: oneDecimal(theirs) })
+  if (pro) {
+    for (const c of ['w', 'b'] as const) {
+      const a = model.accuracy(c)
+      if (a !== undefined) accuracyRows.push({ label: model.nameOf(c), value: oneDecimal(a) })
+    }
+  } else {
+    if (mine !== undefined) accuracyRows.push({ label: t('You'), value: oneDecimal(mine) })
+    if (theirs !== undefined) accuracyRows.push({ label: model.botName, value: oneDecimal(theirs) })
+  }
   const opponent = model.opponentBar
+  const proResult = snapshot.result === '1/2-1/2' ? '½-½' : snapshot.result === '*' ? t('Live') : snapshot.result
+  const openGuess = () => {
+    if (model.isPro && !ProGuessAllowance.canGuess(snapshot.id, full)) return upgradeGuess()
+    navigate(`/review/${snapshot.id}/guess`)
+  }
 
   let accessory: StatusAccessory | undefined
+  const liveWaiting = model.isLive && !model.analysis && !model.isAnalysing
   if (model.analysisProgress !== undefined) accessory = { kind: 'progress', fraction: model.analysisProgress }
   else if (model.analysisFailed) accessory = { kind: 'action', title: t('Retry'), run: () => void model.start() }
   else if (model.isInBranch && model.grader.hasError) accessory = { kind: 'action', title: t('Retry'), run: () => model.grader.retry() }
@@ -110,8 +153,19 @@ function ReviewView({ model }: { model: ReviewModel }) {
   return (
     <>
       <GameBoardScaffold
-        header={<NavHeader title={wide ? t('Review') : t('vs %@', model.botName)} subtitle={wide ? undefined : subtitle} />}
+        header={<NavHeader title={wide ? t('Review') : pro ? `${model.nameOf('w')} – ${model.nameOf('b')}` : t('vs %@', model.botName)} subtitle={wide ? undefined : subtitle} />}
         info={
+          pro ? (
+            <InfoCard
+              art={opponent.avatar ? { src: opponent.avatar } : { icon: 'piece-king' }}
+              label={pro.event}
+              title={`${model.nameOf('w')} – ${model.nameOf('b')}`}
+              meta={`${proResult} · ${pro.round ? `${pro.round} · ` : ''}${date}`}
+              rows={infoRows}
+              group={{ title: t('Accuracy'), rows: accuracyRows }}
+              testId="game-info"
+            />
+          ) : (
           <InfoCard
             art={{ src: opponent.avatar ?? tierAvatar('pawn') }}
             title={model.botName}
@@ -122,6 +176,7 @@ function ReviewView({ model }: { model: ReviewModel }) {
             group={{ title: t('Accuracy'), rows: accuracyRows }}
             testId="game-info"
           />
+          )
         }
         moves={strip}
         startFen={snapshot.startFen}
@@ -129,7 +184,7 @@ function ReviewView({ model }: { model: ReviewModel }) {
         onSelectPly={(ply) => model.select(ply ?? 0)}
         top={model.opponentBar}
         bottom={model.userBar}
-        status={model.statusText}
+        status={liveWaiting && model.selectedPly === snapshot.moves.length ? t('Live · the coach reads the game when it ends') : model.statusText}
         statusAccessory={accessory}
         cardPlacement="aboveBar"
         board={(side) => (
@@ -159,7 +214,7 @@ function ReviewView({ model }: { model: ReviewModel }) {
             <GameAction
               title={t('Guess')}
               icon="guess"
-              onClick={() => navigate(`/review/${snapshot.id}/guess`)}
+              onClick={openGuess}
               disabled={!model.analysis || snapshot.moves.length === 0}
               testId="action-guess"
             />
@@ -208,12 +263,13 @@ function ExplanationCard({ verdict, text }: { verdict: Verdict; text: string }) 
 
 /** Free users' card: the grades, comments, best moves and tried lines are Pro. */
 function LockedReviewCard() {
+  const upgrade = useUpgrade('fullReview')
   return (
     <div className={s.card}>
       <CoachAvatar pose="neutral" size={44} className={s.cardAvatar} />
       <div className={s.cardWords}>
         <span className={s.lockedText}>{t('I graded every move of this game. Seeing the grades, the better moves and why is part of Pro.')}</span>
-        <button type="button" className={s.upgrade}>
+        <button type="button" className={s.upgrade} onClick={upgrade} data-testid="unlock-review">
           {t('Unlock full review')}
         </button>
       </div>

@@ -1,8 +1,16 @@
 // Port of App/Features/Guess/GuessView.swift: "Guess the move" on the shared board scaffold. A card
 // in place of the action bar picks the side, then reveals each guess; the bar while guessing:
 // End · Skip · Flip. When every move is guessed, the score.
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { PieceTracker } from '../../core/display/PieceTracker'
+import { isProGame, type GameSnapshot } from '../../core/persistence/GameSnapshot'
+import { shortName } from '../../pro/broadcast'
+import { ProGuessAllowance } from '../../pro/daily'
+import { usePurchases } from '../../purchases/store'
+import { CoachAvatar } from '../../ui/Coach'
+import { useUpgrade } from '../../ui/ProGate'
+import { ReviewModel } from '../review/ReviewModel'
 import { GAME_ANALYSIS_CURRENT_VERSION, isFullAnalysis } from '../../core/analysis/GameAnalysis'
 import { GuessScoring, type GuessResult } from '../../core/analysis/GuessScoring'
 import type { MoveClass } from '../../core/analysis/MoveClass'
@@ -10,7 +18,7 @@ import { moveClassLabel } from '../../core/analysis/MoveClass'
 import { Bot } from '../../core/play/Bots'
 import type { Color } from '../../core/rules/Rules'
 import { getGame } from '../../data/db'
-import { loadPlayerContext } from '../../data/player'
+import { loadPlayerContext, wordingFor } from '../../data/player'
 import { getEngine } from '../../engine/StockfishEngine'
 import { t } from '../../i18n'
 import { Board } from '../../ui/board/Board'
@@ -23,22 +31,64 @@ import { InfoCard } from '../shared/InfoCard'
 import { GuessModel } from './GuessModel'
 import s from './Guess.module.css'
 
+type Loading =
+  | { kind: 'loading' }
+  /** A pro game without analysis: the coach reads it first. */
+  | { kind: 'reading'; snapshot: GameSnapshot; done: number; total: number }
+  | { kind: 'locked' }
+  | { kind: 'failed'; snapshot: GameSnapshot; retry: () => void }
+
 export function GuessScreen() {
   const { id } = useParams()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
+  const store = usePurchases()
+  const isPro = useRef(store.isPro)
+  isPro.current = store.isPro
   const [model, setModel] = useState<GuessModel>()
+  const [loading, setLoading] = useState<Loading>({ kind: 'loading' })
+  const [attempt, setAttempt] = useState(0)
+  const sideParam = params.get('side')
+  const presetSide: Color | undefined = sideParam === 'w' || sideParam === 'b' ? sideParam : undefined
 
   useEffect(() => {
     let live = true
     let m: GuessModel | undefined
+    let reader: ReviewModel | undefined
     void (async () => {
-      const [snapshot, player] = await Promise.all([id ? getGame(id) : undefined, loadPlayerContext()])
+      const [stored, player] = await Promise.all([id ? getGame(id) : undefined, loadPlayerContext()])
       if (!live) return
-      const analysis = snapshot?.analysis
-      if (!snapshot || !analysis || analysis.version !== GAME_ANALYSIS_CURRENT_VERSION || !isFullAnalysis(analysis)) {
+      let snapshot = stored
+      const valid = (a: GameSnapshot['analysis']) => a !== undefined && a.version === GAME_ANALYSIS_CURRENT_VERSION && isFullAnalysis(a)
+      let analysis = valid(snapshot?.analysis) ? snapshot?.analysis : undefined
+      const pro = snapshot && isProGame(snapshot) ? snapshot.pro : undefined
+      if (!snapshot || (!analysis && !pro) || (pro && snapshot.moves.length === 0)) {
         navigate(`/review/${id}`, { replace: true })
         return
       }
+      if (pro && !ProGuessAllowance.canGuess(snapshot.id, isPro.current)) {
+        setLoading({ kind: 'locked' })
+        return
+      }
+      if (!analysis) {
+        // The coach reads the GM's game first (stored with it, as Review does).
+        const r = new ReviewModel(snapshot, getEngine(), wordingFor(player.trainingRating), tierAvatar(player.tier))
+        reader = r
+        const first = snapshot
+        const update = () => live && setLoading({ kind: 'reading', snapshot: first, done: r.analysedPositions, total: Math.max(r.totalPositions, first.moves.length + 1) })
+        const unsubscribe = r.subscribe(update)
+        update()
+        await r.start()
+        unsubscribe()
+        if (!live) return
+        if (!r.analysis) {
+          setLoading({ kind: 'failed', snapshot: first, retry: () => setAttempt((n) => n + 1) })
+          return
+        }
+        snapshot = r.snapshot
+        analysis = r.analysis
+      }
+      if (!analysis) return
       const bot = Bot.all.find((b) => b.id === snapshot.botId)
       m = new GuessModel({
         snapshot,
@@ -47,31 +97,91 @@ export function GuessScreen() {
         userAvatar: tierAvatar(player.tier),
         opponentAvatar: bot ? `/assets/bots/${bot.id}.webp` : undefined,
         engine: getEngine(),
+        names: pro ? { w: shortName(pro.white.name), b: shortName(pro.black.name) } : undefined,
+        avatars: pro ? { w: pro.white.photo, b: pro.black.photo } : undefined,
+        side: presetSide,
       })
+      if (pro) void ProGuessAllowance.record(snapshot.id)
       setModel(m)
     })()
     return () => {
       live = false
       m?.cancel()
+      reader?.cancel()
     }
-  }, [id, navigate])
+  }, [id, navigate, presetSide, attempt])
 
-  if (!model) return <div className={s.blank} />
-  return <GuessView model={model} onDone={() => navigate(-1)} />
+  if (model) return <GuessView model={model} preset={presetSide !== undefined} onDone={() => navigate(-1)} />
+  if (loading.kind === 'locked') return <GuessLocked />
+  if (loading.kind === 'reading' || loading.kind === 'failed') return <GuessReading loading={loading} />
+  return <div className={s.blank} />
 }
 
-function GuessView({ model, onDone }: { model: GuessModel; onDone: () => void }) {
+/** Free players' second pro game of the day: one line and the upgrade. */
+function GuessLocked() {
+  const upgrade = useUpgrade('guessTheMove')
+  return (
+    <div className={s.scorePage} data-testid="guess-locked">
+      <NavHeader title={t('Guess the move')} />
+      <div className={s.score}>
+        <div className={s.lockedCard}>
+          <CoachAvatar pose="pleased" size={72} />
+          <div className={s.lockedWords}>
+            <p className={s.lockedText}>{t("You guessed today's pro game. Every game, any day, comes with Coach Pro.")}</p>
+            <PrimaryButton title={t('Get Coach Pro')} onClick={upgrade} testId="guess-upgrade" />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** The coach reads the game before the guessing starts: the start position and a progress line. */
+function GuessReading({ loading }: { loading: Extract<Loading, { kind: 'reading' } | { kind: 'failed' }> }) {
+  const snapshot = loading.snapshot
+  const pro = snapshot.pro
+  const bar = (c: Color) => ({ name: pro ? shortName(c === 'w' ? pro.white.name : pro.black.name) : '', avatar: pro ? (c === 'w' ? pro.white.photo : pro.black.photo) : undefined, captured: [], materialLead: 0 })
+  const side = snapshot.userColor
+  const other: Color = side === 'w' ? 'b' : 'w'
+  return (
+    <GameBoardScaffold
+      header={<NavHeader title={t('Guess the move')} subtitle={pro?.event} />}
+      moves={[]}
+      startFen={snapshot.startFen}
+      currentPly={undefined}
+      onSelectPly={() => {}}
+      top={bar(other)}
+      bottom={bar(side)}
+      status={loading.kind === 'reading' ? t('Reading the game · %lld / %lld', loading.done, loading.total) : t('Analysis stopped')}
+      statusAccessory={loading.kind === 'reading' ? { kind: 'progress', fraction: loading.done / Math.max(1, loading.total) } : { kind: 'action', title: t('Retry'), run: loading.retry }}
+      board={(px) => <Board tracker={PieceTracker.fromFen(snapshot.startFen)} fen={snapshot.startFen} orientation={side} interactive={false} size={px} onMove={() => false} />}
+      actions={<GameAction title={t('Flip')} icon="flip" onClick={() => {}} disabled />}
+      card={
+        <div className={s.card} data-testid="guess-reading">
+          <div className={s.readingRow}>
+            <CoachAvatar pose="neutral" size={44} />
+            <span className={s.cardText}>{t('I read every move first. Then you guess.')}</span>
+          </div>
+        </div>
+      }
+    />
+  )
+}
+
+function GuessView({ model, preset, onDone }: { model: GuessModel; preset: boolean; onDone: () => void }) {
   useObserved(model)
   const phase = model.phase
   const { done, total } = model.progress
-  const isUser = model.side === model.snapshot.userColor
+  const isUser = model.guessingSelf
+  const who = model.name(model.side)
   let subtitle: string
-  if (phase.kind === 'choosing' || phase.kind === 'finished') subtitle = t('vs %@', model.opponentName)
+  if ((phase.kind === 'choosing' || phase.kind === 'finished') && model.isPro) subtitle = `${model.name('w')} – ${model.name('b')}`
+  else if (phase.kind === 'choosing' || phase.kind === 'finished') subtitle = t('vs %@', model.opponentName)
   else if (isUser) subtitle = model.side === 'w' ? t('You as White · %lld / %lld', done, total) : t('You as Black · %lld / %lld', done, total)
   else
     subtitle =
-      model.side === 'w' ? t('%@ as White · %lld / %lld', model.opponentName, done, total) : t('%@ as Black · %lld / %lld', model.opponentName, done, total)
-  const header = <NavHeader title={t('Guess the move')} subtitle={subtitle} onBack={onDone} />
+      model.side === 'w' ? t('%@ as White · %lld / %lld', who, done, total) : t('%@ as Black · %lld / %lld', who, done, total)
+  const header = <NavHeader title={model.isPro && preset ? t("Find %@'s move", who) : t('Guess the move')} subtitle={subtitle} onBack={onDone} />
 
   if (phase.kind === 'finished') {
     return (
@@ -95,9 +205,9 @@ function GuessView({ model, onDone }: { model: GuessModel; onDone: () => void })
       bottom={model.bar(model.orientation)}
       info={
         <InfoCard
-          art={{ src: model.opponentAvatar ?? tierAvatar('pawn') }}
-          label={t('Guess the move')}
-          title={model.opponentName}
+          art={model.isPro ? (model.avatars?.[model.side] ? { src: model.avatars[model.side]! } : { icon: 'piece-king' }) : { src: model.opponentAvatar ?? tierAvatar('pawn') }}
+          label={model.isPro ? model.snapshot.pro?.event : t('Guess the move')}
+          title={model.isPro ? who : model.opponentName}
           meta={model.snapshot.openingName}
           progress={{ done, total }}
           rows={[{ label: t('Your score'), value: `${model.total.points} / ${model.total.max}` }]}
@@ -128,12 +238,12 @@ function GuessView({ model, onDone }: { model: GuessModel; onDone: () => void })
       }
       card={
         phase.kind === 'choosing' ? (
-          <GuessIntroCard model={model} />
+          <GuessIntroCard model={model} preset={preset} />
         ) : revealed ? (
           <GuessRevealCard
             key={revealed.ply}
             result={revealed}
-            playedLabel={isUser ? t('You played') : t('%@ played', model.opponentName)}
+            playedLabel={isUser ? t('You played') : t('%@ played', who)}
             isLast={model.guessPlies[model.guessPlies.length - 1] === revealed.ply}
             onNext={() => model.next()}
           />
@@ -143,14 +253,15 @@ function GuessView({ model, onDone }: { model: GuessModel; onDone: () => void })
   )
 }
 
-function GuessIntroCard({ model }: { model: GuessModel }) {
+function GuessIntroCard({ model, preset }: { model: GuessModel; preset: boolean }) {
   const option = (color: Color) => {
     const selected = model.side === color
     const isUser = color === model.snapshot.userColor
     const count = model.plies(color).length
+    const avatar = model.isPro ? model.avatars?.[color] : isUser ? model.userAvatar : model.opponentAvatar
     return (
       <button type="button" className={`${s.side} ${selected ? s.sideOn : ''}`} aria-pressed={selected} onClick={() => model.choose(color)} data-testid={`guess-side-${color}`}>
-        <AvatarImage src={(isUser ? model.userAvatar : model.opponentAvatar) ?? tierAvatar('pawn')} size={36} />
+        <AvatarImage src={avatar ?? tierAvatar('pawn')} size={36} />
         <span className={s.sideText}>
           <span className={s.sideName}>{model.name(color)}</span>
           <span className={s.sideDetail}>{color === 'w' ? t('White · %lld moves', count) : t('Black · %lld moves', count)}</span>
@@ -161,7 +272,7 @@ function GuessIntroCard({ model }: { model: GuessModel }) {
   return (
     <div className={s.card} data-testid="guess-intro">
       <div>
-        <div className={s.cardTitle}>{t('Whose moves will you guess?')}</div>
+        <div className={s.cardTitle}>{model.isPro && preset ? t("Find %@'s move", model.name(model.side)) : t('Whose moves will you guess?')}</div>
         <div className={s.cardText}>{t('At each move, play what you would. Best move 3 points, close 2, near 1.')}</div>
       </div>
       <div className={s.sides}>
@@ -207,10 +318,9 @@ function GuessScore({ model, onAgain, onDone }: { model: GuessModel; onAgain: ()
   else {
     const best = model.bestCount
     const found = best === 0 ? t("You didn't find the best move this time.") : best === 1 ? t('You found the best move once.') : t('You found the best move %lld times.', best)
-    const scored =
-      model.side === model.snapshot.userColor
-        ? t('Your moves in the game would have scored %lld.', model.gameTotal)
-        : t("%@'s moves would have scored %lld.", model.opponentName, model.gameTotal)
+    const scored = model.guessingSelf
+      ? t('Your moves in the game would have scored %lld.', model.gameTotal)
+      : t("%@'s moves would have scored %lld.", model.name(model.side), model.gameTotal)
     summary = `${found} ${scored}`
   }
   return (
@@ -240,7 +350,7 @@ function GuessScore({ model, onAgain, onDone }: { model: GuessModel; onAgain: ()
         )}
       </div>
       <div className={s.scoreButtons}>
-        <PrimaryButton title={t('Back to review')} onClick={onDone} />
+        <PrimaryButton title={model.isPro ? t('Done') : t('Back to review')} onClick={onDone} />
         <SecondaryButton title={t('Try again')} onClick={onAgain} />
       </div>
     </>

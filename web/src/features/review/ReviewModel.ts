@@ -11,9 +11,10 @@ import { OpeningBook } from '../../core/analysis/OpeningBook'
 import { PieceTracker } from '../../core/display/PieceTracker'
 import type { ChessEngine } from '../../core/engine/EngineTypes'
 import { Bot } from '../../core/play/Bots'
-import { isImported, type GameSnapshot } from '../../core/persistence/GameSnapshot'
+import { isImported, isProGame, type GameSnapshot, type ProSide } from '../../core/persistence/GameSnapshot'
 import { Rules, type Color, type Square } from '../../core/rules/Rules'
 import { saveGame } from '../../data/db'
+import { displayName, shortName } from '../../pro/broadcast'
 import { t } from '../../i18n'
 import { Observable } from '../../ui/observable'
 import type { MoveStripItem, PlayerBarModel } from '../shared/GameParts'
@@ -71,7 +72,31 @@ export class ReviewModel extends Observable {
     return Bot.all.find((b) => b.id === this.snapshot.botId)
   }
 
+  /** A top-level game from Pro games: both sides are named players, neither is "you". */
+  get isPro(): boolean {
+    return isProGame(this.snapshot) && this.snapshot.pro !== undefined
+  }
+
+  /** Pro games: the player of `color`. */
+  proSide(color: Color): ProSide | undefined {
+    const pro = this.snapshot.pro
+    return pro ? (color === 'w' ? pro.white : pro.black) : undefined
+  }
+
+  /** A pro game's player by surname ("Sindarov"); "You" / the opponent otherwise. */
+  nameOf(color: Color): string {
+    const side = this.proSide(color)
+    if (side) return shortName(side.name)
+    return color === this.snapshot.userColor ? t('You') : this.botName
+  }
+
+  /** Pro games still being played (the broadcast refreshes them). */
+  get isLive(): boolean {
+    return this.isPro && this.snapshot.result === '*'
+  }
+
   get botName(): string {
+    if (this.isPro) return this.nameOf(this.snapshot.userColor === 'w' ? 'b' : 'w')
     return this.bot?.name ?? this.snapshot.opponentName ?? (isImported(this.snapshot) || this.snapshot.botId === '' ? t('Opponent') : this.snapshot.botId)
   }
 
@@ -320,12 +345,15 @@ export class ReviewModel extends Observable {
   // MARK: Explanation and status
 
   private isUserMove(v: Verdict): boolean {
+    if (this.isPro) return this.isBranchPly(v.ply)
     return this.isBranchPly(v.ply) || v.mover === this.snapshot.userColor
   }
 
   get explanation(): string | undefined {
     const v = this.selectedVerdict
-    return v ? reviewComment(v, this.isUserMove(v), this.botName, this.wording) : undefined
+    if (!v) return undefined
+    const byUser = this.isUserMove(v)
+    return reviewComment(v, byUser, this.isPro ? this.nameOf(v.mover) : this.botName, this.wording)
   }
 
   get openingName(): string | undefined {
@@ -366,8 +394,18 @@ export class ReviewModel extends Observable {
     return color === 'w' ? a.accuracyWhite : a.accuracyBlack
   }
 
+  private proBar(color: Color): PlayerBarModel | undefined {
+    const side = this.proSide(color)
+    if (!side) return undefined
+    const tr = tray(color, this.displayedFen)
+    const title = side.title ? `${side.title} ` : ''
+    return { name: `${title}${displayName(side.name)}`, elo: side.rating, avatar: side.photo, captured: tr.captured, materialLead: tr.lead }
+  }
+
   get opponentBar(): PlayerBarModel {
     const color: Color = this.snapshot.userColor === 'w' ? 'b' : 'w'
+    const pro = this.proBar(color)
+    if (pro) return pro
     const tr = tray(color, this.displayedFen)
     const bot = this.bot
     return {
@@ -380,6 +418,8 @@ export class ReviewModel extends Observable {
   }
 
   get userBar(): PlayerBarModel {
+    const pro = this.proBar(this.snapshot.userColor)
+    if (pro) return pro
     const tr = tray(this.snapshot.userColor, this.displayedFen)
     return { name: t('You'), avatar: this.userAvatar, captured: tr.captured, materialLead: tr.lead }
   }
