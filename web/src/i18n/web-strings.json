@@ -488,5 +488,389 @@
     "ru": "Угадайте ход гроссмейстера",
     "es": "Adivina la jugada del GM",
     "hi": "GM की चाल का अनुमान लगाइए"
+  },
+  "Your rating line starts after two days of games.": {
+    "uz": "Reyting chizigʻi ikki kunlik oʻyindan keyin chiqadi.",
+    "ru": "Линия рейтинга появится после двух дней игр.",
+    "es": "Tu línea de rating aparece tras dos días de partidas.",
+    "hi": "आपकी रेटिंग रेखा दो दिन के खेल के बाद दिखेगी।"
+  },
+  "Range": {
+    "uz": "Oraliq",
+    "ru": "Период",
+    "es": "Periodo",
+    "hi": "अवधि"
+  },
+  "1M": {
+    "uz": "1O",
+    "ru": "1М",
+    "es": "1M",
+    "hi": "1म"
+  },
+  "3M": {
+    "uz": "3O",
+    "ru": "3М",
+    "es": "3M",
+    "hi": "3म"
+  },
+  "All": {
+    "uz": "Hammasi",
+    "ru": "Всё",
+    "es": "Todo",
+    "hi": "सब"
+  },
+  "Rating from %lld to %lld": {
+    "uz": "Reyting %lld dan %lld gacha",
+    "ru": "Рейтинг от %lld до %lld",
+    "es": "Rating de %lld a %lld",
+    "hi": "रेटिंग %lld से %lld तक"
+  },
+  "This challenge link doesn't work.": {
+    "uz": "Bu chaqiruv havolasi ishlamayapti.",
+    "ru": "Эта ссылка на вызов не работает.",
+    "es": "Este enlace de reto no funciona.",
+    "hi": "यह चुनौती लिंक काम नहीं कर रहा।"
+  },
+  "Ask for a new one, or start your own.": {
+    "uz": "Yangisini soʻra yoki oʻzingnikini boshla.",
+    "ru": "Попроси новую или начни свой.",
+    "es": "Pide uno nuevo o empieza el tuyo.",
+    "hi": "नया लिंक माँगें या अपना शुरू करें।"
+  },
+  "Puzzle Rush": {
+    "uz": "Pazl Rush",
+    "ru": "Puzzle Rush",
+    "es": "Puzzle Rush",
+    "hi": "पज़ल रश"
+  },
+  "A friend": {
+    "uz": "Doʻsting",
+    "ru": "Друг",
+    "es": "Un amigo",
+    "hi": "एक दोस्त"
+  },
+  "Puzzle challenge": {
+    "uz": "Pazl chaqiruvi",
+    "ru": "Вызов на задачи",
+    "es": "Reto de problemas",
+    "hi": "पज़ल चुनौती"
+  },
+  "puzzle solved": {
+    "uz": "pazl yechildi",
+    "ru": "задача решена",
+    "es": "problema resuelto",
+    "hi": "पज़ल हल"
+  },
+  "puzzles solved": {
+    "uz": "pazl yechildi",
+    "ru": "задач решено",
+    "es": "problemas resueltos",
+    "hi": "पज़ल हल"
+  },
+  "of %lld solved": {
+    "uz": "%lld tadan yechildi",
+    "ru": "из %lld решено",
+    "es": "de %lld resueltos",
+    "hi": "%lld में से हल"
+  },
+  "Your own Puzzle Rush": {
+    "uz": "Oʻzingning Pazl Rushing",
+    "ru": "Свой Puzzle Rush",
+    "es": "Tu propio Puzzle Rush",
+    "hi": "अपना पज़ल रश"
+  },
+  "More puzzles": {
+    "uz": "Yana pazllar",
+    "ru": "Ещё задачи",
+    "es": "Más problemas",
+    "hi": "और पज़ल"
+  },
+  "%@ scored %lld.": {
+    "uz": "%1$@ %2$lld ball oldi.",
+    "ru": "%1$@ набрал %2$lld.",
+    "es": "%1$@ hizo %2$lld.",
+    "hi": "%1$@ ने %2$lld बनाए।"
+  },
+  "Beat it.": {
+    "uz": "Undan oʻt.",
+    "ru": "Побей.",
+    "es": "Supéralo.",
+    "hi": "इसे हराएँ।"
+  },
+  "The same puzzles. Three minutes, three strikes.": {
+    "uz": "Xuddi shu pazllar. Uch daqiqa, uch xato.",
+    "ru": "Те же задачи. Три минуты, три ошибки.",
+    "es": "Los mismos problemas. Tres minutos, tres fallos.",
+    "hi": "वही पज़ल। तीन मिनट, तीन गलतियाँ।"
+  },
+  "The same %lld puzzles. One try each.": {
+    "uz": "Xuddi shu %lld ta pazl. Har biriga bitta urinish.",
+    "ru": "Те же %lld задач. По одной попытке.",
+    "es": "Los mismos %lld problemas. Un intento cada uno.",
+    "hi": "वही %lld पज़ल। हर एक में एक कोशिश।"
+  },
+  "To beat": {
+    "uz": "Oʻtish kerak",
+    "ru": "Побить",
+    "es": "A superar",
+    "hi": "हराना है"
+  },
+  "On the clock": {
+    "uz": "Vaqt",
+    "ru": "На часах",
+    "es": "En el reloj",
+    "hi": "घड़ी पर"
+  },
+  "of %lld solved first try": {
+    "uz": "%lld tadan birinchi urinishda",
+    "ru": "из %lld с первой попытки",
+    "es": "de %lld al primer intento",
+    "hi": "%lld में से पहली कोशिश में"
+  },
+  "Best %lld": {
+    "uz": "Eng yaxshi %lld",
+    "ru": "Рекорд %lld",
+    "es": "Récord %lld",
+    "hi": "सर्वश्रेष्ठ %lld"
+  },
+  "Three minutes. Three strikes.": {
+    "uz": "Uch daqiqa. Uch xato.",
+    "ru": "Три минуты. Три ошибки.",
+    "es": "Tres minutos. Tres fallos.",
+    "hi": "तीन मिनट। तीन गलतियाँ।"
+  },
+  "%lld of %lld strikes": {
+    "uz": "%lld / %lld xato",
+    "ru": "Ошибок: %lld из %lld",
+    "es": "%lld de %lld fallos",
+    "hi": "%lld / %lld गलतियाँ"
+  },
+  "Time left %@": {
+    "uz": "Qolgan vaqt %@",
+    "ru": "Осталось %@",
+    "es": "Tiempo restante %@",
+    "hi": "बचा समय %@"
+  },
+  "End run": {
+    "uz": "Tugatish",
+    "ru": "Закончить",
+    "es": "Terminar",
+    "hi": "खत्म करें"
+  },
+  "Solved": {
+    "uz": "Yechildi",
+    "ru": "Решено",
+    "es": "Resueltos",
+    "hi": "हल"
+  },
+  "solved": {
+    "uz": "yechildi",
+    "ru": "решено",
+    "es": "resueltos",
+    "hi": "हल"
+  },
+  "Challenge a friend": {
+    "uz": "Doʻstni chaqir",
+    "ru": "Вызови друга",
+    "es": "Reta a un amigo",
+    "hi": "दोस्त को चुनौती दें"
+  },
+  "I solved %lld in Puzzle Rush. Beat it:": {
+    "uz": "Pazl Rushda %lld ta yechdim. Oʻzib koʻr:",
+    "ru": "Я решил %lld в Puzzle Rush. Побей:",
+    "es": "Resolví %lld en Puzzle Rush. Supéralo:",
+    "hi": "मैंने पज़ल रश में %lld हल किए। हराकर दिखाओ:"
+  },
+  "I solved %lld of %lld. Beat it:": {
+    "uz": "%2$lld tadan %1$lld tasini yechdim. Oʻzib koʻr:",
+    "ru": "Я решил %lld из %lld. Побей:",
+    "es": "Resolví %lld de %lld. Supéralo:",
+    "hi": "मैंने %2$lld में से %1$lld हल किए। हराकर दिखाओ:"
+  },
+  "Link copied.": {
+    "uz": "Havola nusxalandi.",
+    "ru": "Ссылка скопирована.",
+    "es": "Enlace copiado.",
+    "hi": "लिंक कॉपी हुआ।"
+  },
+  "Couldn't copy the link.": {
+    "uz": "Havolani nusxalab boʻlmadi.",
+    "ru": "Не удалось скопировать ссылку.",
+    "es": "No se pudo copiar el enlace.",
+    "hi": "लिंक कॉपी नहीं हो सका।"
+  },
+  "Your name (optional)": {
+    "uz": "Isming (ixtiyoriy)",
+    "ru": "Твоё имя (необязательно)",
+    "es": "Tu nombre (opcional)",
+    "hi": "आपका नाम (वैकल्पिक)"
+  },
+  "Send the link": {
+    "uz": "Havolani yubor",
+    "ru": "Отправить ссылку",
+    "es": "Enviar el enlace",
+    "hi": "लिंक भेजें"
+  },
+  "your friend": {
+    "uz": "doʻsting",
+    "ru": "твой друг",
+    "es": "tu amigo",
+    "hi": "आपका दोस्त"
+  },
+  "You beat %@.": {
+    "uz": "Sen %@ dan oʻzding.",
+    "ru": "Ты обошёл: %@.",
+    "es": "Superaste a %@.",
+    "hi": "आपने %@ को हराया।"
+  },
+  "%@ stays ahead.": {
+    "uz": "%@ oldinda qoldi.",
+    "ru": "%@ впереди.",
+    "es": "%@ sigue por delante.",
+    "hi": "%@ आगे है।"
+  },
+  "A tie with %@.": {
+    "uz": "%@ bilan durang.",
+    "ru": "Ничья: %@.",
+    "es": "Empate con %@.",
+    "hi": "%@ के साथ बराबरी।"
+  },
+  "Your friend": {
+    "uz": "Doʻsting",
+    "ru": "Твой друг",
+    "es": "Tu amigo",
+    "hi": "आपका दोस्त"
+  },
+  "Challenge back": {
+    "uz": "Javob chaqiruvi",
+    "ru": "Ответный вызов",
+    "es": "Devolver el reto",
+    "hi": "वापस चुनौती दें"
+  },
+  "Challenge": {
+    "uz": "Chaqiruv",
+    "ru": "Вызов",
+    "es": "Reto",
+    "hi": "चुनौती"
+  },
+  "Each puzzle a little harder.": {
+    "uz": "Har bir pazl biroz qiyinroq.",
+    "ru": "Каждая задача чуть сложнее.",
+    "es": "Cada problema, un poco más difícil.",
+    "hi": "हर पज़ल थोड़ा कठिन।"
+  },
+  "Your best": {
+    "uz": "Eng yaxshi natijang",
+    "ru": "Твой рекорд",
+    "es": "Tu récord",
+    "hi": "आपका सर्वश्रेष्ठ"
+  },
+  "Today's free run is done. Another one tomorrow.": {
+    "uz": "Bugungi bepul urinish tugadi. Ertaga yana bittasi.",
+    "ru": "Бесплатный забег на сегодня использован. Следующий завтра.",
+    "es": "La partida gratis de hoy ya está hecha. Otra mañana.",
+    "hi": "आज का मुफ़्त रन हो गया। अगला कल।"
+  },
+  "Unlimited runs with Pro": {
+    "uz": "Pro bilan cheksiz urinishlar",
+    "ru": "Без ограничений с Pro",
+    "es": "Partidas ilimitadas con Pro",
+    "hi": "Pro के साथ असीमित रन"
+  },
+  "Free: one run a day": {
+    "uz": "Bepul: kuniga bitta urinish",
+    "ru": "Бесплатно: один забег в день",
+    "es": "Gratis: una partida al día",
+    "hi": "मुफ़्त: दिन में एक रन"
+  },
+  "New best": {
+    "uz": "Yangi rekord",
+    "ru": "Новый рекорд",
+    "es": "Nuevo récord",
+    "hi": "नया सर्वश्रेष्ठ"
+  },
+  "Hardest solved": {
+    "uz": "Eng qiyini",
+    "ru": "Самая сложная",
+    "es": "El más difícil",
+    "hi": "सबसे कठिन हल"
+  },
+  "Image saved. Link copied.": {
+    "uz": "Rasm saqlandi. Havola nusxalandi.",
+    "ru": "Картинка сохранена. Ссылка скопирована.",
+    "es": "Imagen guardada. Enlace copiado.",
+    "hi": "छवि सेव हुई। लिंक कॉपी हुआ।"
+  },
+  "Couldn't make the image.": {
+    "uz": "Rasmni yaratib boʻlmadi.",
+    "ru": "Не удалось создать картинку.",
+    "es": "No se pudo crear la imagen.",
+    "hi": "छवि नहीं बन सकी।"
+  },
+  "Share": {
+    "uz": "Ulashish",
+    "ru": "Поделиться",
+    "es": "Compartir",
+    "hi": "शेयर करें"
+  },
+  "accuracy vs %@": {
+    "uz": "%@ ga qarshi aniqlik",
+    "ru": "точность против %@",
+    "es": "de precisión contra %@",
+    "hi": "%@ के ख़िलाफ़ सटीकता"
+  },
+  "Game review": {
+    "uz": "Oʻyin tahlili",
+    "ru": "Разбор партии",
+    "es": "Análisis de partida",
+    "hi": "गेम समीक्षा"
+  },
+  "of %@'s moves guessed": {
+    "uz": "%@ yurishlari topildi",
+    "ru": "ходов %@ угадано",
+    "es": "jugadas de %@ adivinadas",
+    "hi": "%@ की चालें बूझीं"
+  },
+  "puzzle in 3 minutes": {
+    "uz": "pazl 3 daqiqada",
+    "ru": "задача за 3 минуты",
+    "es": "problema en 3 minutos",
+    "hi": "पज़ल 3 मिनट में"
+  },
+  "puzzles in 3 minutes": {
+    "uz": "pazl 3 daqiqada",
+    "ru": "задач за 3 минуты",
+    "es": "problemas en 3 minutos",
+    "hi": "पज़ल 3 मिनट में"
+  },
+  "solved first try": {
+    "uz": "birinchi urinishda yechildi",
+    "ru": "решено с первой попытки",
+    "es": "resueltos al primer intento",
+    "hi": "पहली कोशिश में हल"
+  },
+  "a friend": {
+    "uz": "doʻst",
+    "ru": "друг",
+    "es": "un amigo",
+    "hi": "एक दोस्त"
+  },
+  "beat %@": {
+    "uz": "%@ dan oʻzdim",
+    "ru": "обыграл %@",
+    "es": "gané a %@",
+    "hi": "%@ को हराया"
+  },
+  "lost to %@": {
+    "uz": "%@ ga yutqazdim",
+    "ru": "уступил %@",
+    "es": "perdí contra %@",
+    "hi": "%@ से हारा"
+  },
+  "tied with %@": {
+    "uz": "%@ bilan durang",
+    "ru": "ничья с %@",
+    "es": "empate con %@",
+    "hi": "%@ से बराबरी"
   }
 }
