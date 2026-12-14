@@ -34,6 +34,7 @@ import { ChunkyButton } from '../../ui/training/Chunky'
 import { makeSessionSetup } from '../puzzles/PuzzleSessionModel'
 import { useFixIt } from '../profile/fixIt'
 import { WeaknessCard } from '../profile/ProfileScreen'
+import { DailyGmCard, LiveStreams } from '../pro/ProParts'
 import { ContinueGrid, DailyPuzzleCard, LadderCard, ProgressCard, TodayCard } from './HomeDesk'
 import type { PlaySetup } from '../play/PlaySetup'
 import { PlanPath, type StepState } from './PlanPath'
@@ -205,8 +206,10 @@ export function HomeScreen() {
         rail={
           <>
             {daily && <DailyPuzzleCard puzzle={daily} done={dailyDone} onSolve={() => navigate('/puzzles/session', { state: makeSessionSetup('daily', t('Daily puzzle'), [daily]) })} />}
+            <DailyGmCard variant="rail" />
             <ProgressCard rating={rating} goal={profileRow?.goalRating} goalDate={profileRow?.goalDate} streak={extra.streak} activeToday={extra.activeToday} />
             {habit && <WeaknessCard weakness={habit} gradedGames={model.gradedGames} onFix={() => void fix(habit.motif)} />}
+            <LiveStreams variant="rail" limit={3} />
           </>
         }
       >
@@ -262,6 +265,13 @@ export function HomeScreen() {
         <span className={s.ladderText}>{t('Sparring ladder · next up %@', nextBot.name)}</span>
         <Icon name="forward" size={13} style={{ color: 'var(--color-text-secondary)' }} />
       </Link>
+      <Link to="/pro" className={s.ladder} data-testid="home-pro-games">
+        <span className={s.proIcon}>
+          <Icon name="piece-king" size={18} />
+        </span>
+        <span className={s.ladderText}>{t('Pro games · %@', t('Gukesh vs Sindarov'))}</span>
+        <Icon name="forward" size={13} style={{ color: 'var(--color-text-secondary)' }} />
+      </Link>
 
       <div className={s.continueTitle}>
         <ScreenSectionTitle text={t('Continue')} />
@@ -277,6 +287,8 @@ export function HomeScreen() {
         ))}
       </div>
       {model.games.length === 0 && <p className={`${p.secondary} ${s.done}`} style={{ marginTop: 8 }}>{t('Your games show up here, ready to review.')}</p>}
+      <DailyGmCard variant="feed" />
+      <LiveStreams variant="feed" limit={3} />
       <InstallCard />
     </div>
   )
