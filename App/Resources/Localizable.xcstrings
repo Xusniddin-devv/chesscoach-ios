@@ -553,6 +553,35 @@
         }
       }
     },
+    "%@ in %lld games" : {
+      "comment" : "A move, then the number of games it was played in",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en %lld partidas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld गेम में"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · партий: %lld"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld oʻyinda"
+          }
+        }
+      }
+    },
     "%@ is a book move: standard opening play." : {
       "localizations" : {
         "es" : {
@@ -833,6 +862,119 @@
         }
       },
       "comment" : "A chess site (chess.com or Lichess) failed to answer"
+    },
+    "%@ left the book here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ salió de la teoría aquí"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से यहाँ बुक से बाहर निकले"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — здесь выход из теории"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bilan shu yerda nazariyadan chiqding"
+          }
+        }
+      }
+    },
+    "%@ left the book · %lld losses" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ salió de la teoría · %lld derrotas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ बुक से बाहर · %lld हार"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — выход из теории · поражений: %lld"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nazariyadan chiqdi · %lld magʻlubiyat"
+          }
+        }
+      }
+    },
+    "%@ left the book · 1 loss" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ salió de la teoría · 1 derrota"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ बुक से बाहर · 1 हार"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — выход из теории · 1 поражение"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nazariyadan chiqdi · 1 magʻlubiyat"
+          }
+        }
+      }
+    },
+    "%@ master games" : {
+      "comment" : "A number of games, grouped",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ partidas de maestros"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ मास्टर गेम"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Партий мастеров: %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ta usta oʻyini"
+          }
+        }
+      }
     },
     "%@ once" : {
       "localizations" : {
@@ -1507,6 +1649,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ मजबूरन खेलनी पड़ी: यही एक लीगल चाल थी।"
+          }
+        }
+      }
+    },
+    "%@ went wrong here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ salió mal aquí"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ यहाँ गलत रही"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — здесь ошибка"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ shu yerda xato boʻldi"
+          }
+        }
+      }
+    },
+    "%@ went wrong · %lld games" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ salió mal · %lld partidas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ गलत रही · %lld गेम"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — ошибка · партий: %lld"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ xato boʻldi · %lld oʻyin"
+          }
+        }
+      }
+    },
+    "%@ went wrong · 1 game" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ salió mal · 1 partida"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ गलत रही · 1 गेम"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — ошибка · 1 партия"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ xato boʻldi · 1 oʻyin"
           }
         }
       }
@@ -2679,6 +2905,34 @@
         }
       }
     },
+    "%lld of %lld lost" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld perdidas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld में से %1$lld हारे"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "проиграно %lld из %lld"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld tadan %1$lld tasi yutqazilgan"
+          }
+        }
+      }
+    },
     "%lld of %lld moves, all yours." : {
       "localizations" : {
         "es" : {
@@ -2763,6 +3017,34 @@
         }
       },
       "comment" : "Games analysed out of the total"
+    },
+    "%lld of %lld strikes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld fallos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld में से %1$lld गलतियाँ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ошибок: %lld из %lld"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld xatodan %1$lld"
+          }
+        }
+      }
     },
     "%lld of 3" : {
       "localizations" : {
@@ -3869,6 +4151,34 @@
       },
       "comment" : "Games between two players"
     },
+    "1 master game" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 partida de maestros"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 मास्टर गेम"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 партия мастеров"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ta usta oʻyini"
+          }
+        }
+      }
+    },
     "1 month" : {
       "localizations" : {
         "es" : {
@@ -3977,6 +4287,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 साल"
+          }
+        }
+      }
+    },
+    "1M" : {
+      "comment" : "Chart range: one month",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1M"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1M"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1М"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1O"
+          }
+        }
+      }
+    },
+    "3M" : {
+      "comment" : "Chart range: three months",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3M"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3M"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3М"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3O"
           }
         }
       }
@@ -4177,6 +4545,34 @@
         }
       }
     },
+    "A master game" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una partida de maestros"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक मास्टर गेम"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Партия мастера"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usta oʻyini"
+          }
+        }
+      }
+    },
     "About" : {
       "localizations" : {
         "es" : {
@@ -4346,6 +4742,35 @@
         }
       },
       "comment" : "Button: replay the lesson"
+    },
+    "All" : {
+      "comment" : "Chart range: all time",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सब"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hammasi"
+          }
+        }
+      }
     },
     "All %lld read" : {
       "localizations" : {
@@ -5286,6 +5711,35 @@
       },
       "comment" : "Show the best move | The engine's best move"
     },
+    "Best %lld" : {
+      "comment" : "Puzzle Rush: the best score",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récord %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बेस्ट %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рекорд %lld"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekord %lld"
+          }
+        }
+      }
+    },
     "Better openings" : {
       "localizations" : {
         "es" : {
@@ -5874,6 +6328,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "काले की चाल। **एक चाल में मात।**"
+          }
+        }
+      }
+    },
+    "Black won" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganaron negras"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काला जीता"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Победили чёрные"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoralar yutdi"
           }
         }
       }
@@ -6559,6 +7041,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "कैसलिंग, एन पासां, सब कुछ"
+          }
+        }
+      }
+    },
+    "Challenge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reto"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चैलेंज"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вызов"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bellashuv"
+          }
+        }
+      }
+    },
+    "Challenge a friend" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reta a un amigo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोस्त को चैलेंज करो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Брось вызов другу"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doʻstni chorla"
           }
         }
       }
@@ -8449,6 +8987,34 @@
       },
       "comment" : "Licenses: third-party data (openings, puzzles)"
     },
+    "Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दिन"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun"
+          }
+        }
+      }
+    },
     "Day %lld" : {
       "localizations" : {
         "es" : {
@@ -9128,6 +9694,62 @@
         }
       }
     },
+    "Drill it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practícala"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ड्रिल करो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отработать"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mashq qil"
+          }
+        }
+      }
+    },
+    "Each puzzle a little harder." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada problema, un poco más difícil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर पज़ल थोड़ी और मुश्किल।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая задача чуть сложнее."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Har bir masala biroz qiyinroq."
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "es" : {
@@ -9238,6 +9860,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ख़त्म करो और स्कोर देखो"
+          }
+        }
+      }
+    },
+    "End run" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रन खत्म करो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закончить"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tugatish"
           }
         }
       }
@@ -10400,6 +11050,34 @@
         }
       }
     },
+    "Free: one run a day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratis: una partida al día"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़्री: दिन में एक रन"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бесплатно: один забег в день"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bepul: kuniga bitta urinish"
+          }
+        }
+      }
+    },
     "From your games" : {
       "localizations" : {
         "es" : {
@@ -10424,6 +11102,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "तुम्हारे गेम से"
+          }
+        }
+      }
+    },
+    "GMs here played **%@** (%lld%%)" : {
+      "comment" : "A move in SAN, then a percentage",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los GM aquí jugaron **%@** (%lld%%)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GM ने यहाँ **%@** चली (%lld%%)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроссмейстеры здесь играли **%@** (%lld%%)"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grossmeysterlar bu yerda **%@** yurgan (%lld%%)"
+          }
+        }
+      }
+    },
+    "GMs here played **%@** too (%lld%%)" : {
+      "comment" : "A move in SAN, then a percentage",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los GM también jugaron aquí **%@** (%lld%%)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GM ने भी यहाँ **%@** चली (%lld%%)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроссмейстеры тоже играли здесь **%@** (%lld%%)"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grossmeysterlar ham bu yerda **%@** yurgan (%lld%%)"
           }
         }
       }
@@ -10570,6 +11306,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "गेम %lld / %lld"
+          }
+        }
+      }
+    },
+    "Game review" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisión de partida"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गेम रिव्यू"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разбор партии"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oʻyin tahlili"
           }
         }
       }
@@ -11169,6 +11933,34 @@
         }
       }
     },
+    "Hardest solved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El más difícil resuelto"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबसे मुश्किल हल"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самая трудная решённая"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eng qiyin yechilgan"
+          }
+        }
+      }
+    },
     "Have you played full games?" : {
       "localizations" : {
         "es" : {
@@ -11221,6 +12013,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "आमने-सामने"
+          }
+        }
+      }
+    },
+    "Here you left the book. Find the best move." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí saliste de la teoría. Encuentra la mejor jugada."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ तुम बुक से बाहर निकले। सबसे अच्छी चाल ढूँढो।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь ты вышел из теории. Найди лучший ход."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yerda nazariyadan chiqqansan. Eng yaxshi yurishni top."
           }
         }
       }
@@ -11728,6 +12548,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "मुझे नियम आते हैं"
+          }
+        }
+      }
+    },
+    "I solved %lld in Puzzle Rush. Beat it:" : {
+      "comment" : "Challenge link message; the number of puzzles solved",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolví %lld en Puzzle Rush. Supéralo:"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैंने Puzzle Rush में %lld हल किए। इसे हराओ:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я решил %lld в Puzzle Rush. Побей:"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle Rush’da %lld ta masala yechdim. Oshirib koʻr:"
+          }
+        }
+      }
+    },
+    "I solved %lld of %lld. Beat it:" : {
+      "comment" : "Challenge link message for a puzzle set",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolví %lld de %lld. Supéralo:"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मैंने %2$lld में से %1$lld हल किए। इसे हराओ:"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я решил %lld из %lld. Побей:"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld tadan %1$lld tasini yechdim. Oshirib koʻr:"
           }
         }
       }
@@ -13279,6 +14157,34 @@
       },
       "comment" : "A move in SAN, then the opponent's name"
     },
+    "Lines to fix" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Líneas por corregir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ठीक करने वाली लाइनें"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Линии, которые стоит исправить"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuzatiladigan liniyalar"
+          }
+        }
+      }
+    },
     "Linked account" : {
       "localizations" : {
         "es" : {
@@ -13731,6 +14637,34 @@
         }
       }
     },
+    "Masters here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los maestros aquí"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ मास्टर"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мастера здесь"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yerda ustalar"
+          }
+        }
+      }
+    },
     "Mate in one." : {
       "localizations" : {
         "es" : {
@@ -13982,6 +14916,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "मासिक"
+          }
+        }
+      }
+    },
+    "Move %lld costs you most" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La jugada %lld es la que más te cuesta"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चाल %lld तुम्हें सबसे महंगी पड़ती है"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше всего тебе стоит %lld-й ход"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-yurish senga eng qimmatga tushadi"
+          }
+        }
+      }
+    },
+    "Move %lld of the %@ costs you most" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La jugada %lld de la %@ es la que más te cuesta"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ की चाल %1$lld तुम्हें सबसे महंगी पड़ती है"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Больше всего тебе стоит %lld-й ход в дебюте %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ da %1$lld-yurish senga eng qimmatga tushadi"
           }
         }
       }
@@ -14709,6 +15699,34 @@
         }
       }
     },
+    "New best" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo récord"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया बेस्ट"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый рекорд"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yangi rekord"
+          }
+        }
+      }
+    },
     "New bot" : {
       "localizations" : {
         "es" : {
@@ -15101,6 +16119,34 @@
         }
       }
     },
+    "No games past this move." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay partidas después de esta jugada."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस चाल के बाद कोई गेम नहीं।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После этого хода партий нет."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yurishdan keyin oʻyin yoʻq."
+          }
+        }
+      }
+    },
     "No habit repeats across your games. We'll train broad tactics and see what shows up." : {
       "localizations" : {
         "es" : {
@@ -15153,6 +16199,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "कोई रोक-टोक नहीं। चालों की ग्रेडिंग फिर भी होगी।"
+          }
+        }
+      }
+    },
+    "No master played %@ here." : {
+      "comment" : "A move in SAN",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún maestro jugó %@ aquí."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी मास्टर ने यहाँ %@ नहीं चली।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни один мастер не играл здесь %@."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yerda hech bir usta %@ yurmagan."
           }
         }
       }
@@ -15778,6 +16853,34 @@
       },
       "comment" : "Section: broadcasts being played now"
     },
+    "On the clock" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el reloj"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "घड़ी पर"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На часах"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaqt"
+          }
+        }
+      }
+    },
     "On, depth 20" : {
       "localizations" : {
         "es" : {
@@ -15970,6 +17073,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ओपनिंग के नाम lichess-org/chess-openings से, पब्लिक डोमेन को समर्पित (CC0 1.0)।"
+          }
+        }
+      }
+    },
+    "Openings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperturas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ओपनिंग"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дебюты"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debyutlar"
+          }
+        }
+      }
+    },
+    "Opening…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abriendo…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खुल रहा है…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открываю…"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ochilmoqda…"
           }
         }
       }
@@ -16570,6 +17729,90 @@
         }
       }
     },
+    "Play or import a few games and your openings show up here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juega o importa algunas partidas y tus aperturas aparecerán aquí."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ गेम खेलो या इम्पोर्ट करो, तुम्हारी ओपनिंग यहाँ दिखेंगी।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сыграй или загрузи несколько партий, и твои дебюты появятся здесь."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir nechta oʻyin oʻyna yoki import qil, debyutlaring shu yerda chiqadi."
+          }
+        }
+      }
+    },
+    "Play your Black moves. Then fix the spot." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juega tus jugadas con negras. Luego corrige el punto."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काले से अपनी चालें चलो। फिर उस जगह को ठीक करो।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сыграй свои ходы чёрными. Потом исправь ошибку."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoralardagi yurishlaringni qil. Keyin xatoni tuzat."
+          }
+        }
+      }
+    },
+    "Play your White moves. Then fix the spot." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juega tus jugadas con blancas. Luego corrige el punto."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सफ़ेद से अपनी चालें चलो। फिर उस जगह को ठीक करो।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сыграй свои ходы белыми. Потом исправь ошибку."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oqlardagi yurishlaringni qil. Keyin xatoni tuzat."
+          }
+        }
+      }
+    },
     "Position %lld" : {
       "localizations" : {
         "es" : {
@@ -17108,6 +18351,62 @@
         }
       }
     },
+    "Puzzle Rush" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle Rush"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle Rush"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle Rush"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzle Rush"
+          }
+        }
+      }
+    },
+    "Puzzle challenge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reto de problemas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पज़ल चैलेंज"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вызов на задачи"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masala bellashuvi"
+          }
+        }
+      }
+    },
     "Puzzle rating %lld" : {
       "localizations" : {
         "es" : {
@@ -17367,6 +18666,34 @@
       },
       "comment" : "Play as: a random side"
     },
+    "Range" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periodo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अवधि"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davr"
+          }
+        }
+      }
+    },
     "Rapid" : {
       "localizations" : {
         "es" : {
@@ -17424,6 +18751,34 @@
         }
       },
       "comment" : "Puzzle rating"
+    },
+    "Rating" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रेटिंग"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рейтинг"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reyting"
+          }
+        }
+      }
     },
     "Rating %lld" : {
       "localizations" : {
@@ -17509,6 +18864,34 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Rating from %lld to %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating de %lld a %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रेटिंग %lld से %lld तक"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рейтинг от %lld до %lld"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reyting %lld dan %lld gacha"
           }
         }
       }
@@ -18136,6 +19519,34 @@
         }
       }
     },
+    "Score %lld%%" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntuación %lld%%"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्कोर %lld%%"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат %lld%%"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natija %lld%%"
+          }
+        }
+      }
+    },
     "Search FIDE players" : {
       "localizations" : {
         "es" : {
@@ -18188,6 +19599,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ब्रॉडकास्ट में ढूँढ रहा हूँ…"
+          }
+        }
+      }
+    },
+    "See all" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सब देखो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hammasi"
           }
         }
       }
@@ -18276,6 +19715,34 @@
         }
       }
     },
+    "Send the link" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar el enlace"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लिंक भेजो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить ссылку"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havolani yubor"
+          }
+        }
+      }
+    },
     "Set a goal" : {
       "localizations" : {
         "es" : {
@@ -18356,6 +19823,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "सेटिंग्स"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर करो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulashish"
           }
         }
       }
@@ -18584,6 +20079,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "हल दिखाओ"
+          }
+        }
+      }
+    },
+    "Side" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रंग"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цвет"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomon"
           }
         }
       }
@@ -20219,6 +21742,34 @@
         }
       }
     },
+    "Their replies" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus respuestas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उनके जवाब"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответы соперников"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raqib javoblari"
+          }
+        }
+      }
+    },
     "Then %@ a month." : {
       "localizations" : {
         "es" : {
@@ -20329,6 +21880,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "यह गेम पढ़ा नहीं जा सकता।"
+          }
+        }
+      }
+    },
+    "This line can't be drilled. Try another." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta línea no se puede practicar. Prueba otra."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस लाइन की ड्रिल नहीं हो सकती। दूसरी आज़माओ।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эту линию не получится отработать. Попробуй другую."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu liniyani mashq qilib boʻlmaydi. Boshqasini sinab koʻr."
           }
         }
       }
@@ -20473,6 +22052,34 @@
         }
       }
     },
+    "Three minutes. Three strikes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres minutos. Tres fallos."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तीन मिनट। तीन गलतियाँ।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Три минуты. Три ошибки."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uch daqiqa. Uch xato."
+          }
+        }
+      }
+    },
     "Three moves to the king" : {
       "localizations" : {
         "es" : {
@@ -20558,6 +22165,34 @@
         }
       }
     },
+    "Time left %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बचा समय %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qolgan vaqt %@"
+          }
+        }
+      }
+    },
     "Today · %@" : {
       "localizations" : {
         "es" : {
@@ -20582,6 +22217,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "आज · %@"
+          }
+        }
+      }
+    },
+    "Today's free run is done. Another one tomorrow." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La partida gratis de hoy ya está hecha. Mañana otra."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज का फ़्री रन हो गया। कल एक और।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бесплатный забег на сегодня сыгран. Следующий завтра."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugungi bepul urinish tugadi. Ertaga yana bittasi."
           }
         }
       }
@@ -21094,6 +22757,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "यूनिट %lld · %@"
+          }
+        }
+      }
+    },
+    "Unlimited runs with Pro" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partidas ilimitadas con Pro"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro के साथ अनलिमिटेड रन"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безлимитные забеги с Pro"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro bilan cheksiz urinishlar"
           }
         }
       }
@@ -21748,6 +23439,34 @@
       },
       "comment" : "The white side"
     },
+    "White %lld · draws %lld · Black %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blancas %lld · tablas %lld · Negras %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सफ़ेद %lld · ड्रॉ %lld · काला %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белые %lld · ничьи %lld · Чёрные %lld"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oqlar %lld · durang %lld · Qoralar %lld"
+          }
+        }
+      }
+    },
     "White answers…" : {
       "localizations" : {
         "es" : {
@@ -22194,6 +23913,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "सफ़ेद की चाल। **एक चाल में मात।**"
+          }
+        }
+      }
+    },
+    "White won" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganaron blancas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सफ़ेद जीता"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Победили белые"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oqlar yutdi"
           }
         }
       }
@@ -23078,6 +24825,118 @@
         }
       }
     },
+    "You leave the book at move %lld as Black" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con negras sales de la teoría en la jugada %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काले से तुम चाल %lld पर बुक से बाहर निकलते हो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чёрными ты выходишь из теории на %lld-м ходу"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoralarda %lld-yurishda nazariyadan chiqasan"
+          }
+        }
+      }
+    },
+    "You leave the book at move %lld as White" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con blancas sales de la teoría en la jugada %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सफ़ेद से तुम चाल %lld पर बुक से बाहर निकलते हो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белыми ты выходишь из теории на %lld-м ходу"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oqlarda %lld-yurishda nazariyadan chiqasan"
+          }
+        }
+      }
+    },
+    "You lose most in the %@ as Black" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con negras pierdes más en la %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काले से तुम सबसे ज़्यादा %@ में हारते हो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чаще всего чёрными ты проигрываешь в: %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoralarda eng koʻp %@ da yutqazasan"
+          }
+        }
+      }
+    },
+    "You lose most in the %@ as White" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con blancas pierdes más en la %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सफ़ेद से तुम सबसे ज़्यादा %@ में हारते हो"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чаще всего белыми ты проигрываешь в: %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oqlarda eng koʻp %@ da yutqazasan"
+          }
+        }
+      }
+    },
     "You played" : {
       "localizations" : {
         "es" : {
@@ -23102,6 +24961,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "तुमने खेला"
+          }
+        }
+      }
+    },
+    "You played **%@** here. Find better." : {
+      "comment" : "A move in SAN",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí jugaste **%@**. Encuentra algo mejor."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ तुमने **%@** चली थी। बेहतर चाल ढूँढो।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь ты сыграл **%@**. Найди ход лучше."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yerda **%@** yurgansan. Yaxshirogʻini top."
           }
         }
       }
@@ -23499,6 +25387,90 @@
         }
       }
     },
+    "Your best" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu récord"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्हारा बेस्ट"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой рекорд"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekording"
+          }
+        }
+      }
+    },
+    "Your best: the %@ as Black" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu mejor apertura con negras: %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काले से तुम्हारी सबसे अच्छी: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой лучший дебют чёрными: %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eng yaxshisi: qoralarda %@"
+          }
+        }
+      }
+    },
+    "Your best: the %@ as White" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu mejor apertura con blancas: %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सफ़ेद से तुम्हारी सबसे अच्छी: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой лучший дебют белыми: %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eng yaxshisi: oqlarda %@"
+          }
+        }
+      }
+    },
     "Your chess.com or Lichess username" : {
       "localizations" : {
         "es" : {
@@ -23839,6 +25811,90 @@
         }
       }
     },
+    "Your line" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu línea"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्हारी लाइन"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя линия"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sening liniyang"
+          }
+        }
+      }
+    },
+    "Your main line as Black" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu línea principal con negras"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काले से तुम्हारी मुख्य लाइन"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя главная линия чёрными"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoralardagi asosiy liniyang"
+          }
+        }
+      }
+    },
+    "Your main line as White" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu línea principal con blancas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सफ़ेद से तुम्हारी मुख्य लाइन"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя главная линия белыми"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oqlardagi asosiy liniyang"
+          }
+        }
+      }
+    },
     "Your mistakes" : {
       "localizations" : {
         "es" : {
@@ -23891,6 +25947,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "तुम्हारी चाल"
+          }
+        }
+      }
+    },
+    "Your moves" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus jugadas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्हारी चालें"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои ходы"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sening yurishlaring"
           }
         }
       }
@@ -23983,6 +26067,34 @@
         }
       }
     },
+    "Your name (optional)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu nombre (opcional)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्हारा नाम (वैकल्पिक)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоё имя (необязательно)"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isming (ixtiyoriy)"
+          }
+        }
+      }
+    },
     "Your new chess.com and Lichess games arrive on their own, analysed and turned into puzzles." : {
       "localizations" : {
         "es" : {
@@ -24007,6 +26119,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "तुम्हारे नए chess.com और Lichess गेम अपने आप आते हैं, एनालाइज़ होकर और पज़ल बनकर।"
+          }
+        }
+      }
+    },
+    "Your openings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus aperturas"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्हारी ओपनिंग"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои дебюты"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debyutlaring"
           }
         }
       }
@@ -24179,6 +26319,34 @@
         }
       }
     },
+    "Your rating line starts after two days of games." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu línea de rating empieza tras dos días de partidas."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दो दिन के गेम के बाद तुम्हारी रेटिंग लाइन शुरू होगी।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Линия рейтинга появится после двух дней игры."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reyting chizigʻing ikki kunlik oʻyindan keyin boshlanadi."
+          }
+        }
+      }
+    },
     "Your score" : {
       "localizations" : {
         "es" : {
@@ -24259,6 +26427,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obunangni «Obunani boshqarish» boʻlimida bekor qilmaguningcha u yangilanib turadi."
+          }
+        }
+      }
+    },
+    "Your tree" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu árbol"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्हारा ट्री"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоё дерево"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sening daraxting"
+          }
+        }
+      }
+    },
+    "Your whole repertoire and drills with Pro" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo tu repertorio y la práctica con Pro"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरा रेपर्टॉयर और ड्रिल Pro के साथ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь репертуар и тренировки — в Pro"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butun repertuaring va mashqlar Pro bilan"
+          }
+        }
+      }
+    },
+    "Your whole repertoire from your own games, and drills on the lines that cost you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo tu repertorio a partir de tus partidas, y práctica en las líneas que te cuestan."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम्हारे अपने गेम से पूरा रेपर्टॉयर, और उन लाइनों की ड्रिल जिनसे तुम्हें नुकसान होता है।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Весь твой дебютный репертуар из твоих партий и тренировки на линиях, где ты теряешь очки."
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oʻz oʻyinlaringdan butun repertuaring va senga qimmatga tushgan liniyalar boʻyicha mashqlar."
           }
         }
       }
@@ -24686,6 +26938,35 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "मुफ़्त में मिलने वाला मोहरा"
+          }
+        }
+      }
+    },
+    "a friend" : {
+      "comment" : "Share card: the opponent of a challenge without a name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un amigo"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक दोस्त"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "друг"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "doʻst"
           }
         }
       }
@@ -25362,6 +27643,35 @@
         }
       }
     },
+    "accuracy vs %@" : {
+      "comment" : "Share card: under the accuracy, the opponent's name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "precisión vs %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के ख़िलाफ़ सटीकता"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "точность против %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ga qarshi aniqlik"
+          }
+        }
+      }
+    },
     "accuracy, last %lld games" : {
       "localizations" : {
         "es" : {
@@ -25594,6 +27904,35 @@
         }
       }
     },
+    "beat %@" : {
+      "comment" : "Share card: a challenge won against a friend's name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le ganó a %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ को हराया"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "победа над %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ni yengdi"
+          }
+        }
+      }
+    },
     "down %lld on the games before" : {
       "localizations" : {
         "es" : {
@@ -25711,6 +28050,35 @@
       },
       "comment" : "Caption part: game result (noun), lowercase"
     },
+    "engine" : {
+      "comment" : "Tag on the masters' move the engine prefers",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "motor"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंजन"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "движок"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dvijok"
+          }
+        }
+      }
+    },
     "lost" : {
       "localizations" : {
         "es" : {
@@ -25739,6 +28107,35 @@
         }
       },
       "comment" : "Caption part: game result, lowercase"
+    },
+    "lost to %@" : {
+      "comment" : "Share card: a challenge lost to a friend's name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "perdió con %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से हारा"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "поражение от %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ga yutqazdi"
+          }
+        }
+      }
     },
     "mate in one" : {
       "localizations" : {
@@ -26322,6 +28719,147 @@
       },
       "comment" : "Under the big “+3”"
     },
+    "puzzle in 3 minutes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "problema en 3 minutos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 मिनट में पज़ल"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "задача за 3 минуты"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 daqiqada masala"
+          }
+        }
+      }
+    },
+    "puzzle solved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "problema resuelto"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पज़ल हल"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "задача решена"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "masala yechildi"
+          }
+        }
+      }
+    },
+    "puzzles in 3 minutes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "problemas en 3 minutos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 मिनट में पज़ल"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "задач за 3 минуты"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 daqiqada masala"
+          }
+        }
+      }
+    },
+    "puzzles solved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "problemas resueltos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पज़ल हल"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "задач решено"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "masala yechildi"
+          }
+        }
+      }
+    },
+    "solved" : {
+      "comment" : "Puzzle Rush: under way, after the number of puzzles solved",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resueltos"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हल"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "решено"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yechildi"
+          }
+        }
+      }
+    },
     "the analysis board" : {
       "localizations" : {
         "es" : {
@@ -26379,6 +28917,35 @@
         }
       },
       "comment" : "Fills “Couldn't save %@.”"
+    },
+    "tied with %@" : {
+      "comment" : "Share card: a challenge tied with a friend's name",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "empató con %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से बराबरी"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ничья с %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bilan teng"
+          }
+        }
+      }
     },
     "try %lld days free" : {
       "localizations" : {
@@ -26643,6 +29210,64 @@
         }
       },
       "comment" : "Caption part: game result, lowercase"
+    },
+    "you" : {
+      "comment" : "Tag on the masters' move the player played",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tú"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुम"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ты"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sen"
+          }
+        }
+      }
+    },
+    "you played %@" : {
+      "comment" : "A move in SAN",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tú jugaste %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तुमने %@ चली"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ты сыграл %@"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sen %@ yurding"
+          }
+        }
+      }
     },
     "your username" : {
       "localizations" : {
