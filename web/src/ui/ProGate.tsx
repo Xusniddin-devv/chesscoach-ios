@@ -18,6 +18,7 @@ export type ProFeature =
   | 'deepAnalysis'
   | 'allWeaknesses'
   | 'autoSync'
+  | 'repertoire'
 
 export function ProGate({ feature, children, locked }: { feature: ProFeature; children: ReactNode; locked: ReactNode }) {
   const pro = useIsPro()

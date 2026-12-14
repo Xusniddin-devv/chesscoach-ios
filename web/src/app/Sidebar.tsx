@@ -2,7 +2,7 @@
 // Play (the bot ladder), the analysis board and Pro games, then Settings, Install and, for free users, a
 // compact Coach Pro card with the live price. `compact` = icons only (narrow windows, boards).
 import { useEffect } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { promptInstall, useInstallOffer } from './install'
 import { useIsPro } from '../data/player'
 import { t } from '../i18n'
@@ -16,6 +16,8 @@ import s from './Sidebar.module.css'
 export function Sidebar({ compact }: { compact: boolean }) {
   const isPro = useIsPro()
   const install = useInstallOffer()
+  // Your openings (and its drills) belong to You.
+  const youSection = useLocation().pathname.startsWith('/you/openings')
   return (
     <nav className={`${s.side} ${compact ? s.compact : ''}`} aria-label={t('Tabs')} data-testid="sidebar">
       <Link to="/" className={s.brand} aria-label="ChessC">
@@ -24,7 +26,7 @@ export function Sidebar({ compact }: { compact: boolean }) {
       </Link>
       <div className={s.items}>
         {TABS.map((tab) => (
-          <Item key={tab.path} to={tab.path} icon={tab.icon} title={tab.title()} end={tab.path === '/' || tab.path === '/you'} compact={compact} testId={`tab-${tab.icon}`} />
+          <Item key={tab.path} to={tab.path} icon={tab.icon} title={tab.title()} end={tab.path === '/' || tab.path === '/you'} active={tab.path === '/you' && youSection} compact={compact} testId={`tab-${tab.icon}`} />
         ))}
       </div>
       <div className={s.items}>
@@ -50,9 +52,9 @@ export function Sidebar({ compact }: { compact: boolean }) {
   )
 }
 
-function Item({ to, icon, title, end, compact, testId }: { to: string; icon: string; title: string; end?: boolean; compact: boolean; testId?: string }) {
+function Item({ to, icon, title, end, active, compact, testId }: { to: string; icon: string; title: string; end?: boolean; active?: boolean; compact: boolean; testId?: string }) {
   return (
-    <NavLink to={to} end={end} className={({ isActive }) => `${s.item} ${isActive ? s.active : ''}`} title={compact ? title : undefined} data-testid={testId}>
+    <NavLink to={to} end={end} className={({ isActive }) => `${s.item} ${isActive || active ? s.active : ''}`} title={compact ? title : undefined} data-testid={testId}>
       <Icon name={icon} size={22} />
       <span className={s.label}>{title}</span>
     </NavLink>

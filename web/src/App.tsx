@@ -14,6 +14,8 @@ import { GuessScreen } from './features/guess/GuessScreen'
 import { LearnScreen } from './features/learn/LearnScreen'
 import { LessonScreen } from './features/learn/LessonScreen'
 import { ProfileScreen } from './features/profile/ProfileScreen'
+import { DrillScreen } from './features/repertoire/DrillScreen'
+import { RepertoireScreen } from './features/repertoire/RepertoireScreen'
 import { LanguageScreen, SettingsScreen } from './features/settings/SettingsScreen'
 import { LicensesScreen, LicenseTextScreen } from './features/settings/LicensesScreen'
 import { HomeScreen } from './features/home/HomeScreen'
@@ -48,6 +50,8 @@ export default function App() {
           <Route path="/learn" element={<LearnScreen />} />
           <Route path="/learn/lesson/:id" element={<LessonScreen />} />
           <Route path="/you" element={<ProfileScreen />} />
+          <Route path="/you/openings" element={<RepertoireScreen />} />
+          <Route path="/you/openings/drill" element={<DrillScreen />} />
           <Route path="/you/settings" element={<SettingsScreen />} />
           <Route path="/you/settings/language" element={<LanguageScreen />} />
           <Route path="/you/settings/pro" element={<ProPage />} />

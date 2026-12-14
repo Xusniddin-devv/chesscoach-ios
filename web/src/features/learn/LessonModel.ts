@@ -30,9 +30,12 @@ export class LessonModel extends Observable {
   wrongMove = false
   private generation = 0
   private hold: Hold | undefined
+  private readonly onComplete: () => void
 
-  constructor(lesson: Lesson) {
+  /** `onComplete` replaces recording the lesson as done (repertoire drills aren't Learn lessons). */
+  constructor(lesson: Lesson, options: { onComplete?: () => void } = {}) {
     super()
+    this.onComplete = options.onComplete ?? (() => void completeLesson(lesson.id).then(() => recordActivity()))
     this.player = new LessonPlayer(lesson)
     this.tracker = PieceTracker.fromFen(lesson.startFen)
   }
@@ -151,7 +154,7 @@ export class LessonModel extends Observable {
         })()
         break
       case 'completed':
-        void completeLesson(this.lesson.id).then(() => recordActivity())
+        this.onComplete()
         break
       default:
         break
