@@ -32,7 +32,7 @@ describe('renderWeeklyEmail', () => {
     const mail = renderWeeklyEmail({ summary: week(), ...urls })
     expect(mail.subject).toBe('Your week: 5 games')
     expect(statRows(week(), 'en')).toEqual([
-      { label: 'Games', value: '5', detail: '3 wins · 1 loss · 1 draw' },
+      { label: 'Games', value: '5', detail: '3\u00a0wins · 1\u00a0loss · 1\u00a0draw' },
       { label: 'Average accuracy', value: '78%' },
       { label: 'Your rating', value: '1240', detail: '+35 this week' },
       { label: 'Puzzles solved', value: '12' },
@@ -71,7 +71,7 @@ describe('renderWeeklyEmail', () => {
     const mail = renderWeeklyEmail({ summary: week({ lang: 'uz' }), ...urls })
     expect(mail.subject).toBe('Haftang: 5 ta oʻyin')
     expect(mail.text).toContain('Mana haftang.')
-    expect(mail.text).toContain('Oʻyinlar: 5 (3 gʻalaba · 1 magʻlubiyat · 1 durang)')
+    expect(mail.text.replace(/\u00a0/g, ' ')).toContain('Oʻyinlar: 5 (3 gʻalaba · 1 magʻlubiyat · 1 durang)')
     expect(mail.text).toContain('Reytinging: 1240 (bu hafta +35)')
   })
 

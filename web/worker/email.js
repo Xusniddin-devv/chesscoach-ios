@@ -41,7 +41,8 @@ export function statRows(s, lang) {
   if (s.games > 0) {
     const parts = [tr(lang, '%lld wins', s.wins), tr(lang, '%lld losses', s.losses)]
     if (s.draws > 0) parts.push(tr(lang, '%lld draws', s.draws))
-    rows.push({ label: tr(lang, 'Games'), value: String(s.games), detail: parts.join(' · ') })
+    // Each part stays on one line; a narrow screen wraps between them.
+    rows.push({ label: tr(lang, 'Games'), value: String(s.games), detail: parts.map((p) => p.replace(/ /g, '\u00a0')).join(' · ') })
   }
   if (s.accuracy !== null) rows.push({ label: tr(lang, 'Average accuracy'), value: `${s.accuracy}%` })
   if (s.rating !== null) {
@@ -75,7 +76,7 @@ export function renderWeeklyEmail({ summary: s, appUrl, unsubscribeUrl }) {
   const statHtml = rows
     .map(
       (r, i) => `<tr>
-<td style="padding:12px 0;${i ? `border-top:1px solid ${LINE};` : ''}font-size:15px;color:${MUTED};">${e(r.label)}</td>
+<td style="padding:12px 16px 12px 0;${i ? `border-top:1px solid ${LINE};` : ''}font-size:15px;color:${MUTED};white-space:nowrap;">${e(r.label)}</td>
 <td align="right" style="padding:12px 0;${i ? `border-top:1px solid ${LINE};` : ''}text-align:right;"><span style="font-size:17px;font-weight:700;color:${INK};">${e(r.value)}</span>${r.detail ? `<br><span style="font-size:13px;color:${MUTED};">${e(r.detail)}</span>` : ''}</td>
 </tr>`,
     )
