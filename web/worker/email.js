@@ -82,7 +82,7 @@ export function renderWeeklyEmail({ summary: s, appUrl, unsubscribeUrl }) {
     )
     .join('\n')
 
-  const label = (text) => `<p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${ACCENT};">${e(text)}</p>`
+  const label = (text) => `<p style="margin:0 0 4px;font-size:14px;font-weight:600;color:${ACCENT};">${e(text)}</p>`
 
   const html = `<!DOCTYPE html>
 <html lang="${e(lang)}">
