@@ -313,6 +313,11 @@ export interface Prefs {
   /** Guess the GM's move: the local day (YYYY-MM-DD) and pro game of the last free guess. */
   'pro.guessDay': string | undefined
   'pro.guessGameId': string | undefined
+  /** Puzzle Rush: the best score, and the local day (YYYY-MM-DD) of the last free run. */
+  'rush.best': number | undefined
+  'rush.freeDay': string | undefined
+  /** The name put on challenge links (optional, typed by the player). */
+  'challenge.name': string | undefined
 }
 
 export const PREF_DEFAULTS: Prefs = {
@@ -332,6 +337,9 @@ export const PREF_DEFAULTS: Prefs = {
   'rc.appUserId': '',
   'pro.guessDay': undefined,
   'pro.guessGameId': undefined,
+  'rush.best': undefined,
+  'rush.freeDay': undefined,
+  'challenge.name': undefined,
 }
 
 export async function getPref<K extends keyof Prefs>(key: K, database: ChessDB = db): Promise<Prefs[K]> {

@@ -47,6 +47,8 @@ export function PuzzlesScreen() {
   const desktop = useIsDesktop()
   const storedRating = usePref('puzzles.rating')
   const rating = storedRating ?? PlayerProfile.defaultRating
+  const rushBest = usePref('rush.best')
+  const openRush = () => navigate('/puzzles/rush')
 
   useEffect(() => {
     let live = true
@@ -147,6 +149,12 @@ export function PuzzlesScreen() {
                 <span className={s.deskRatingValue}>{rating}</span>
                 <span className={p.secondary}>{t('%lld solved', solvedCount())}</span>
               </div>
+            </DeskCard>
+            <DeskCard title={t('Puzzle Rush')} trailing={rushBest !== undefined ? <span className={s.mono}>{t('Best %lld', rushBest)}</span> : undefined} testId="rush-card">
+              <span className={p.secondary}>{t('Three minutes. Three strikes.')}</span>
+              <ChunkyButton onClick={openRush} height={44} className={s.rushStart} testId="rush-open">
+                {t('Start')}
+              </ChunkyButton>
             </DeskCard>
             <DeskCard>
               <div className={s.deskCoach}>
@@ -249,6 +257,17 @@ export function PuzzlesScreen() {
           </span>
         </button>
       )}
+
+      <button type="button" className={`${p.plainButton} ${s.themeRow} ${s.rushRow}`} onClick={openRush} data-testid="rush-open">
+        <span className={`${s.token} ${s.rushToken}`}>
+          <Icon name="timer" size={24} />
+        </span>
+        <span className={s.themeText}>
+          <span className={s.themeTitle}>{t('Puzzle Rush')}</span>
+          <span className={s.themeDetail}>{t('Three minutes. Three strikes.')}</span>
+        </span>
+        {rushBest !== undefined && <span className={`${s.mono} ${s.rushBest}`}>{t('Best %lld', rushBest)}</span>}
+      </button>
 
       <div className={p.sectionTop}>
         <ScreenSectionTitle text={t('From your games')} trailing={due.length > 0 ? String(due.length) : undefined} />

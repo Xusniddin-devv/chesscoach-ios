@@ -21,6 +21,8 @@ import { BotPicker } from './features/play/BotPicker'
 import { PlayScreen } from './features/play/PlayScreen'
 import { PuzzleSessionScreen } from './features/puzzles/PuzzleSessionScreen'
 import { PuzzlesScreen } from './features/puzzles/PuzzlesScreen'
+import { RushScreen } from './features/puzzles/RushScreen'
+import { ChallengeScreen } from './features/puzzles/ChallengeScreen'
 import { ReviewScreen } from './features/review/ReviewScreen'
 import { HeadToHeadScreen } from './features/pro/HeadToHeadScreen'
 import { ProEventScreen } from './features/pro/ProEventScreen'
@@ -41,6 +43,8 @@ export default function App() {
           <Route path="/" element={<HomeScreen />} />
           <Route path="/puzzles" element={<PuzzlesScreen />} />
           <Route path="/puzzles/session" element={<PuzzleSessionScreen />} />
+          <Route path="/puzzles/rush" element={<RushScreen />} />
+          <Route path="/challenge" element={<ChallengeScreen />} />
           <Route path="/learn" element={<LearnScreen />} />
           <Route path="/learn/lesson/:id" element={<LessonScreen />} />
           <Route path="/you" element={<ProfileScreen />} />
@@ -86,7 +90,8 @@ function OnboardingGate({ children }: { children: ReactNode }) {
     }
   }, [hasOnboarded, pathname])
   const onboarded = hasOnboarded || hasProfile === true
-  if (onboarded && pathname !== '/paywall' && pathname !== '/onboarding') {
+  // A friend's challenge opens for anyone: no account, no paywall in front of it.
+  if (onboarded && pathname !== '/paywall' && pathname !== '/onboarding' && pathname !== '/challenge') {
     const route = resolveLaunchRoute({ onboarded, configured: store.hardPaywall, status: store.forced === undefined ? store.status : store.forced ? 'pro' : 'free', freeFallback: store.freeFallback })
     if (route === 'checking') return null
     if (route === 'paywall') return <Navigate to="/paywall?from=launch" replace />

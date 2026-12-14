@@ -19,7 +19,7 @@ export function isTabRoot(pathname: string): boolean {
 
 /** Screens built around a board: the desktop sidebar folds to icons there. */
 export function isBoardRoute(pathname: string): boolean {
-  return /^\/(play\/game|analysis|puzzles\/session|learn\/lesson\/|review\/)/.test(pathname)
+  return /^\/(play\/game|analysis|puzzles\/session|puzzles\/rush|challenge|learn\/lesson\/|review\/)/.test(pathname)
 }
 
 export function Shell({ children }: { children: ReactNode }) {

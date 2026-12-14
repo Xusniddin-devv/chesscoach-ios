@@ -302,3 +302,22 @@
   border-radius: 4px;
   background: var(--color-surface2);
 }
+
+/* Puzzle Rush entry */
+.rushRow {
+  margin-top: var(--space-m);
+}
+.rushToken {
+  background: var(--color-accent);
+  box-shadow: 0 4px 0 var(--color-accent-pressed);
+  color: var(--color-on-accent);
+}
+.rushBest {
+  flex: none;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.rushStart {
+  margin-top: var(--space-sm);
+}
