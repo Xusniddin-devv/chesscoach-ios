@@ -23,7 +23,7 @@ struct HomeView: View {
     @Query(sort: \UserProfile.updated, order: .reverse) private var profiles: [UserProfile]
     @Query(sort: \TrainingPlanRecord.created, order: .reverse) private var plans: [TrainingPlanRecord]
     @Query private var lessons: [LessonProgress]
-    @State private var path: [Route] = []
+    @State private var path = NavigationPath()
     @State private var game: PlaySetup?
     /// Where the result panel sends the player once the game's cover has closed.
     @State private var exit: PlayView.Exit?
@@ -84,8 +84,12 @@ struct HomeView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(.top, DS.Spacing.s)
+                    ProGamesLink()
                     continueSection(profile)
                         .padding(.top, 26)
+                    // Each adds its own top space once it has something to show.
+                    DailyGmCard()
+                    LiveNowSection(limit: 3, topPadding: 26)
                 }
                 .padding(.horizontal, 20)
             }
@@ -101,21 +105,29 @@ struct HomeView: View {
                 case .freeplay(let record): FreeplayView(record: record)
                 }
             }
+            .navigationDestination(for: ProRoute.self) { route in
+                switch route {
+                case .games: ProGamesView()
+                case .event(let tourId, let roundId): ProEventView(tourId: tourId, roundId: roundId)
+                case .headToHead(let a, let b): HeadToHeadView(a: a, b: b)
+                }
+            }
         }
         .fullScreenCover(item: $game, onDismiss: routeExit) { setup in
             PlayView(setup: setup) { exit = $0 }
         }
         .onChange(of: game) { _, started in
             // Under the cover, go back to Home so "Done" lands on Home with the new game.
-            if started != nil { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { path = [] } }
+            if started != nil { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { path = NavigationPath() } }
         }
         #if DEBUG
         .task {
-            DebugLaunch.apply(path: { path = [.botPicker] }, play: { game = $0 })
+            DebugLaunch.apply(path: { path = NavigationPath([Route.botPicker]) }, play: { game = $0 })
             if DebugReview.requested, let record = DebugReview.pick(Self.recentGames(allRecords).map(\.record)) {
-                path = [.review(record)]
+                path = NavigationPath([Route.review(record)])
             }
-            if DebugFreeplay.requested { path = [.freeplay(UserDefaults.standard.string(forKey: "debugFreeplay") == "resume" ? Self.latestFreeplay(allRecords)?.record : nil)] }
+            if let open = UserDefaults.standard.string(forKey: "debugPro") { path = DebugPro.path(open) }
+            if DebugFreeplay.requested { path = NavigationPath([Route.freeplay(UserDefaults.standard.string(forKey: "debugFreeplay") == "resume" ? Self.latestFreeplay(allRecords)?.record : nil)]) }
         }
         #endif
     }
@@ -235,9 +247,9 @@ struct HomeView: View {
         case .review(let id):
             var descriptor = FetchDescriptor<GameRecord>(predicate: #Predicate { $0.id == id })
             descriptor.fetchLimit = 1
-            if let record = try? context.fetch(descriptor).first { path = [.review(record)] }
+            if let record = try? context.fetch(descriptor).first { path = NavigationPath([Route.review(record)]) }
         case .newBot:
-            path = [.botPicker]
+            path = NavigationPath([Route.botPicker])
         case .home, nil:
             break
         }
