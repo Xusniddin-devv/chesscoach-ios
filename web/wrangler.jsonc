@@ -1,16 +1,25 @@
 // Cloudflare Workers static assets. Deploy: `npm run build && npx wrangler deploy`.
 // _headers in public/ is honoured; SPA routing comes from not_found_handling, so _redirects stays empty.
-// worker/index.js runs first for /assets/* only, so a missing asset is a 404, never the SPA page.
+// worker/index.js runs first for /assets/* (a missing asset is a 404, never the SPA page) and
+// /api/* (POST /api/session, Google / Apple sign-in).
+// Sign-in: GOOGLE_CLIENT_ID (OAuth web client) and APPLE_SERVICES_ID (Services ID) below, the
+// same values as VITE_GOOGLE_CLIENT_ID / VITE_APPLE_SERVICES_ID in the build, plus the secret
+// AUTH_SECRET (`npx wrangler secret put AUTH_SECRET`, a long random string; changing it changes
+// every account's user id, so set it once).
 {
   "name": "chessc",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "routes": [{ "pattern": "chessc.kalandarov.uz", "custom_domain": true }],
+  "vars": {
+    "GOOGLE_CLIENT_ID": "",
+    "APPLE_SERVICES_ID": ""
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/assets/*"]
+    "run_worker_first": ["/assets/*", "/api/*"]
   }
 }
