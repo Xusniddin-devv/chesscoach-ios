@@ -156,3 +156,159 @@
   font-size: var(--type-badge-glyph-size);
   font-weight: var(--type-badge-glyph-weight);
 }
+
+/* Masters: the line under the coach's card and the sheet. */
+.cardWords {
+  flex: 1;
+}
+.gmLine {
+  appearance: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-surface2);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.gmIcon {
+  flex: none;
+  color: var(--color-accent);
+}
+.gmText {
+  flex: 1;
+  min-width: 0;
+}
+.gmYou {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+.gmChevron {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+.gmHead h2 {
+  margin: 0;
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+}
+.gmHead p {
+  margin: 2px 0 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.gmRows {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.gmRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--color-surface2);
+}
+.gmRow:last-child {
+  border-bottom: 0;
+}
+.gmRowMine .gmSan {
+  color: var(--class-mistake);
+}
+.gmSan {
+  flex: none;
+  width: 54px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+}
+.gmTags {
+  flex: none;
+  width: 56px;
+  display: flex;
+}
+.gmTag,
+.gmTagYou {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-surface2);
+  color: var(--color-text-secondary);
+}
+.gmTagYou {
+  background: color-mix(in srgb, var(--class-mistake) 22%, var(--color-surface));
+  color: var(--class-mistake);
+}
+.gmBar {
+  flex: 1;
+  min-width: 40px;
+  height: 8px;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--color-surface2);
+}
+.gmCount {
+  flex: none;
+  width: 52px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.gmShare {
+  flex: none;
+  width: 40px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+.gmNote {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.gmGame {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px var(--space-m);
+  border: 0;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gmGame:disabled {
+  opacity: 0.7;
+}
+.gmGameText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gmGameTitle {
+  font-size: 17px;
+  font-weight: 600;
+}
+.gmGameMeta {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}

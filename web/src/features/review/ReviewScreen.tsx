@@ -2,12 +2,14 @@
 // classified move strip, both players' accuracy in the header, the selected move's class on the
 // board, the eval bar, and the coach's comment above the action bar. Action bar: move list (back
 // to the game inside a branch) · Guess · Best · ‹ › · flip. Moves played on the board try a line.
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ProGuessAllowance } from '../../pro/daily'
 import { refreshProGame } from '../../pro/openGame'
 import { useUpgrade } from '../../ui/ProGate'
 import type { Verdict } from '../../core/analysis/Classifier'
+import { isFreeplay } from '../../core/persistence/GameSnapshot'
+import { firstBigMistake } from '../../core/repertoire/Repertoire'
 import { getGame } from '../../data/db'
 import { loadPlayerContext, outcomeOf, useIsPro, wordingFor } from '../../data/player'
 import { getEngine } from '../../engine/StockfishEngine'
@@ -25,6 +27,7 @@ import { GameBoardScaffold } from '../shared/GameBoardScaffold'
 import { InfoCard, type InfoRow } from '../shared/InfoCard'
 import { ReviewModel } from './ReviewModel'
 import { ReviewMoveList } from './ReviewMoveList'
+import { MastersLine, MastersSheet, useMastersAt } from './MastersCard'
 import { finalFen } from '../../data/profileModel'
 import { ShareButton } from '../share/ShareButton'
 import { ShareText } from '../share/shareText'
@@ -35,6 +38,9 @@ const LIVE_REFRESH_MS = 30_000
 
 export function ReviewScreen() {
   const { id } = useParams()
+  // `?at=N`: open on ply N (a master game from the masters sheet opens at the position).
+  const [params] = useSearchParams()
+  const at = Number(params.get('at') ?? '')
   const [model, setModel] = useState<ReviewModel>()
   const [missing, setMissing] = useState(false)
 
@@ -51,6 +57,7 @@ export function ReviewScreen() {
       const wording = wordingFor(player.trainingRating)
       const avatar = tierAvatar(player.tier)
       m = new ReviewModel(snapshot, getEngine(), wording, avatar)
+      if (Number.isInteger(at) && at > 0 && at <= snapshot.moves.length) m.select(at)
       setModel(m)
       // A live pro game is read by the coach once it ends; until then it follows the broadcast.
       if (!m.isLive) void m.start()
@@ -73,6 +80,7 @@ export function ReviewScreen() {
       live = false
       m?.cancel()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `at` only matters when the game opens
   }, [id])
 
   if (missing)
@@ -92,6 +100,7 @@ function ReviewView({ model }: { model: ReviewModel }) {
   const full = useIsPro()
   const upgradeGuess = useUpgrade('guessTheMove')
   const [showingMoves, setShowingMoves] = useState(false)
+  const [showingMasters, setShowingMasters] = useState(false)
   const snapshot = model.snapshot
   const user = snapshot.userColor
   const other = user === 'w' ? 'b' : 'w'
@@ -150,6 +159,12 @@ function ReviewView({ model }: { model: ReviewModel }) {
 
   const verdict = model.selectedVerdict
   const text = model.explanation
+
+  // The player's first big mistake in their own game, against what masters played there.
+  const mistake = model.analysis && !model.isPro && !isFreeplay(snapshot) ? firstBigMistake({ ...snapshot, analysis: model.analysis }) : undefined
+  const masters = useMastersAt(mistake?.facts.fenBefore)
+  const atMistake = mistake !== undefined && !model.isInBranch && model.selectedPly === mistake.ply
+  const gm = atMistake && masters && mistake ? <MastersLine position={masters} verdict={mistake} onOpen={() => setShowingMasters(true)} /> : undefined
   const marks = full ? model.marks : {}
   const strip = full ? model.stripItems : model.stripItems.map((i) => ({ ...i, moveClass: undefined }))
 
@@ -249,8 +264,11 @@ function ReviewView({ model }: { model: ReviewModel }) {
             <GameAction title={t('Flip')} icon="flip" onClick={() => model.flip()} testId="action-flip" />
           </>
         }
-        card={verdict && text ? full ? <ExplanationCard key={verdict.ply} verdict={verdict} text={text} /> : <LockedReviewCard /> : undefined}
+        card={verdict && text ? full ? <ExplanationCard key={verdict.ply} verdict={verdict} text={text} footer={gm} /> : <LockedReviewCard footer={gm} /> : undefined}
       />
+      {showingMasters && masters && mistake && (
+        <MastersSheet position={masters} verdict={mistake} fen={mistake.facts.fenBefore} side={user} onClose={() => setShowingMasters(false)} />
+      )}
       {showingMoves && (
         <ReviewMoveList
           model={model}
@@ -267,20 +285,21 @@ function ReviewView({ model }: { model: ReviewModel }) {
 }
 
 /** The selected move's class pill and the coach's comment. Opaque `surface` with a hairline. */
-function ExplanationCard({ verdict, text }: { verdict: Verdict; text: string }) {
+function ExplanationCard({ verdict, text, footer }: { verdict: Verdict; text: string; footer?: ReactNode }) {
   return (
     <div className={s.card} data-testid="explanation-card">
       <CoachAvatar pose={poseFor(verdict.classification)} size={44} className={s.cardAvatar} />
       <div className={s.cardWords}>
         <ClassPill moveClass={verdict.classification} />
         <CoachText text={marked(text, verdict.san)} />
+        {footer}
       </div>
     </div>
   )
 }
 
 /** Free users' card: the grades, comments, best moves and tried lines are Pro. */
-function LockedReviewCard() {
+function LockedReviewCard({ footer }: { footer?: ReactNode }) {
   const upgrade = useUpgrade('fullReview')
   return (
     <div className={s.card}>
@@ -290,6 +309,7 @@ function LockedReviewCard() {
         <button type="button" className={s.upgrade} onClick={upgrade} data-testid="unlock-review">
           {t('Unlock full review')}
         </button>
+        {footer}
       </div>
     </div>
   )
