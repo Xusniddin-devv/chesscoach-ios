@@ -215,5 +215,278 @@
     "ru": "Не удалось войти. Попробуй ещё раз.",
     "es": "No se pudo iniciar sesión. Inténtalo de nuevo.",
     "hi": "साइन इन नहीं हो पाया। फिर से कोशिश करो।"
+  },
+  "Pro games": {
+    "uz": "Pro oʻyinlar",
+    "ru": "Гроссмейстеры",
+    "es": "Partidas de élite",
+    "hi": "प्रो गेम"
+  },
+  "Find %@'s move": {
+    "uz": "%@ yurishini toping",
+    "ru": "Найдите ход: %@",
+    "es": "Encuentra la jugada de %@",
+    "hi": "%@ की चाल खोजें"
+  },
+  "You guessed today's pro game. Every game, any day, comes with Coach Pro.": {
+    "uz": "Bugungi oʻyinni taxmin qildingiz. Har kuni istalgan oʻyin — Coach Pro bilan.",
+    "ru": "Сегодняшнюю партию вы уже угадали. Любые партии в любой день — с Coach Pro.",
+    "es": "Ya adivinaste la partida de hoy. Cualquier partida, cualquier día, con Coach Pro.",
+    "hi": "आज का प्रो गेम आप खेल चुके हैं। हर दिन कोई भी गेम Coach Pro के साथ।"
+  },
+  "Reading the game · %lld / %lld": {
+    "uz": "Oʻyinni oʻqiyapman · %lld / %lld",
+    "ru": "Читаю партию · %lld / %lld",
+    "es": "Leyendo la partida · %lld / %lld",
+    "hi": "गेम पढ़ रहा हूँ · %lld / %lld"
+  },
+  "I read every move first. Then you guess.": {
+    "uz": "Avval har bir yurishni oʻqib chiqaman. Keyin siz taxmin qilasiz.",
+    "ru": "Сначала я разберу каждый ход. Потом угадываете вы.",
+    "es": "Primero leo cada jugada. Luego adivinas tú.",
+    "hi": "पहले मैं हर चाल पढ़ता हूँ। फिर आप अनुमान लगाइए।"
+  },
+  "Pro games · %@": {
+    "uz": "Pro oʻyinlar · %@",
+    "ru": "Гроссмейстеры · %@",
+    "es": "Partidas de élite · %@",
+    "hi": "प्रो गेम · %@"
+  },
+  "Gukesh vs Sindarov": {
+    "uz": "Gukesh – Sindarov",
+    "ru": "Гукеш – Синдаров",
+    "es": "Gukesh vs. Sindarov",
+    "hi": "गुकेश बनाम सिंदारोव"
+  },
+  "Live · %@": {
+    "uz": "Jonli · %@",
+    "ru": "В эфире · %@",
+    "es": "En directo · %@",
+    "hi": "लाइव · %@"
+  },
+  "Live": {
+    "uz": "Jonli",
+    "ru": "В эфире",
+    "es": "En directo",
+    "hi": "लाइव"
+  },
+  "Live · the coach reads the game when it ends": {
+    "uz": "Jonli · murabbiy oʻyin tugagach tahlil qiladi",
+    "ru": "В эфире · тренер разберёт партию, когда она закончится",
+    "es": "En directo · el entrenador la analiza al terminar",
+    "hi": "लाइव · गेम खत्म होने पर कोच इसे पढ़ेगा"
+  },
+  "1 draw": {
+    "uz": "1 durang",
+    "ru": "1 ничья",
+    "es": "1 tablas",
+    "hi": "1 ड्रॉ"
+  },
+  "%lld draws": {
+    "uz": "%lld durang",
+    "ru": {
+      "one": "%lld ничья",
+      "few": "%lld ничьи",
+      "many": "%lld ничьих",
+      "other": "%lld ничьи"
+    },
+    "es": "%lld tablas",
+    "hi": "%lld ड्रॉ"
+  },
+  "Searching broadcasts…": {
+    "uz": "Translyatsiyalar qidirilmoqda…",
+    "ru": "Ищу трансляции…",
+    "es": "Buscando retransmisiones…",
+    "hi": "प्रसारण खोज रहे हैं…"
+  },
+  "%lld games": {
+    "uz": "%lld ta oʻyin",
+    "ru": {
+      "one": "%lld партия",
+      "few": "%lld партии",
+      "many": "%lld партий",
+      "other": "%lld партии"
+    },
+    "es": "%lld partidas",
+    "hi": "%lld गेम"
+  },
+  "No broadcast games between them yet.": {
+    "uz": "Ular oʻrtasidagi translyatsiya qilingan oʻyinlar hali yoʻq.",
+    "ru": "Трансляций их партий пока нет.",
+    "es": "Aún no hay partidas retransmitidas entre ellos.",
+    "hi": "इनके बीच अभी कोई प्रसारित गेम नहीं।"
+  },
+  "Games": {
+    "uz": "Oʻyinlar",
+    "ru": "Партии",
+    "es": "Partidas",
+    "hi": "गेम"
+  },
+  "%@ vs %@": {
+    "uz": "%@ – %@",
+    "ru": "%@ – %@",
+    "es": "%@ vs. %@",
+    "hi": "%@ बनाम %@"
+  },
+  "Head to head": {
+    "uz": "Oʻzaro oʻyinlar",
+    "ru": "Личные встречи",
+    "es": "Cara a cara",
+    "hi": "आमने-सामने"
+  },
+  "1 win": {
+    "uz": "1 gʻalaba",
+    "ru": "1 победа",
+    "es": "1 victoria",
+    "hi": "1 जीत"
+  },
+  "%lld wins": {
+    "uz": "%lld gʻalaba",
+    "ru": {
+      "one": "%lld победа",
+      "few": "%lld победы",
+      "many": "%lld побед",
+      "other": "%lld победы"
+    },
+    "es": "%lld victorias",
+    "hi": "%lld जीत"
+  },
+  "Change": {
+    "uz": "Oʻzgartirish",
+    "ru": "Изменить",
+    "es": "Cambiar",
+    "hi": "बदलें"
+  },
+  "Search FIDE players": {
+    "uz": "FIDE oʻyinchilarini qidirish",
+    "ru": "Поиск игроков FIDE",
+    "es": "Buscar jugadores FIDE",
+    "hi": "FIDE खिलाड़ी खोजें"
+  },
+  "Pro games need a connection.": {
+    "uz": "Bu oʻyinlar uchun internet kerak.",
+    "ru": "Для партий нужен интернет.",
+    "es": "Las partidas de élite necesitan conexión.",
+    "hi": "प्रो गेम के लिए इंटरनेट चाहिए।"
+  },
+  "No players found.": {
+    "uz": "Oʻyinchi topilmadi.",
+    "ru": "Игроки не найдены.",
+    "es": "No se encontraron jugadores.",
+    "hi": "कोई खिलाड़ी नहीं मिला।"
+  },
+  "Rounds": {
+    "uz": "Turlar",
+    "ru": "Туры",
+    "es": "Rondas",
+    "hi": "राउंड"
+  },
+  "No boards yet.": {
+    "uz": "Hali doskalar yoʻq.",
+    "ru": "Досок пока нет.",
+    "es": "Aún no hay tableros.",
+    "hi": "अभी कोई बोर्ड नहीं।"
+  },
+  "This game can't be opened offline.": {
+    "uz": "Bu oʻyinni internetsiz ochib boʻlmaydi.",
+    "ru": "Эту партию нельзя открыть без интернета.",
+    "es": "Esta partida no se puede abrir sin conexión.",
+    "hi": "यह गेम ऑफ़लाइन नहीं खुल सकता।"
+  },
+  "Show all %lld boards": {
+    "uz": "Barcha %lld doskani koʻrsatish",
+    "ru": "Показать все доски (%lld)",
+    "es": "Ver los %lld tableros",
+    "hi": "सभी %lld बोर्ड दिखाएँ"
+  },
+  "Event": {
+    "uz": "Turnir",
+    "ru": "Турнир",
+    "es": "Torneo",
+    "hi": "टूर्नामेंट"
+  },
+  "Where": {
+    "uz": "Qayerda",
+    "ru": "Где",
+    "es": "Dónde",
+    "hi": "कहाँ"
+  },
+  "When": {
+    "uz": "Qachon",
+    "ru": "Когда",
+    "es": "Cuándo",
+    "hi": "कब"
+  },
+  "Time control": {
+    "uz": "Vaqt nazorati",
+    "ru": "Контроль времени",
+    "es": "Ritmo de juego",
+    "hi": "टाइम कंट्रोल"
+  },
+  "Players": {
+    "uz": "Oʻyinchilar",
+    "ru": "Игроки",
+    "es": "Jugadores",
+    "hi": "खिलाड़ी"
+  },
+  "On now": {
+    "uz": "Hozir",
+    "ru": "Сейчас идут",
+    "es": "Ahora",
+    "hi": "अभी चल रहे"
+  },
+  "Uzbekistan": {
+    "uz": "Oʻzbekiston",
+    "ru": "Узбекистан",
+    "es": "Uzbekistán",
+    "hi": "उज़्बेकिस्तान"
+  },
+  "Recent": {
+    "uz": "Yaqinda",
+    "ru": "Недавние",
+    "es": "Recientes",
+    "hi": "हाल के"
+  },
+  "%@ vs %@: every game": {
+    "uz": "%@ – %@: barcha oʻyinlar",
+    "ru": "%@ – %@: все партии",
+    "es": "%@ vs. %@: todas las partidas",
+    "hi": "%@ बनाम %@: सभी गेम"
+  },
+  "Offline · from %@": {
+    "uz": "Oflayn · %@ holati",
+    "ru": "Офлайн · данные на %@",
+    "es": "Sin conexión · de las %@",
+    "hi": "ऑफ़लाइन · %@ का"
+  },
+  "Live now": {
+    "uz": "Hozir efirda",
+    "ru": "Сейчас в эфире",
+    "es": "En directo ahora",
+    "hi": "अभी लाइव"
+  },
+  "Play again": {
+    "uz": "Yana oʻynash",
+    "ru": "Ещё раз",
+    "es": "Jugar otra vez",
+    "hi": "फिर खेलें"
+  },
+  "Your free game today": {
+    "uz": "Bugungi bepul oʻyiningiz",
+    "ru": "Бесплатная партия на сегодня",
+    "es": "Tu partida gratis de hoy",
+    "hi": "आज का आपका मुफ़्त गेम"
+  },
+  "Free once a day": {
+    "uz": "Kuniga bir marta bepul",
+    "ru": "Бесплатно раз в день",
+    "es": "Gratis una vez al día",
+    "hi": "दिन में एक बार मुफ़्त"
+  },
+  "Guess the GM's move": {
+    "uz": "Grossmeyster yurishini toping",
+    "ru": "Угадайте ход гроссмейстера",
+    "es": "Adivina la jugada del GM",
+    "hi": "GM की चाल का अनुमान लगाइए"
   }
 }
