@@ -55,6 +55,25 @@ vendored Stockfish 18 build. Design rules: `docs/design/decisions.md`; grading n
 | Background analysis (quick pass, full upgrades, plan rebuild), engine holds (`.holdsEngine()`) | `App/Services/BackgroundAnalysis.swift`, `ChessCore/Analysis/AnalysisQueue.swift`, `StockfishKit/StockfishEngine.swift` (`analyzeInBackground`) |
 | Auto-sync of the linked account (Pro): new games since the newest stored, rating refresh, throttle / backoff, pull to refresh (`.autoSyncRefreshable()`), background app refresh (`ChessCoachApp`, `uz.xq.chessc.sync`), unlink | `App/Services/GameAutoSync.swift`; cursor / stop-at-known / `SyncSchedule`: `ChessCore/Import/GameSync.swift`, clients' `games(_:since:limit:isKnown:)` |
 | Platform evals / accuracies (chess.com review, Lichess server analysis) | `ChessCore/Import/PlatformEvals.swift`, `GameSnapshot.platformAccuracy` |
+| Pro games link (under the sparring link), Guess the GM's move daily card, Live now streamers (hidden when empty) | `App/Features/Pro/ProHomeCards.swift`; routes: `ProRoute` + `.navigationDestination` in `HomeView.swift` |
+
+## Pro games
+
+Data only from the ChessC worker (`https://chessc.kalandarov.uz/api/pro/*`, never Lichess directly). Pro games never enter SwiftData: they live in a file cache (`Application Support/ProCache`), so stats, plan, rating, streak and sync never see them (`GameSnapshot.Source.pro`, `isProGame`).
+
+| Feature | Files |
+|---|---|
+| Worker client, disk + memory cache, kept / fresh / stale answers, opened games with their analysis | `ChessCore/Pro/ProAPI.swift`; app side (shared API, DEBUG `-proOffline YES`, free daily guess allowance, `ProLoad`): `App/Features/Pro/ProService.swift` |
+| Broadcast JSON (top, search, tour, round, streamers, FIDE search) | `ChessCore/Pro/Broadcast.swift` |
+| Broadcast PGN → `ProGame` (snapshot + players), ids, round names | `ChessCore/Pro/ProPGN.swift` |
+| Head-to-head (preset Gukesh vs Sindarov, shared events, filter, score) | `ChessCore/Pro/HeadToHead.swift`, `App/Features/Pro/HeadToHeadView.swift` (FIDE picker sheet inside) |
+| Uzbekistan's players in current rounds | `ChessCore/Pro/UzbekPlayers.swift` |
+| Daily guess pick (one game a day from the WCC / Tata Steel tours), free once a day, Coach Pro unlimited | `ChessCore/Pro/DailyGuess.swift`, `ProService.canGuess`, `ReviewView.requestGuess` |
+| Pro games screen (WCC scoreboard, On now, Uzbekistan, Recent, Live now) | `App/Features/Pro/ProGamesView.swift` |
+| Event view (round chips, boards, 30 s refresh while live) | `App/Features/Pro/ProEventView.swift` |
+| Shared parts (rows, scoreboard, photos, offline notice, opener → Review) | `App/Features/Pro/ProParts.swift` |
+| Review / Guess of a pro game (players' names and photos, accuracies, analysis saved to the pro cache) | `ReviewModel.init(pro:)`, `ReviewView.init(pro:guessFirst:)`, `EngineHub.makeReview(pro:)`, `GuessModel.pro` |
+| DEBUG launch arguments (`-debugPro games|h2h|h2h-custom|event:<tour>[:<round>]`) | `App/Features/Pro/DebugPro.swift` |
 
 ## Analysis board (Freeplay) and position editor
 
@@ -181,6 +200,6 @@ vendored Stockfish 18 build. Design rules: `docs/design/decisions.md`; grading n
 
 | Area | Files |
 |---|---|
-| ChessCore (Swift Testing, `swift test`) | `Packages/ChessCore/Tests/ChessCoreTests/*` (fake engine: `Support/FakeEngine.swift`) |
+| ChessCore (Swift Testing, `swift test`) | `Packages/ChessCore/Tests/ChessCoreTests/*` (fake engine: `Support/FakeEngine.swift`; pro games parsing / cache / head-to-head with web fixtures: `ProTests.swift`, `Fixtures/Pro/`) |
 | StockfishKit | `Packages/StockfishKit/Tests/StockfishKitTests/*` |
 | App (simulator) | `AppTests/*`: Play flow, Review, Profile, Freeplay + Guess (`FreeplayTests.swift`: saving, freeplay exclusion), settings / paywall, hard paywall gate matrix + free tier + paywall words + StoreKitTest plans (`HardPaywallTests.swift`), Coach Pro page facts (`MembershipTests.swift`), training store, onboarding, launch, merge invariants (`MergeIntegrationTests.swift`), decode cache / sync duplicates / store files / privacy manifest (`SyncAndStoreTests.swift`), scaffold geometry, persistence (fake engine: `AppTests/Support/FakeEngine.swift`) |
