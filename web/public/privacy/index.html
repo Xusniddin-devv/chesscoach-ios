@@ -12,12 +12,12 @@
 <main>
 <header><img src="/assets/app/icon-192.png" alt=""><a class="home" href="/">Chess Coach</a></header>
 <h1>Privacy Policy</h1>
-<p class="updated">Last updated December 13, 2026</p>
+<p class="updated">Last updated December 14, 2026</p>
 
-<p>Chess Coach (ChessC) is a web app made by Xusniddin Qalandarov ("I", "me"). This page explains what the web app does with your information. The short version: there are no accounts, no ads, no analytics and no tracking, and your games stay on your device.</p>
+<p>Chess Coach (ChessC) is a web app made by Xusniddin Qalandarov ("I", "me"). This page explains what the web app does with your information. The short version: no ads, no analytics and no tracking, and your games stay on your device. Signing in is optional, and so is the weekly report by email.</p>
 
 <h2>What stays on your device</h2>
-<p>Your games, analyses, puzzles, lessons, streak, training plan and settings are stored in your browser on your device (IndexedDB and local storage). The chess engine (Stockfish) runs in your browser, so your games are analysed without being sent anywhere. I don't have a server that stores your data, and I can't see it.</p>
+<p>Your games, analyses, puzzles, lessons, streak, training plan and settings are stored in your browser on your device (IndexedDB and local storage). The chess engine (Stockfish) runs in your browser, so your games are analysed without being sent anywhere. Your games never reach a server of mine, and I can't see them. The only thing the app ever stores on its server is the optional weekly report below.</p>
 
 <h2>chess.com and Lichess</h2>
 <p>If you enter a chess.com or Lichess username, your browser downloads that player's public games and profile from the public chess.com or Lichess API to analyse them. Only the username is sent, and only to those two services. Their own privacy policies apply to those requests.</p>
@@ -26,14 +26,26 @@
 <p>Coach Pro is sold on this website by <strong>Paddle</strong> as Merchant of Record. When you buy, Paddle receives your email address, payment details, country and the information it needs for tax and fraud checks. Your card details go to Paddle and its payment processors, never to me. See <a href="https://www.paddle.com/legal/privacy">Paddle's privacy policy</a>.</p>
 <p>The app uses <strong>RevenueCat</strong> to start checkout and to confirm whether Coach Pro is active. RevenueCat receives a random Support ID the app creates in your browser (it isn't your name or email), your purchase record from Paddle, basic checkout events (for example that checkout was opened) and, if you arrived through a link with campaign tags, those tags. This is used only so purchases work, not for advertising. See <a href="https://www.revenuecat.com/privacy">RevenueCat's privacy policy</a>. Purchases made in the iPhone app are processed by Apple.</p>
 
+<h2>Signing in</h2>
+<p>You can sign in with Google or Apple so Coach Pro works in every browser. Google or Apple confirms who you are and gives the app your email address (Apple may give a private relay address instead) and, if you allow it, your name. My server on Cloudflare checks that confirmation and turns it into an account ID; it doesn't store anything about the sign-in. Your email and name are kept only in your browser, and the account ID is shared with RevenueCat as described above. Signing out removes them from your browser.</p>
+
+<h2>Weekly report by email</h2>
+<p>If you are signed in, you can turn on a weekly report in Settings. It is off until you turn it on. While it is on:</p>
+<ul>
+<li><strong>What is stored:</strong> your account ID, your email address from the sign-in, your language, when you turned the report on, and this week's summary numbers: games played, wins, losses and draws, average accuracy, the kind of mistake you made most, puzzles solved, your Puzzle Rush best, your rating and its change, your day streak and the name of one opening line to work on. Your games, moves, chess.com or Lichess username and opponents are never sent.</li>
+<li><strong>Where:</strong> in a Cloudflare D1 database that belongs to the app. Your browser sends the summary numbers at most once a day when you open the app.</li>
+<li><strong>How it is sent:</strong> once a week, by <strong>Resend</strong>, an email delivery service, which receives your email address and the email's content to deliver it. See <a href="https://resend.com/legal/privacy-policy">Resend's privacy policy</a>. The email has no tracking pixels or tracked links.</li>
+<li><strong>How to stop:</strong> turn it off in Settings, use the unsubscribe link in any report, or use Reset all data. Any of these deletes your email address and summary from the database right away (the row is deleted, not just marked). Signing out stops new summaries, and the emails stop a week later.</li>
+</ul>
+
 <h2>Hosting</h2>
-<p>The website is served by Cloudflare. Like any web host, it processes your IP address and the pages requested to deliver them and protect the site. Apart from chess.com and Lichess (when you import games), RevenueCat and Paddle (for purchases), everything the app loads comes from this site. There are no third-party trackers.</p>
+<p>The website is served by Cloudflare. Like any web host, it processes your IP address and the pages requested to deliver them and protect the site. Apart from chess.com and Lichess (when you import games), Google and Apple (when you sign in), RevenueCat and Paddle (for purchases), everything the app loads comes from this site. There are no third-party trackers.</p>
 
 <h2>Children</h2>
 <p>The app doesn't knowingly collect personal information from anyone, including children.</p>
 
 <h2>Deleting your data</h2>
-<p>In the app, open You, then Settings, then Reset all data to delete your games, progress and settings. Clearing this site's data in your browser removes everything, including the Support ID. To have your purchase record removed from Paddle and RevenueCat, contact me using the details below.</p>
+<p>In the app, open You, then Settings, then Reset all data to delete your games, progress and settings; it also turns off the weekly report and deletes its data on the server. Clearing this site's data in your browser removes everything, including the Support ID. To have your purchase record removed from Paddle and RevenueCat, contact me using the details below.</p>
 
 <h2>Changes</h2>
 <p>If this policy changes, the new version will be posted on this page with a new date.</p>
