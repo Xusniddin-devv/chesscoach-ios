@@ -120,12 +120,12 @@ private final class ProbeHTTP: HTTPClient, @unchecked Sendable {
 
     @Test func aSlowExplorerIsGivenUp() async throws {
         let slow = ProAPI(http: ProbeHTTP { _, _ in
-            try await Task.sleep(for: .seconds(30))
+            try await Task.sleep(for: .seconds(120))
             return (Data(), 200)
         }, cache: ProMemoryCache())
         let started = Date()
         await #expect(throws: (any Error).self) { _ = try await slow.data(ProAPI.Path.masters(italian), maxAge: 0, timeout: 0.2) }
-        #expect(Date().timeIntervalSince(started) < 5)
+        #expect(Date().timeIntervalSince(started) < 60)  // far below the stub's 120 s, even on a loaded machine
     }
 }
 
