@@ -16,6 +16,8 @@ struct PuzzlesView: View {
     @AppStorage("puzzles.rating") private var rating = PlayerProfile.defaultRating
     @AppStorage("puzzles.theme") private var theme = ""
     @State private var session: PuzzleSessionSetup?
+    @State private var rushOpen = false
+    @AppStorage(RushPrefs.best) private var rushBest = 0
     @State private var blunders: [Puzzle] = []
     @State private var scroll = ScrollPosition(edge: .top)
 
@@ -28,6 +30,7 @@ struct PuzzlesView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     coach
                     daily
+                    rushRow
                     mistakes
                     practice
                 }
@@ -42,6 +45,7 @@ struct PuzzlesView: View {
             .navigationTitle("Puzzles")
         }
         .fullScreenCover(item: $session) { PuzzleSessionView(setup: $0) }
+        .fullScreenCover(isPresented: $rushOpen) { RushView() }
         .task(id: GameRecord.fingerprint(games)) { blunders = Self.blunderPuzzles(from: games) }
         #if DEBUG
         .task {
@@ -49,9 +53,11 @@ struct PuzzlesView: View {
             try? await Task.sleep(for: .seconds(1))
             if target == "practice" { scroll.scrollTo(y: 560) } else { scroll.scrollTo(edge: .bottom) }
         }
-        // `-debugPuzzle daily|practice|mistakes` opens a solver session (screenshots).
+        // `-debugPuzzle daily|practice|mistakes|rush` opens a solver session (screenshots).
         .task {
             switch UserDefaults.standard.string(forKey: "debugPuzzle") {
+            case "rush":
+                rushOpen = true
             case "daily":
                 if let p = PuzzleBank.daily(for: .now) { session = PuzzleSessionSetup(kind: .daily, title: "Daily puzzle", puzzles: [p]) }
             case "practice":
@@ -283,6 +289,44 @@ struct PuzzlesView: View {
         case (false, true): String(localized: "Daily puzzle, Black to move, solved today")
         case (false, false): String(localized: "Daily puzzle, Black to move, not solved yet")
         }
+    }
+
+    // MARK: Puzzle Rush
+
+    /// Puzzle Rush as a theme row with an accent timer token and the best score.
+    private var rushRow: some View {
+        Button { rushOpen = true } label: {
+            HStack(spacing: DS.Spacing.sm) {
+                IconImage("timer", size: 24)
+                    .foregroundStyle(DS.Color.onAccent)
+                    .frame(width: 52, height: 48)
+                    .background(DS.Color.accent, in: Ellipse())
+                    .background(alignment: .bottom) {
+                        Ellipse().fill(DS.Color.accentPressed).frame(height: 48).offset(y: 4)
+                    }
+                    .padding(.bottom, 4)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Puzzle Rush")
+                        .font(DS.Font.headline)
+                        .foregroundStyle(DS.Color.text)
+                    Text("Three minutes. Three strikes.")
+                        .font(DS.Font.subheadline)
+                        .foregroundStyle(DS.Color.textSecondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: DS.Spacing.s)
+                if rushBest > 0 {
+                    Text("Best \(rushBest)", comment: "Puzzle Rush: the best score")
+                        .font(DS.Font.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(DS.Color.textSecondary)
+                }
+            }
+            .padding(.vertical, DS.Spacing.s)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.top, DS.Spacing.m)
+        .accessibilityIdentifier("puzzles.rush")
     }
 
     // MARK: Mistakes
