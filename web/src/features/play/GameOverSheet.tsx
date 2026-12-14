@@ -50,7 +50,7 @@ export function GameOverSheet({
     isOpeningReview && model.summaryProgress !== undefined ? t('Analysing… %@', percent(model.summaryProgress)) : t('Review game')
 
   return (
-    <Sheet onClose={busy ? undefined : onClose} closeButton dim={false} label={model.resultLine} testId="game-over" className={s.sheet}>
+    <Sheet onClose={busy ? undefined : onClose} closeButton dim={false} closeOnBackdrop={false} desktopWidth={560} label={model.resultLine} testId="game-over" className={s.sheet}>
       <div className={s.content}>
         <div className={s.header}>
           {outcome === 'won' && (

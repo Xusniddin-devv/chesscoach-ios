@@ -1,9 +1,11 @@
 // A sheet (iOS `.sheet`): slides up from the bottom on a phone, a centred panel on a desktop.
 // Opaque (content, not glass). `dim` adds a backdrop that closes it on a tap when `onClose` is set.
+// On desktop every sheet is a centred modal over a dimmed backdrop (`desktopWidth` wide at most).
 import { useEffect, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../i18n'
 import { Icon } from './components'
+import { useIsDesktop } from './observable'
 import s from './Sheet.module.css'
 
 export function Sheet({
@@ -16,6 +18,8 @@ export function Sheet({
   className,
   label,
   testId,
+  desktopWidth,
+  closeOnBackdrop = true,
 }: {
   children: ReactNode
   onClose?: () => void
@@ -28,7 +32,13 @@ export function Sheet({
   className?: string
   label?: string
   testId?: string
+  /** Desktop: the modal's width (default 460 px). */
+  desktopWidth?: number
+  /** Whether a tap on the dimmed backdrop closes it. */
+  closeOnBackdrop?: boolean
 }) {
+  const desktop = useIsDesktop()
+  const dimmed = dim || desktop
   useEffect(() => {
     if (!onClose) return
     const key = (e: KeyboardEvent) => {
@@ -39,12 +49,12 @@ export function Sheet({
   }, [onClose])
 
   return createPortal(
-    <div className={`${s.layer} ${dim ? s.dim : s.passThrough}`} onClick={dim && onClose ? onClose : undefined}>
+    <div className={`${s.layer} ${dimmed ? s.dim : s.passThrough}`} onClick={dimmed && onClose && closeOnBackdrop ? onClose : undefined}>
       <div
         className={`${s.sheet} ${className ?? ''}`}
-        style={{ background, maxHeight }}
+        style={{ background, maxHeight, maxWidth: desktop && desktopWidth ? desktopWidth : undefined }}
         role="dialog"
-        aria-modal={dim}
+        aria-modal={dimmed}
         aria-label={label}
         data-testid={testId}
         onClick={(e) => e.stopPropagation()}

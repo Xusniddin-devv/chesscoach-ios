@@ -59,6 +59,16 @@ export function useIsDesktop(): boolean {
   return useMediaQuery('(min-width: 900px)')
 }
 
+/** Desktop with room for the labelled sidebar and a right rail (≥ 1100 px). */
+export function useIsWide(): boolean {
+  return useMediaQuery('(min-width: 1100px)')
+}
+
+/** Board screens get three columns (info · board · moves) from 1280 px. */
+export function useIsBoardWide(): boolean {
+  return useMediaQuery('(min-width: 1280px)')
+}
+
 export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
