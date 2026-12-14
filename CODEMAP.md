@@ -112,6 +112,8 @@ Data only from the ChessC worker (`https://chessc.kalandarov.uz/api/pro/*`, neve
 | Analysis run + store, stepping, branches, comments | `App/Features/Review/ReviewModel.swift` |
 | Move list sheet (accuracy, class counts, moves) | `App/Features/Review/ReviewMoveList.swift` |
 | DEBUG launch arguments (-debugReview …) | `App/Features/Review/DebugReview.swift` |
+| "GMs here played …" line at the first big mistake (first 20 moves), masters' moves sheet, a master game opened as a pro game at the position | `App/Features/Review/MastersCard.swift`, `ReviewModel.firstMistake`; explorer through the worker: `ChessCore/Pro/Masters.swift` (`ProAPI.masters(at:)`, `masterGame`) |
+| Share the game's accuracy as a card (toolbar, own games) | `ReviewView.swift` toolbar → `App/Features/Share/ShareCard.swift` |
 | Bulk analysis of a finished game | `ChessCore/Analysis/GameAnalyzer.swift`, `ChessCore/Analysis/GameAnalysis.swift` |
 | Live grading of a branch (ordered, generation-guarded) | `ChessCore/Analysis/LineGrader.swift` |
 
@@ -122,6 +124,8 @@ Data only from the ChessC worker (`https://chessc.kalandarov.uz/api/pro/*`, neve
 | Profile tab "You" (piece hero + goal line, last-games filmstrip, ribbon, habits, "Fix it", Settings gear) | `App/Features/Profile/ProfileView.swift` |
 | Stats from saved games (bots + imports, never freeplay); `rating` = platform rating for imports, else `estimate` | `App/Features/Profile/ProfileModel.swift` |
 | "Fix it" puzzles for a habit (own positions first, then bank) | `ChessCore/Puzzles/BlunderPuzzles.swift` (`fixIt`) |
+| Rating chart (1M / 3M / All) from daily snapshots (local JSON, not CloudKit) merged with saved games | `App/Features/Profile/RatingChartView.swift`, `ChessCore/Profile/RatingHistory.swift` (`RatingSnapshotStore`) |
+| Your openings: overview on You (free: top line + locked rows), Openings page (White/Black, lines to fix, tree explorer), drills (Coach Pro `repertoire`) | `App/Features/Profile/Openings/OpeningsView.swift`, `OpeningsParts.swift` (`RepertoireData`, `DrillView`); `ChessCore/Repertoire/Repertoire.swift` |
 
 ## Puzzles
 
@@ -133,6 +137,8 @@ Data only from the ChessC worker (`https://chessc.kalandarov.uz/api/pro/*`, neve
 | Solution explanation (chips), puzzle rating (Elo, first outcomes) | `ChessCore/Puzzles/PuzzleExplainer.swift`, `ChessCore/Puzzles/PuzzleRating.swift` |
 | Puzzle format, playability guard (`Puzzle.isServable`), solver rules, bank (6,000 Lichess CC0), daily, own-mistake puzzles | `ChessCore/Puzzles/*`, `Resources/puzzles.json`, `scripts/gen-puzzles.sh` |
 | Spaced repetition, day streak | `ChessCore/Training/SRS.swift`, `Streak.swift` |
+| Puzzle Rush (3 min, 3 strikes, rising difficulty; free once a day) with result, Challenge a friend link (chessc.uz) | `App/Features/Puzzles/Rush/RushView.swift`, `RushModel.swift`; queue: `ChessCore/Puzzles/PuzzleRush.swift`; DEBUG `-debugPuzzle rush`, `-debugRush …` |
+| Share cards (1080×1350 PNG: review accuracy, rush score, challenge) and share wording / links | `App/Features/Share/ShareCard.swift` (`ShareText`, `ShareCardButton`, DEBUG `-debugShareCard YES`) |
 
 ## Learn
 
