@@ -40,6 +40,8 @@ enum ProFeature: String, CaseIterable, Identifiable {
     case allWeaknesses
     /// New chess.com / Lichess games synced from the linked account on their own.
     case autoSync
+    /// You: the whole repertoire (Openings page) and drills on the player's own lines.
+    case repertoire
 
     var id: String { rawValue }
 
@@ -59,6 +61,7 @@ enum ProFeature: String, CaseIterable, Identifiable {
         case .deepAnalysis: String(localized: "Let the engine think longer on every position.")
         case .allWeaknesses: String(localized: "See every habit that keeps costing you games, not just the top one.")
         case .autoSync: String(localized: "Your new chess.com and Lichess games arrive on their own, analysed and turned into puzzles.")
+        case .repertoire: String(localized: "Your whole repertoire from your own games, and drills on the lines that cost you.")
         }
     }
 }

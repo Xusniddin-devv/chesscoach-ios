@@ -134,7 +134,7 @@ struct RootTabView: View {
             case "learn": tab = .learn
             default: break
             }
-            if ["settings", "paywall", "licenses", "pro"].contains(UserDefaults.standard.string(forKey: "debugOpen")) { tab = .profile }
+            if ["settings", "paywall", "licenses", "pro", "openings"].contains(UserDefaults.standard.string(forKey: "debugOpen")) { tab = .profile }
         }
         #endif
     }

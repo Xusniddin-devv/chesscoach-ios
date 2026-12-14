@@ -6,7 +6,7 @@ import ChessCore
 /// games as a filmstrip of final positions (→ Review), how you move (accuracy and the quality
 /// of your moves per game), and what keeps costing you (habits, shown on a real position).
 struct ProfileView: View {
-    private enum Route: Hashable { case review(GameRecord), settings }
+    private enum Route: Hashable { case review(GameRecord), settings, openings }
 
     @Query(sort: \GameRecord.date, order: .reverse) private var records: [GameRecord]
     @Query(sort: \UserProfile.updated, order: .reverse) private var profiles: [UserProfile]
@@ -17,6 +17,8 @@ struct ProfileView: View {
     @State private var fixSession: PuzzleSessionSetup?
     @State private var paywall = false
     @State private var ratingPoints: [RatingPoint] = []
+    @State private var repertoire: RepertoireData?
+    @State private var drill: DrillRequest?
 
     /// Puzzles in a "Fix it" session.
     static let fixCount = 5
@@ -34,6 +36,9 @@ struct ProfileView: View {
                     lastGames(model)
                     if let accuracy = model.recentAccuracy {
                         howYouMove(model, accuracy: accuracy)
+                    }
+                    if let repertoire, !repertoire.isEmpty {
+                        openings(repertoire)
                     }
                     let weaknesses = model.weaknesses
                     if !weaknesses.isEmpty {
@@ -76,15 +81,25 @@ struct ProfileView: View {
                 switch route {
                 case .review(let record): ReviewView(record: record)
                 case .settings: SettingsView()
+                case .openings: OpeningsView(data: repertoire ?? RepertoireData(snapshots: []))
                 }
             }
         }
         .fullScreenCover(item: $fixSession) { PuzzleSessionView(setup: $0) }
+        .fullScreenCover(item: $drill) { DrillView(request: $0) }
         .paywall(isPresented: $paywall, feature: .unlimitedPuzzles)
         .task(id: "\(GameRecord.fingerprint(records))|\(profiles.first?.platformRating ?? 0)") {
             let platform = profiles.first?.platformRating
-            ratingPoints = ProfileRatingHistory.points(model: ProfileModel(records: records, platformRating: platform), platformRating: platform)
+            let profile = ProfileModel(records: records, platformRating: platform)
+            ratingPoints = ProfileRatingHistory.points(model: profile, platformRating: platform)
+            repertoire = RepertoireData(snapshots: profile.games.map(\.snapshot))
         }
+        #if DEBUG
+        .task(id: repertoire?.isEmpty) {
+            // `-debugOpen openings`: the Openings page (screenshots).
+            if UserDefaults.standard.string(forKey: "debugOpen") == "openings", repertoire?.isEmpty == false, path.isEmpty { path = [.openings] }
+        }
+        #endif
         #if DEBUG
         .task { if ["settings", "paywall", "licenses", "pro"].contains(UserDefaults.standard.string(forKey: "debugOpen")) { path = [.settings] } }
         .task {
@@ -132,6 +147,25 @@ struct ProfileView: View {
             .padding(.top, 30)
             .padding(.bottom, DS.Spacing.sm)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: Your openings
+
+    @ViewBuilder
+    private func openings(_ data: RepertoireData) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            sectionTitle("Your openings")
+            Spacer()
+            NavigationLink(value: Route.openings) {
+                Text("See all")
+                    .font(DS.Font.subheadline.weight(.semibold))
+                    .foregroundStyle(DS.Color.accent)
+            }
+            .accessibilityIdentifier("openings.seeAll")
+        }
+        OpeningsOverview(data: data, isPro: entitlements.isPro) { spot in
+            if entitlements.isPro { drill = DrillRequest(spot: spot) }
+        }
     }
 
     // MARK: Your last games

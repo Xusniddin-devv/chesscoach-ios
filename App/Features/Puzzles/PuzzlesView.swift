@@ -568,9 +568,10 @@ struct RatingRuler: View {
                 HStack(alignment: .bottom, spacing: 0) {
                     ForEach(bars, id: \.self) { rating in
                         let share = shares[rating] ?? peak * 0.1
+                        let barHeight: CGFloat = max(6, h * CGFloat(share / peak) * 0.9 + 6)
                         Capsule()
                             .fill(rating <= value ? DS.Color.accent : DS.Color.surface2)
-                            .frame(width: max(2, pitch * 0.5), height: max(6, h * CGFloat(share / peak) * 0.9 + 6))
+                            .frame(width: max(2, pitch * 0.5), height: barHeight)
                             .frame(width: pitch, height: h, alignment: .bottom)
                     }
                 }
