@@ -75,9 +75,10 @@ struct ReviewView: View {
                 case .record(let record): model = hub.makeReview(record: record, wording: hub.wording)
                 case .pro(let game): model = hub.makeReview(pro: game, wording: hub.wording)
                 }
+                // A master game opens where the position came up, while it is analysed.
+                if let startPly { model?.select(ply: startPly) }
             }
             await model?.start()
-            if let startPly, let model, model.selectedPly == 0 { model.select(ply: startPly) }
             if guessFirst, !guessedFirst, let model, model.analysis != nil {
                 guessedFirst = true
                 requestGuess(model)
@@ -92,6 +93,9 @@ struct ReviewView: View {
             masters = nil
             guard let fen = model?.firstMistake?.facts.fenBefore else { return }
             masters = await ProService.shared.api.masters(at: fen)
+            #if DEBUG
+            print("REVIEW masters \(fen): \(masters.map { "\($0.total) games" } ?? "none")")
+            #endif
         }
         .holdsEngine()  // the background analysis queue yields while this screen uses the engine
         .onDisappear { model?.cancel() }
@@ -288,12 +292,17 @@ private struct ExplanationCard<Footer: View>: View {
         HStack(alignment: .top, spacing: DS.Spacing.sm) {
             CoachAvatar(pose: CoachPose(verdict.classification), size: 44)
                 .padding(.top, -4)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: DS.Spacing.s) {
-                ClassPill(moveClass: verdict.classification)
-                CoachText(CoachText.marked(text, san: verdict.san))
-                    .font(DS.Font.body)
-                    .foregroundStyle(DS.Color.text)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: DS.Spacing.s) {
+                    ClassPill(moveClass: verdict.classification)
+                    CoachText(CoachText.marked(text, san: verdict.san))
+                        .font(DS.Font.body)
+                        .foregroundStyle(DS.Color.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                // Its own element: the masters line is a button.
                 footer()
             }
         }
@@ -301,7 +310,6 @@ private struct ExplanationCard<Footer: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.large))
         .overlay(RoundedRectangle(cornerRadius: DS.Radius.large).stroke(DS.Color.surface2, lineWidth: 1))
-        .accessibilityElement(children: .combine)
     }
 }
 

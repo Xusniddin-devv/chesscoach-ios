@@ -22,9 +22,24 @@ enum DebugReview {
     static func pick(_ records: [GameRecord]) -> GameRecord? {
         switch UserDefaults.standard.string(forKey: "debugReview") {
         case "training": return records.first { $0.snapshot?.mode == .training }
-        case "gm": return records.first { $0.snapshot.flatMap(Repertoire.firstBigMistake) != nil }
+        case "gm": return nil  // see `pickWithMasters`
         default: return records.first
         }
+    }
+
+    /// `-debugReview gm`: the newest game whose first big mistake has masters' games.
+    static func pickWithMasters(_ records: [GameRecord]) async -> GameRecord? {
+        for record in records {
+            guard let mistake = record.snapshot.flatMap(Repertoire.firstBigMistake) else { continue }
+            let found = await ProService.shared.api.masters(at: mistake.facts.fenBefore)
+            log("gm try \(mistake.ply) \(found?.total ?? 0) \(mistake.facts.fenBefore)")
+            if found != nil {
+                log("gm game found \(mistake.ply) \(mistake.facts.fenBefore)")
+                return record
+            }
+        }
+        log("gm game none in \(records.count)")
+        return nil
     }
 
     private static func log(_ s: String) { print("REVIEW \(s)") }
@@ -49,9 +64,12 @@ enum DebugReview {
         guard let choice = UserDefaults.standard.string(forKey: "debugReviewPly") else { return }
         let verdicts = analysis.verdicts
         let user = model.snapshot.userColor
-        if choice == "gm", let mistake = model.firstMistake {
-            model.select(ply: mistake.ply)
-            log("selected first mistake \(mistake.ply) \(mistake.san)")
+        if choice == "gm" {
+            // Only the player's own game: a master game opened from the sheet keeps its ply.
+            if let mistake = model.firstMistake {
+                model.select(ply: mistake.ply)
+                log("selected first mistake \(mistake.ply) \(mistake.san)")
+            }
             return
         }
         let picked: Verdict? = Int(choice).flatMap { ply in verdicts.first { $0.ply == ply } }

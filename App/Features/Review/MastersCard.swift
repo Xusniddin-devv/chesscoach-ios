@@ -182,6 +182,7 @@ private struct ResultBar: View {
             }
         }
         .frame(height: 8)
+        .background(DS.Color.surface2)
         .clipShape(Capsule())
         .accessibilityLabel(Text("White \(white) · draws \(draws) · Black \(black)"))
     }

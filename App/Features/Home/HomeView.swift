@@ -124,7 +124,11 @@ struct HomeView: View {
         #if DEBUG
         .task {
             DebugLaunch.apply(path: { path = NavigationPath([Route.botPicker]) }, play: { game = $0 })
-            if DebugReview.requested, let record = DebugReview.pick(Self.recentGames(allRecords).map(\.record)) {
+            if DebugReview.requested, let record = DebugReview.pick(GameRecord.unique(allRecords)) {
+                path = NavigationPath([Route.review(record)])
+            }
+            if UserDefaults.standard.string(forKey: "debugReview") == "gm",
+               let record = await DebugReview.pickWithMasters(GameRecord.unique(allRecords)) {
                 path = NavigationPath([Route.review(record)])
             }
             if let open = UserDefaults.standard.string(forKey: "debugPro") { path = DebugPro.path(open) }
