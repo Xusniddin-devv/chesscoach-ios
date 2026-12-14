@@ -30,6 +30,9 @@ import { GameAction } from '../shared/GameParts'
 import { GameBoardScaffold } from '../shared/GameBoardScaffold'
 import { InfoCard } from '../shared/InfoCard'
 import { GuessModel } from './GuessModel'
+import { finalFen } from '../../data/profileModel'
+import { ShareButton } from '../share/ShareButton'
+import { ShareText } from '../share/shareText'
 import s from './Guess.module.css'
 
 type Loading =
@@ -358,6 +361,17 @@ function GuessScore({ model, onAgain, onDone }: { model: GuessModel; onAgain: ()
       </div>
       <div className={s.scoreButtons}>
         <PrimaryButton title={model.isPro ? t('Done') : t('Back to review')} onClick={onDone} />
+        {model.isPro && model.results.length > 0 && (
+          <ShareButton
+            filename="chessc-guess.png"
+            testId="guess-share"
+            spec={() => ({
+              ...ShareText.guess(model.results.filter((r) => r.guessUci === r.playedUci).length, model.results.length, model.name(model.side)),
+              fen: finalFen(model.snapshot),
+              orientation: model.side,
+            })}
+          />
+        )}
         <SecondaryButton title={t('Try again')} onClick={onAgain} />
       </div>
     </>

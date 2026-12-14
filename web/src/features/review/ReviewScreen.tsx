@@ -25,6 +25,9 @@ import { GameBoardScaffold } from '../shared/GameBoardScaffold'
 import { InfoCard, type InfoRow } from '../shared/InfoCard'
 import { ReviewModel } from './ReviewModel'
 import { ReviewMoveList } from './ReviewMoveList'
+import { finalFen } from '../../data/profileModel'
+import { ShareButton } from '../share/ShareButton'
+import { ShareText } from '../share/shareText'
 import s from './Review.module.css'
 
 /** How often a live pro game asks the broadcast for new moves. */
@@ -153,7 +156,22 @@ function ReviewView({ model }: { model: ReviewModel }) {
   return (
     <>
       <GameBoardScaffold
-        header={<NavHeader title={wide ? t('Review') : pro ? `${model.nameOf('w')} – ${model.nameOf('b')}` : t('vs %@', model.botName)} subtitle={wide ? undefined : subtitle} />}
+        header={
+          <NavHeader
+            title={wide ? t('Review') : pro ? `${model.nameOf('w')} – ${model.nameOf('b')}` : t('vs %@', model.botName)}
+            subtitle={wide ? undefined : subtitle}
+            trailing={
+              !pro && mine !== undefined ? (
+                <ShareButton
+                  variant="round"
+                  filename="chessc-review.png"
+                  testId="review-share"
+                  spec={() => ({ ...ShareText.review(mine, model.botName), fen: finalFen(snapshot), orientation: user })}
+                />
+              ) : undefined
+            }
+          />
+        }
         info={
           pro ? (
             <InfoCard
