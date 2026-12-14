@@ -74,6 +74,10 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
+        // A new precache name (was Workbox's default): browsers that cached an HTML page as the
+        // app bundle during a deploy refetch everything; sw-cleanup.js deletes the old cache.
+        cacheId: 'chessc',
+        importScripts: ['/sw-cleanup.js'],
         // The Stockfish WASM (~7.3 MB) must be precached so the coach works offline.
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,webp,png,ico,wasm,json,txt}'],
@@ -109,7 +113,19 @@ export default defineConfig(({ mode }) => ({
       },
     }),
   ],
-  worker: { format: 'es' },
+  // `name.hash` (Vite's default is `name-hash`). On 2026-12-14 browsers cached the SPA page, with
+  // the one-year immutable header from _headers, under an /assets/*.js URL fetched mid-deploy.
+  // New URLs step around that; worker/index.js now 404s a missing asset so it can't recur.
+  build: {
+    rollupOptions: {
+      output: {
+        entryFileNames: 'assets/[name].[hash].js',
+        chunkFileNames: 'assets/[name].[hash].js',
+        assetFileNames: 'assets/[name].[hash][extname]',
+      },
+    },
+  },
+  worker: { format: 'es', rollupOptions: { output: { entryFileNames: 'assets/[name].[hash].js', chunkFileNames: 'assets/[name].[hash].js', assetFileNames: 'assets/[name].[hash][extname]' } } },
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
