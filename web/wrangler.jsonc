@@ -6,6 +6,10 @@
 // same values as VITE_GOOGLE_CLIENT_ID / VITE_APPLE_SERVICES_ID in the build, plus the secret
 // AUTH_SECRET (`npx wrangler secret put AUTH_SECRET`, a long random string; changing it changes
 // every account's user id, so set it once).
+// Weekly report by email (worker/weekly.js): D1 database `chessc` (table from migrations/; on
+// deploy run `npx wrangler d1 migrations apply chessc --remote` once), the Monday cron below, and
+// the secret RESEND_API_KEY (`npx wrangler secret put RESEND_API_KEY`, a Resend API key for the
+// verified domain kalandarov.uz). Without the key the cron logs and sends nothing.
 {
   "name": "chessc",
   "main": "worker/index.js",
@@ -13,8 +17,13 @@
   "routes": [{ "pattern": "chessc.kalandarov.uz", "custom_domain": true }],
   "vars": {
     "GOOGLE_CLIENT_ID": "749579890179-l9c0dt742s7i0dcmn5a26i9l615dti2f.apps.googleusercontent.com",
-    "APPLE_SERVICES_ID": "uz.xq.chessc.web"
+    "APPLE_SERVICES_ID": "uz.xq.chessc.web",
+    "APP_URL": "https://chessc.kalandarov.uz",
+    "EMAIL_FROM": "ChessC <coach@kalandarov.uz>"
   },
+  "d1_databases": [{ "binding": "DB", "database_name": "chessc", "database_id": "44bff14b-9cf1-478a-9eb8-1a47fa96b152" }],
+  // Mondays 04:00 UTC (morning in Uzbekistan and Korea); the runs until 11:00 finish a long list.
+  "triggers": { "crons": ["0 4-11 * * 1"] },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
