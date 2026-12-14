@@ -9,9 +9,13 @@
 //
 // Desktop (≥ 900 px): the board on the left sized to the viewport height with the player bars
 // above and below it; a panel on the right with the moves, the status line, the card and the
-// action bar.
+// action bar. From 1280 px three columns like Lichess: the header, both players and the card
+// (coach card, explanation) on the left, the board in the middle, moves, status and the action
+// bar on the right.
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { useIsDesktop } from '../../ui/observable'
+import { AvatarImage, tierAvatar } from '../../ui/components'
+import { integer } from '../../ui/format'
+import { useIsBoardWide, useIsDesktop } from '../../ui/observable'
 import { boardStackGeometry } from './BoardStackGeometry'
 import { GameActionBar, MoveStrip, PlayerBar, StatusLine, type MoveStripItem, type PlayerBarModel, type StatusAccessory } from './GameParts'
 import s from './GameBoardScaffold.module.css'
@@ -35,6 +39,8 @@ export interface GameBoardScaffoldProps {
   cardPlacement?: CardPlacement
   /** A navigation header (back button, title) above the stack. */
   header?: ReactNode
+  /** Desktop's left column: what to show under the header (default: both players). */
+  info?: ReactNode
 }
 
 const MARGIN = 8
@@ -63,7 +69,9 @@ function useSize<T extends HTMLElement>(): [RefObject<T | null>, { width: number
 }
 
 export function GameBoardScaffold(props: GameBoardScaffoldProps) {
-  return useIsDesktop() ? <DesktopScaffold {...props} /> : <PhoneScaffold {...props} />
+  const desktop = useIsDesktop()
+  const wide = useIsBoardWide()
+  return desktop ? wide ? <WideScaffold {...props} /> : <DesktopScaffold {...props} /> : <PhoneScaffold {...props} />
 }
 
 function PhoneScaffold(p: GameBoardScaffoldProps) {
@@ -152,6 +160,61 @@ function DesktopScaffold(p: GameBoardScaffoldProps) {
           </div>
         )}
       </aside>
+    </div>
+  )
+}
+
+function WideScaffold(p: GameBoardScaffoldProps) {
+  const placement = p.cardPlacement ?? 'replacesBar'
+  const [colRef, col] = useSize<HTMLDivElement>()
+  const side = Math.max(0, Math.floor(Math.min(col.width - 2 * 24, col.height - 2 * BAR - 2 * 24)))
+  const hidesBar = p.card != null && placement === 'replacesBar'
+  return (
+    <div className={s.wide}>
+      <aside className={s.info}>
+        {p.header}
+        {p.info ?? <Players top={p.top} bottom={p.bottom} />}
+        {p.card != null && <div className={s.infoCard}>{p.card}</div>}
+      </aside>
+      <div ref={colRef} className={s.boardColumn}>
+        {side > 0 && (
+          <div className={s.boardStack} style={{ width: side }}>
+            <PlayerBar model={p.top} />
+            <div className={s.boardSlot} style={{ height: side }}>
+              {p.board(side)}
+            </div>
+            <PlayerBar model={p.bottom} />
+          </div>
+        )}
+      </div>
+      <aside className={s.side}>
+        <div className={s.panelMoves}>
+          <MoveStrip items={p.moves} startFen={p.startFen} currentPly={p.currentPly} onSelect={(ply) => p.onSelectPly(ply)} wrap />
+        </div>
+        <StatusLine text={p.status} accessory={p.statusAccessory} onBackToLive={() => p.onSelectPly(undefined)} />
+        {!hidesBar && (
+          <div className={s.panelBar}>
+            <GameActionBar embedded>{p.actions}</GameActionBar>
+          </div>
+        )}
+      </aside>
+    </div>
+  )
+}
+
+/** The left column's game card: both players, the opponent first. */
+function Players({ top, bottom }: { top: PlayerBarModel; bottom: PlayerBarModel }) {
+  return (
+    <div className={s.players} data-testid="players-card">
+      {[top, bottom].map((m, i) => (
+        <div key={i} className={s.player}>
+          <AvatarImage src={m.avatar ?? tierAvatar('pawn')} size={i === 0 ? 64 : 44} />
+          <span className={s.playerText}>
+            <span className={i === 0 ? s.playerNameBig : s.playerName}>{m.name}</span>
+            {m.elo !== undefined && <span className={s.playerElo}>{integer(m.elo)}</span>}
+          </span>
+        </div>
+      ))}
     </div>
   )
 }

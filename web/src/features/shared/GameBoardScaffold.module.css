@@ -82,3 +82,100 @@
 .panelBar {
   flex: none;
 }
+
+/* ≥ 1280 px: info · board · moves. */
+.wide {
+  display: grid;
+  grid-template-columns: clamp(280px, 18vw, 340px) minmax(0, 1fr) clamp(360px, 22vw, 420px);
+  height: 100dvh;
+  background: var(--color-background);
+}
+.wide .boardColumn {
+  min-height: 0;
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: var(--space-m);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.infoCard {
+  flex: none;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-m);
+  min-height: 0;
+}
+.players {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.player + .player {
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--color-surface2);
+}
+.playerText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.playerNameBig,
+.playerName {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.playerNameBig {
+  font-size: 20px;
+}
+.playerName {
+  font-size: var(--type-headline-size);
+}
+.playerElo {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+/* In the wide left column the header reads like a page title: left-aligned, never cut. */
+.info > header {
+  padding: 0;
+}
+.info > header > div {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.info > header > div > div:not(:last-child) {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.info > header h1,
+.info > header p {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.info > header > div > span:last-child:empty {
+  display: none;
+}

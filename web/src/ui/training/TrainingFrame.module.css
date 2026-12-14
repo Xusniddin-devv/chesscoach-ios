@@ -269,3 +269,62 @@
     animation: fade 200ms;
   }
 }
+
+/* ≥ 1280 px: coach · board · progress and buttons. */
+.wide {
+  display: grid;
+  grid-template-columns: clamp(280px, 20vw, 360px) minmax(0, 1fr) clamp(360px, 22vw, 420px);
+  height: 100dvh;
+  background: var(--color-background);
+}
+.wide .boardColumn {
+  min-height: 0;
+}
+.wideInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m) var(--space-m);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.wideSide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding-top: var(--space-m);
+  min-height: 0;
+}
+.wideProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 44px;
+  padding: 0 var(--space-m);
+}
+.narrationTall {
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  gap: var(--space-sm);
+}
+.narrationTall .coach {
+  margin-left: 0;
+}
+.narrationTall .lines {
+  align-self: stretch;
+  padding-bottom: 0;
+  gap: var(--space-s);
+}
+.narrationTall .current > span {
+  -webkit-line-clamp: 8;
+}
+.narrationTall .current::before {
+  left: 54px;
+  top: -9px;
+  bottom: auto;
+  width: 18px;
+  height: 10px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}

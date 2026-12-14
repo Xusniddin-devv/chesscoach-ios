@@ -4,13 +4,15 @@
 // band sliding up in place of the bottom row (accent when right, red when wrong).
 //
 // Desktop (>= 900 px): the board on the left sized to the viewport height, the frame's other
-// parts in a 400 px panel on the right (the two-column layout Play uses).
+// parts in a 400 px panel on the right (the two-column layout Play uses). From 1280 px three
+// columns: the close button and the coach (big, his line under him) on the left, the board in
+// the middle, the progress, answers and the bottom row or verdict band on the right.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { t } from '../../i18n'
 import { CoachAvatar, CoachText, plain, type CoachPose } from '../Coach'
 import { Icon } from '../components'
 import { vibrate } from '../haptics'
-import { useIsDesktop } from '../observable'
+import { useIsBoardWide, useIsDesktop } from '../observable'
 import { ChunkyButton, ChunkyIconButton, CHUNKY_SURFACE } from './Chunky'
 import s from './TrainingFrame.module.css'
 
@@ -70,7 +72,44 @@ export function TrainingFrame(p: TrainingFrameProps) {
   useEffect(() => {
     if (bandId) vibrate(bandKind === 'success' ? 'success' : 'error')
   }, [bandId, bandKind])
-  return useIsDesktop() ? <DesktopFrame {...p} /> : <PhoneFrame {...p} />
+  const desktop = useIsDesktop()
+  const wide = useIsBoardWide()
+  return desktop ? wide ? <WideFrame {...p} /> : <DesktopFrame {...p} /> : <PhoneFrame {...p} />
+}
+
+function WideFrame(p: TrainingFrameProps) {
+  const [colRef, col] = useSize<HTMLDivElement>()
+  const side = Math.floor(Math.max(0, Math.min(col.width - 48, col.height - 48)))
+  return (
+    <div className={s.wide} data-testid="training-frame">
+      <aside className={s.wideInfo}>
+        <button type="button" className={s.close} onClick={p.onClose} aria-label={t('Close')} data-testid="frame-close">
+          <Icon name="close" size={20} />
+        </button>
+        <Narration pose={p.pose} lines={p.lines} tall />
+      </aside>
+      <div ref={colRef} className={s.boardColumn}>
+        {side > 0 && (
+          <div className={s.boardSlot} style={{ width: side, height: side }}>
+            {p.board(side)}
+          </div>
+        )}
+      </div>
+      <aside className={s.wideSide}>
+        <div className={s.wideProgress}>
+          <SegmentedProgressBar segments={p.segments} />
+          {p.figure && (
+            <span className={s.figure} aria-label={p.figureLabel ?? p.figure}>
+              {p.figure}
+            </span>
+          )}
+        </div>
+        {!p.band && p.answers != null && <div className={s.answers}>{p.answers}</div>}
+        <div className={s.spacer} />
+        <BottomArea {...p} />
+      </aside>
+    </div>
+  )
 }
 
 function PhoneFrame(p: TrainingFrameProps) {
@@ -161,13 +200,13 @@ function BottomArea(p: TrainingFrameProps) {
  * The coach on the left, the current line in a speech bubble pointing at it; the line before
  * stays above it, smaller and dimmed, while the current one is short enough for both.
  */
-function Narration({ pose, lines }: { pose: CoachPose; lines: string[] }) {
+function Narration({ pose, lines, tall = false }: { pose: CoachPose; lines: string[]; tall?: boolean }) {
   const current = lines.at(-1)
   const previous = lines.length > 1 ? lines.at(-2) : undefined
   const showPrevious = previous !== undefined && (current?.length ?? 0) < 44
   return (
-    <div className={s.narration} role="status" aria-label={`${t('Coach')}: ${current ? plain(current) : ''}`}>
-      <CoachAvatar pose={pose} size={84} className={s.coach} />
+    <div className={`${s.narration} ${tall ? s.narrationTall : ''}`} role="status" aria-label={`${t('Coach')}: ${current ? plain(current) : ''}`}>
+      <CoachAvatar pose={pose} size={tall ? 150 : 84} className={s.coach} />
       <div className={s.lines}>
         {showPrevious && (
           <div key={`prev-${previous}`} className={s.previous}>
