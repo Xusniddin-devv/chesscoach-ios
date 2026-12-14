@@ -56,6 +56,8 @@ export interface ProTourView {
   tour: ProTour
   rounds: ProRound[]
   defaultRoundId?: string
+  /** Player photos by FIDE id. */
+  photos: Record<string, string>
 }
 
 export interface LiveStreamer {
@@ -145,7 +147,7 @@ export function parseTour(json: unknown): ProTourView | undefined {
   const t = tour(json.tour)
   if (!t) return undefined
   const rounds = Array.isArray(json.rounds) ? json.rounds.map(round).filter((r) => r !== undefined) : []
-  return { tour: t, rounds, defaultRoundId: optStr(json.defaultRoundId) }
+  return { tour: t, rounds, defaultRoundId: optStr(json.defaultRoundId), photos: photos(json) }
 }
 
 /** A broadcast status ("1-0", "½-½", "*") as a PGN result. */

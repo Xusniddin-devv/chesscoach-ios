@@ -19,6 +19,8 @@ export interface ProPgnGame {
   event: string
   /** The round tag ("6", "8.7"). */
   round?: string
+  /** The round as the broadcast names it in its URL ("Game 6", "Round 8"). */
+  roundName?: string
   date?: Date
   /** Plies in the main line. */
   plies: number
@@ -65,6 +67,16 @@ function side(tags: Record<string, string>, color: 'White' | 'Black'): ProSide {
   }
 }
 
+/** ".../game-6/L3j03TZq" → "Game 6". */
+function roundNameOf(url: string | undefined): string | undefined {
+  const parts = url?.split('?')[0].split('/').filter(Boolean) ?? []
+  const slug = parts.at(-2)
+  if (!slug || parts.length < 3 || slug === '-') return undefined
+  const words = slug.split('-').filter(Boolean)
+  if (words.length === 0) return undefined
+  return words.map((w, i) => (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' ')
+}
+
 const RESULTS: readonly GameResult[] = ['1-0', '0-1', '1/2-1/2', '*']
 
 /** Every game of a broadcast PGN that names both players. */
@@ -87,6 +99,7 @@ export function parseProPgn(text: string): ProPgnGame[] {
       result: RESULTS.find((r) => r === tags.Result) ?? '*',
       event: tags.BroadcastName ?? tags.Event ?? '',
       round: tags.Round,
+      roundName: roundNameOf(tags.BroadcastURL),
       date: PGNImporter.date(tags),
       plies: game.sans.length,
     })
@@ -140,7 +153,7 @@ export function proSnapshot(game: ProPgnGame, extra: { side?: Color; tourId?: st
       white,
       black,
       event: game.event,
-      round: extra.roundName ?? game.round,
+      round: extra.roundName ?? game.roundName ?? game.round,
       tourId: extra.tourId,
       roundId: game.roundId,
       gameId: game.gameId,

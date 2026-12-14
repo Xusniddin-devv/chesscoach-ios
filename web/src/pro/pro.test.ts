@@ -36,6 +36,7 @@ describe('broadcast parsers', () => {
     const tour = parseTour(json('broadcast-tour-wc.json'))!
     expect(tour.rounds).toHaveLength(13)
     expect(tour.rounds[12]).toMatchObject({ id: 'S4C6oJ1k', name: 'Game 13', finished: true })
+    expect(Object.keys(tour.photos).sort()).toEqual(['14205483', '46616543'])
     expect(parseTour({})).toBeUndefined()
   })
 
@@ -83,7 +84,7 @@ describe('broadcast PGN', () => {
   test('splits a tour into its games', () => {
     expect(splitPgn(text('broadcast-tour-wc.pgn'))).toHaveLength(13)
     expect(wc).toHaveLength(13)
-    expect(wc[0]).toMatchObject({ gameId: 'j7pdr7s2', roundId: 'xLgOJ6cb', result: '1/2-1/2', event: 'FIDE World Chess Championship 2026', round: '1' })
+    expect(wc[0]).toMatchObject({ gameId: 'j7pdr7s2', roundId: 'xLgOJ6cb', result: '1/2-1/2', event: 'FIDE World Chess Championship 2026', round: '1', roundName: 'Game 1' })
     expect(wc[0].white).toMatchObject({ name: 'Sindarov, Javokhir', fideId: 14205483, rating: 2782, title: 'GM' })
     expect(wc[0].plies).toBe(76)
     const live = parseProPgn(text('broadcast-round-live.pgn'))

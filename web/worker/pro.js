@@ -19,7 +19,9 @@ export const UPSTREAM = 'https://lichess.org'
 export const USER_AGENT = 'ChessC/1.0 (+https://chessc.kalandarov.uz)'
 /** The last good copy of every answer, for when Lichess fails. */
 export const STALE_S = 7 * 24 * 3600
+/** JSON answers are small; a whole event's PGN can take a while to stream. */
 const TIMEOUT_MS = 8000
+const PGN_TIMEOUT_MS = 25000
 const CACHE_ORIGIN = 'https://pro-cache.chessc.invalid'
 
 const ID = /^[A-Za-z0-9]{8}$/
@@ -132,13 +134,21 @@ export async function handlePro(request, ctx, deps = {}) {
   try {
     upstream = await doFetch(UPSTREAM + route.upstream, {
       headers: { 'user-agent': USER_AGENT, accept: route.accept },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(route.accept === PGN_TYPE ? PGN_TIMEOUT_MS : TIMEOUT_MS),
     })
   } catch {
     upstream = undefined
   }
+  /** @type {string | undefined} */
+  let body
   if (upstream?.ok) {
-    const body = await upstream.text()
+    try {
+      body = await upstream.text()
+    } catch {
+      // Timed out mid-body: treated like a failed request.
+    }
+  }
+  if (upstream?.ok && body !== undefined) {
     const ttl = route.ttl(body)
     const headers = {
       'content-type': `${route.accept}; charset=utf-8`,

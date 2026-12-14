@@ -59,7 +59,7 @@ async function load(path: string, maxAge: number): Promise<ProAnswer<string>> {
   const now = Date.now()
   if (row && now - row.fetched < maxAge) return { data: row.body, fetched: row.fetched, stale: false }
   try {
-    const res = await fetcher(`/api/pro/${path}`, { signal: AbortSignal.timeout(12 * SEC) })
+    const res = await fetcher(`/api/pro/${path}`, { signal: AbortSignal.timeout(path.endsWith('.pgn') ? 30 * SEC : 12 * SEC) })
     // Without the worker (vite dev) the SPA fallback answers with the app's HTML.
     const html = (res.headers.get('content-type') ?? '').includes('text/html')
     if (res.ok && !html) {

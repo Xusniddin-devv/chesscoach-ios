@@ -122,22 +122,23 @@ export async function loadHeadToHead(a: H2HPlayer, b: H2HPlayer): Promise<ProAns
   try {
     const [sa, sb] = await Promise.all([ProApi.search(searchTerm(a.name)), ProApi.search(searchTerm(b.name))])
     const tours = sharedTours(sa.data, sb.data)
-    let stale = sa.stale || sb.stale
+    const stale = sa.stale || sb.stale
+    let missed = 0
     const games: ProPgnGame[] = []
-    for (let i = 0; i < tours.length; i += 3) {
-      const batch = await Promise.all(tours.slice(i, i + 3).map((id) => ProApi.tourPgn(id).catch(() => undefined)))
+    // One event at a time: Lichess rate-limits bursts of PGN exports.
+    for (let i = 0; i < tours.length; i += 1) {
+      const batch = await Promise.all(tours.slice(i, i + 1).map((id) => ProApi.tourPgn(id).catch(() => undefined)))
       for (const answer of batch) {
-        if (!answer) {
-          stale = true
-          continue
-        }
-        stale ||= answer.stale
-        games.push(...answer.data)
+        if (!answer || answer.stale) missed += 1
+        if (answer) games.push(...answer.data)
       }
     }
     const found = filterHeadToHead(games, a, b)
-    if (found.length > 0 || !stale) await keepResult(h2hKey(a, b), { pgns: found.map((g) => g.pgn) })
-    return { data: found, fetched: Date.now(), stale }
+    // An event that didn't load this time is tried again next visit: only a full read is kept.
+    if (missed === 0 && !stale) await keepResult(h2hKey(a, b), { pgns: found.map((g) => g.pgn) })
+    const offline = stale || (tours.length > 0 && missed === tours.length)
+    if (offline && kept && kept.data.length > found.length) return { ...kept, stale: true }
+    return { data: found, fetched: Date.now(), stale: offline }
   } catch (e) {
     if (kept) return { ...kept, stale: true }
     throw e

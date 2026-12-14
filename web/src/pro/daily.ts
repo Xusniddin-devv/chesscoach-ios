@@ -2,7 +2,8 @@
 // winner's side ("Find Sindarov's move"). Free players get one pro game to guess a day; Coach Pro
 // any number.
 import { currentCalendar } from '../core/calendar'
-import type { Color } from '../core/rules/Rules'
+import { PGNGame, PGNImporter } from '../core/import/PGNImport'
+import { Rules, START_FEN, type Color } from '../core/rules/Rules'
 import { readPref, writePref } from '../data/prefsStore'
 import { ProApi } from './api'
 import type { ProPgnGame } from './pgn'
@@ -17,6 +18,21 @@ export interface DailyGuess {
   tourId: string
   /** The side to guess: the winner's. */
   side: Color
+  /** The card's picture: the position after move 15. */
+  fen: string
+}
+
+/** The position after `plies` half-moves of a PGN (fewer when the game is shorter). */
+export function fenAfter(pgn: string, plies: number): string {
+  const game = PGNGame.parse(pgn)
+  let fen = START_FEN
+  for (const san of game?.sans.slice(0, plies) ?? []) {
+    const uci = PGNImporter.uci(san, fen)
+    const applied = uci ? Rules.apply(uci, fen) : undefined
+    if (!applied) break
+    fen = applied.fenAfter
+  }
+  return fen
 }
 
 /** Days since 1970 in the local calendar (the daily choice changes at local midnight). */
@@ -48,7 +64,7 @@ export async function loadDaily(now: Date = new Date()): Promise<DailyGuess | un
     const tourId = DAILY_TOURS[(day + i) % DAILY_TOURS.length]
     const answer = await ProApi.tourPgn(tourId, 24 * 60 * 60 * 1000).catch(() => undefined)
     const pick = answer ? pickDaily(answer.data, day) : undefined
-    if (pick) return { ...pick, tourId }
+    if (pick) return { ...pick, tourId, fen: fenAfter(pick.game.pgn, 30) }
   }
   return undefined
 }
