@@ -185,5 +185,35 @@
     "ru": "После [Nf6] ферзь матует на [f7]. [g6] держит.",
     "es": "[Nf6] permite el mate de la dama en [f7]. [g6] aguanta.",
     "hi": "[Nf6] से वज़ीर [f7] पर मात दे देता है। [g6] बचा लेता है।"
+  },
+  "Sign in so Pro works on every device.": {
+    "uz": "Pro har bir qurilmada ishlashi uchun kir.",
+    "ru": "Войди, чтобы Pro работал на всех устройствах.",
+    "es": "Inicia sesión para tener Pro en todos tus dispositivos.",
+    "hi": "साइन इन करो, ताकि Pro हर डिवाइस पर चले।"
+  },
+  "Sign in with Apple": {
+    "uz": "Apple orqali kirish",
+    "ru": "Вход с Apple",
+    "es": "Iniciar sesión con Apple",
+    "hi": "Apple से साइन इन करें"
+  },
+  "Signed in with %@": {
+    "uz": "%@ orqali kirilgan",
+    "ru": "Вход через %@",
+    "es": "Sesión iniciada con %@",
+    "hi": "%@ से साइन इन"
+  },
+  "Sign out": {
+    "uz": "Chiqish",
+    "ru": "Выйти",
+    "es": "Cerrar sesión",
+    "hi": "साइन आउट"
+  },
+  "Couldn't sign in. Try again.": {
+    "uz": "Kirib boʻlmadi. Qayta urinib koʻr.",
+    "ru": "Не удалось войти. Попробуй ещё раз.",
+    "es": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "hi": "साइन इन नहीं हो पाया। फिर से कोशिश करो।"
   }
 }
