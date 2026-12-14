@@ -14,6 +14,7 @@ import { Rules, START_FEN, type Color, type Square } from '../core/rules/Rules'
 import { t } from '../i18n'
 import { getProfile, listGames, type ProfileRow } from './db'
 import { accuracyOf, outcomeOf } from './player'
+import { loadRatingHistory, pointsFromGames, recordRatingSnapshot, type HistoryGame, type RatingPoint } from './ratingHistory'
 import { useDataVersion } from './training'
 
 export interface ProfileGame {
@@ -213,6 +214,19 @@ export interface ProfileData {
   snapshots: GameSnapshot[]
   profileRow: ProfileRow | undefined
   model: ProfileModel
+  /** The rating over time, oldest first (You's chart). */
+  history: RatingPoint[]
+}
+
+/** The finished games as the rating history reads them. */
+export function historyGames(model: ProfileModel): HistoryGame[] {
+  return model.games.flatMap((g) => {
+    if (!g.outcome) return []
+    const imported = g.snapshot.source === 'chesscom' || g.snapshot.source === 'lichess'
+    const h: HistoryGame = { date: g.snapshot.date, rated: { botElo: g.bot?.elo ?? g.snapshot.opponentRating ?? PlayerProfile.defaultRating, outcome: g.outcome, accuracy: g.accuracy } }
+    if (imported) h.platformRating = g.snapshot.playerRatingUsed
+    return [h]
+  })
 }
 
 /** `UserProfile.platformRating`: the linked account's rating, when there is one. */
@@ -222,7 +236,11 @@ export function platformRatingOf(row: ProfileRow | undefined): number | undefine
 
 export async function loadProfileData(): Promise<ProfileData> {
   const [snapshots, profileRow] = await Promise.all([listGames(), getProfile()])
-  return { snapshots, profileRow, model: new ProfileModel(snapshots, platformRatingOf(profileRow)) }
+  const platform = platformRatingOf(profileRow)
+  const model = new ProfileModel(snapshots, platform)
+  if (model.rating !== undefined) await recordRatingSnapshot(model.rating).catch(() => false)
+  const history = await loadRatingHistory(pointsFromGames(historyGames(model), platform !== undefined))
+  return { snapshots, profileRow, model, history }
 }
 
 export function useProfileData(): ProfileData | undefined {

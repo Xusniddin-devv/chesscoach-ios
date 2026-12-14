@@ -80,6 +80,14 @@ export interface ProCacheRow {
   body: string
 }
 
+/** The rating shown on a day (one row per local day, the last value of the day). */
+export interface RatingSnapshotRow {
+  /** Local day, YYYY-MM-DD. */
+  day: string
+  rating: number
+  at: Date
+}
+
 export class ChessDB extends Dexie {
   games!: EntityTable<GameRow, 'id'>
   puzzleProgress!: EntityTable<PuzzleProgressRow, 'puzzleId'>
@@ -89,6 +97,7 @@ export class ChessDB extends Dexie {
   plans!: EntityTable<PlanRow, 'id'>
   prefs!: EntityTable<PrefRow, 'key'>
   proCache!: EntityTable<ProCacheRow, 'key'>
+  ratingHistory!: EntityTable<RatingSnapshotRow, 'day'>
 
   constructor(name = 'chessc') {
     super(name)
@@ -102,6 +111,7 @@ export class ChessDB extends Dexie {
       prefs: 'key',
     })
     this.version(2).stores({ proCache: 'key, fetched' })
+    this.version(3).stores({ ratingHistory: 'day' })
   }
 }
 
@@ -182,6 +192,16 @@ export async function putProCache(key: string, body: string, fetched: number = D
     const old = await database.proCache.orderBy('fetched').limit(count - 300).primaryKeys()
     await database.proCache.bulkDelete(old)
   }
+}
+
+// MARK: Rating history
+
+export async function ratingSnapshots(database: ChessDB = db): Promise<RatingSnapshotRow[]> {
+  return database.ratingHistory.orderBy('day').toArray()
+}
+
+export async function putRatingSnapshot(row: RatingSnapshotRow, database: ChessDB = db): Promise<void> {
+  await database.ratingHistory.put(row)
 }
 
 // MARK: Puzzles

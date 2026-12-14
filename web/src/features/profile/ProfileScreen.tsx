@@ -15,6 +15,7 @@ import { useIsDesktop, useLanguage } from '../../ui/observable'
 import { UpgradeButton } from '../../ui/ProGate'
 import { GameThumb } from '../home/HomeScreen'
 import { FIX_COUNT, useFixIt } from './fixIt'
+import { RatingChart } from './RatingChart'
 import p from '../../ui/page.module.css'
 import s from './Profile.module.css'
 
@@ -70,6 +71,9 @@ export function ProfileScreen() {
         testId="you-tab"
         rail={
           <>
+            <DeskCard title={t('Your rating')} testId="rating-card">
+              <RatingChart points={data.history} compact />
+            </DeskCard>
             {accuracy && (
               <DeskCard title={t('How you move')}>
                 <div className={s.accuracyRow} style={{ paddingBottom: 0 }}>
@@ -105,6 +109,9 @@ export function ProfileScreen() {
         </Link>
       </div>
       <PieceHero model={model} goal={goal} />
+
+      <h2 className={s.section}>{t('Your rating')}</h2>
+      <RatingChart points={data.history} />
 
       <h2 className={s.section}>{t('Your last games')}</h2>
       {model.games.length === 0 ? (
