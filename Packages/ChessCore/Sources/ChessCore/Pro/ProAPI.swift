@@ -102,14 +102,39 @@ public struct ProAPI: Sendable {
     public let cache: any ProCacheStore
     public let base: URL
     public let now: @Sendable () -> Date
+    /// Waits between retries (tests pass one that returns at once).
+    public let sleep: @Sendable (TimeInterval) async -> Void
 
     public init(http: any HTTPClient = URLSessionHTTPClient(userAgent: "ChessC-iOS/1.4"),
                 cache: any ProCacheStore = ProDiskCache.standard(), base: URL = ProAPI.base,
-                now: @escaping @Sendable () -> Date = { Date.now }) {
+                now: @escaping @Sendable () -> Date = { Date.now },
+                sleep: @escaping @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(for: .seconds($0)) }) {
         self.http = http
         self.cache = cache
         self.base = base
         self.now = now
+        self.sleep = sleep
+    }
+
+    /// The worker answers 503 when Lichess rate-limits it (upstream 429): worth a second try.
+    static func isBusy(_ status: Int) -> Bool { status == 503 || status == 429 }
+
+    /// Backoff before retry `attempt` (1-based): 1.5 s, then 4 s.
+    static func backoff(_ attempt: Int) -> TimeInterval { attempt <= 1 ? 1.5 : 4 }
+
+    /// `http.get`, given up after `timeout` seconds when there is one.
+    private func get(_ url: URL, accept: String, timeout: TimeInterval?) async throws -> (Data, Int) {
+        guard let timeout else { return try await http.get(url, accept: accept) }
+        let http = self.http
+        return try await withThrowingTaskGroup(of: (Data, Int).self) { group in
+            group.addTask { try await http.get(url, accept: accept) }
+            group.addTask {
+                try await Task.sleep(for: .seconds(timeout))
+                throw URLError(.timedOut)
+            }
+            defer { group.cancelAll() }
+            return try await group.next()!
+        }
     }
 
     // MARK: Paths and ages
@@ -136,9 +161,10 @@ public struct ProAPI: Sendable {
 
     // MARK: Text
 
-    /// The answer at `path`: the kept copy while younger than `maxAge`, else the network, else
-    /// the kept copy marked stale.
-    public func data(_ path: String, maxAge: TimeInterval) async throws -> ProAnswer<Data> {
+    /// The answer at `path`: the kept copy while younger than `maxAge`, else the network (tried
+    /// again up to `retries` times while the worker says it's busy, given up after `timeout`),
+    /// else the kept copy marked stale.
+    public func data(_ path: String, maxAge: TimeInterval, timeout: TimeInterval? = nil, retries: Int = 0) async throws -> ProAnswer<Data> {
         let kept = cache.read(path)
         let now = now()
         if let kept, now.timeIntervalSince(kept.fetched) < maxAge {
@@ -146,14 +172,22 @@ public struct ProAPI: Sendable {
         }
         if let url = URL(string: path, relativeTo: base) {
             do {
-                let (body, status) = try await http.get(url, accept: path.hasSuffix(".pgn") ? "application/x-chess-pgn" : "application/json")
-                // An HTML page is the site, not data (a misrouted request).
-                let html = body.prefix(1) == Data("<".utf8)
-                if (200..<300).contains(status), !html {
-                    cache.write(path, body: body, fetched: now)
-                    return ProAnswer(data: body, fetched: now, stale: false)
+                var attempt = 0
+                while true {
+                    let (body, status) = try await get(url, accept: path.hasSuffix(".pgn") || path.contains("/pgn/") ? "application/x-chess-pgn" : "application/json",
+                                                       timeout: timeout)
+                    // An HTML page is the site, not data (a misrouted request).
+                    let html = body.prefix(1) == Data("<".utf8)
+                    if (200..<300).contains(status), !html {
+                        cache.write(path, body: body, fetched: now)
+                        return ProAnswer(data: body, fetched: now, stale: false)
+                    }
+                    if status == 404 { throw ProError.notFound }
+                    guard Self.isBusy(status), attempt < retries else { break }
+                    attempt += 1
+                    await sleep(Self.backoff(attempt))
+                    try Task.checkCancellation()
                 }
-                if status == 404 { throw ProError.notFound }
             } catch let error as ProError {
                 throw error
             } catch is CancellationError {
@@ -194,8 +228,10 @@ public struct ProAPI: Sendable {
     public func tour(_ id: String) async throws -> ProAnswer<ProTourView> { try await get(Path.tour(id), maxAge: Self.minute, BroadcastParser.tour) }
     public func keptTour(_ id: String) -> ProAnswer<ProTourView>? { kept(Path.tour(id), BroadcastParser.tour) }
 
-    public func tourPgn(_ id: String, maxAge: TimeInterval = 10 * 60) async throws -> ProAnswer<[ProPgnGame]> {
-        try await get(Path.tourPgn(id), maxAge: maxAge, Self.pgn)
+    public func tourPgn(_ id: String, maxAge: TimeInterval = 10 * 60, retries: Int = 0) async throws -> ProAnswer<[ProPgnGame]> {
+        let answer = try await data(Path.tourPgn(id), maxAge: maxAge, retries: retries)
+        guard let value = Self.pgn(answer.data) else { throw ProError.unavailable }
+        return answer.map { _ in value }
     }
     public func keptTourPgn(_ id: String) -> ProAnswer<[ProPgnGame]>? { kept(Path.tourPgn(id), Self.pgn) }
 
@@ -248,11 +284,15 @@ extension ProAPI {
             let (foundA, foundB) = try await (sa, sb)
             let tours = HeadToHead.sharedTours(foundA.data, foundB.data)
             var stale = foundA.stale || foundB.stale
+            // At most two events at a time, each tried again while the worker is busy: Lichess
+            // rate-limits bursts of PGN exports (the worker turns its 429 into a 503).
+            let answers = await Self.limited(tours, width: HeadToHead.concurrentEvents) { id in
+                try? await self.tourPgn(id, retries: HeadToHead.retries)
+            }
             var missed = 0
             var games: [ProPgnGame] = []
-            // One event at a time: Lichess rate-limits bursts of PGN exports.
-            for id in tours {
-                if let answer = try? await tourPgn(id) {
+            for answer in answers {
+                if let answer {
                     if answer.stale { missed += 1 }
                     games += answer.data
                 } else {
@@ -268,6 +308,28 @@ extension ProAPI {
         } catch {
             if let kept { return ProAnswer(data: kept.data, fetched: kept.fetched, stale: true) }
             throw error
+        }
+    }
+
+    /// `work` over `items`, at most `width` at a time; results in the items' order.
+    static func limited<T: Sendable, R: Sendable>(_ items: [T], width: Int, _ work: @escaping @Sendable (T) async -> R) async -> [R] {
+        await withTaskGroup(of: (Int, R).self) { group in
+            var out = [R?](repeating: nil, count: items.count)
+            var next = 0
+            while next < min(width, items.count) {
+                let i = next
+                group.addTask { (i, await work(items[i])) }
+                next += 1
+            }
+            for await (i, r) in group {
+                out[i] = r
+                if next < items.count {
+                    let j = next
+                    group.addTask { (j, await work(items[j])) }
+                    next += 1
+                }
+            }
+            return out.map { $0! }
         }
     }
 

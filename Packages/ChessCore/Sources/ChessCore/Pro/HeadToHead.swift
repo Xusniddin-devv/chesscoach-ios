@@ -46,6 +46,9 @@ public enum HeadToHead {
     public static let maxTours = 10
     /// A result is kept an hour, then rebuilt (the broadcasts it reads are edge-cached).
     public static let maxAge: TimeInterval = 3600
+    /// Events read at once, and tries again when the worker is busy (503).
+    public static let concurrentEvents = 2
+    public static let retries = 2
 
     static func fold(_ s: String) -> String {
         s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
