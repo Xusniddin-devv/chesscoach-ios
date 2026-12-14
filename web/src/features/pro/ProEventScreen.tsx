@@ -1,5 +1,6 @@
 // One broadcast: its rounds, and the chosen round's boards as small boards with both players
 // (Lichess's multiboard). A live round refreshes every 30 s. Tapping a board opens it in Review.
+import { useEffect, useRef } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { getLanguage, t } from '../../i18n'
 import { paths, parsers, ProApi, proKept } from '../../pro/api'
@@ -40,11 +41,18 @@ export function ProEventScreen() {
   const name = tour.data?.tour.name ?? round.data?.tour.name ?? ''
   const roundName = selected?.name ?? round.data?.round.name
 
+  // The chosen round's chip in view (the last game of a long match sits far right).
+  const roundsRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = roundsRef.current
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (row && chip) row.scrollLeft = chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2
+  }, [roundId, rounds.length])
   const pick = (r: ProRound) => setParams({ round: r.id }, { replace: true })
   const body = (
     <>
       {rounds.length > 1 && (
-        <div className={e.rounds} role="tablist" aria-label={t('Rounds')}>
+        <div className={e.rounds} ref={roundsRef} role="group" aria-label={t('Rounds')}>
           {rounds.map((r) => (
             <Chip key={r.id} title={r.ongoing ? `${r.name} · ${t('Live')}` : r.name} selected={r.id === roundId} onClick={() => pick(r)} />
           ))}
