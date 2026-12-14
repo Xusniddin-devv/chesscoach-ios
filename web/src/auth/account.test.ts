@@ -87,4 +87,19 @@ describe('AccountStore', () => {
     g.localStorage.setItem('chessc.account', 'not json')
     expect(loadAccount()).toBeUndefined()
   })
+
+  test('keeps the session token, uses it while it is good and takes a fresher one', async () => {
+    const now = Date.UTC(2026, 11, 14)
+    const exp = now / 1000 + 3600
+    const a = store(ok({ userId: 'acct_123', provider: 'google', email: 'p@example.com', token: 'tok1', tokenExp: exp }))
+    await a.signIn('google', 'id')
+    expect(loadAccount()).toMatchObject({ token: 'tok1', tokenExp: exp })
+    expect(a.sessionToken(now)).toBe('tok1')
+    expect(a.sessionToken(exp * 1000)).toBeUndefined()
+    a.refreshToken('acct_other', 'tokX', exp + 99)
+    a.refreshToken('acct_123', 'tokOld', exp - 1)
+    expect(a.account?.token).toBe('tok1')
+    a.refreshToken('acct_123', 'tok2', exp + 99)
+    expect(loadAccount()).toMatchObject({ userId: 'acct_123', token: 'tok2', tokenExp: exp + 99 })
+  })
 })

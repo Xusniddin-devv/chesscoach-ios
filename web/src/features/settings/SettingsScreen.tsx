@@ -1,5 +1,5 @@
 // Port of App/Features/Settings/SettingsView.swift: the web's sign-in account (Google / Apple,
-// when configured), your games (linked account, change, unlink),
+// when configured, with the opt-in weekly report by email), your games (linked account, change, unlink),
 // play defaults, the board look, feedback, Coach Pro, about (language, licenses, source,
 // version, support ID) and reset. Pushed from the You tab's gear.
 import { useEffect, useState, type ReactNode } from 'react'
@@ -8,6 +8,7 @@ import pkg from '../../../package.json'
 import { useAccount } from '../../auth/account'
 import { authEnabled, PROVIDER_NAMES } from '../../auth/config'
 import { SignInButtons } from '../../auth/SignInButtons'
+import { useWeeklyEmail, type WeeklyEmailError } from '../../email/weeklyEmail'
 import { APP_STORE_URL, LEGAL } from '../../purchases/config'
 import { promptInstall, useInstallOffer } from '../../app/install'
 import { backgroundAnalysis } from '../../data/backgroundAnalysis'
@@ -55,10 +56,16 @@ export function SettingsScreen() {
   const install = useInstallOffer()
   const accountStore = useAccount()
   const account = accountStore.account
+  const weekly = useWeeklyEmail()
 
   useEffect(() => {
     void getProfile().then(setProfile)
   }, [])
+
+  // An email's unsubscribe link may have turned the report off since.
+  useEffect(() => {
+    void weekly.refresh()
+  }, [weekly, account?.userId])
 
   const linked = profile && profile.platform !== '' && profile.username !== '' ? profile : undefined
   const wording: BoardWording = explicitWording ?? ((profile?.currentRating ?? 800) < 1200 ? 'words' : 'notation')
@@ -72,8 +79,10 @@ export function SettingsScreen() {
   }
 
   const reset = async () => {
-    backgroundAnalysis.stopAll()
     try {
+      // The weekly report goes with the data; when the server can't be told, nothing is deleted.
+      await weekly.unsubscribeForReset()
+      backgroundAnalysis.stopAll()
       await resetAll()
       setResetFailed(false)
       // Preferences live in memory too: start over from a clean load (onboarding).
@@ -87,11 +96,37 @@ export function SettingsScreen() {
   const gamesFooter = linked ? t('Change account reads the latest 20 games of another chess.com or Lichess account.') : t('Reads your latest 20 chess.com or Lichess games and builds a new week of training.')
 
   // Sign-in (Coach Pro on every device). On desktop the pane is already titled Account.
+  // Signed in: the weekly report by email, off until switched on; the footer says what is sent.
+  const weeklyError: Record<WeeklyEmailError, string> = {
+    failed: t("Couldn't change the weekly report. Try again."),
+    signIn: t('Sign in again to turn on the weekly report.'),
+    noEmail: t('Your sign-in shared no email address.'),
+  }
+  const weeklyFooter = account
+    ? [
+        weekly.error ? weeklyError[weekly.error] : weekly.showSignIn ? weeklyError.signIn : undefined,
+        t('Every Monday to %@: games, accuracy, puzzles and what to work on. Only these numbers leave this device. Turn off anytime.', account.email ?? t('your sign-in email')),
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : undefined
   const accountGroup = authEnabled() ? (
-    <SettingsGroup title={desktop ? undefined : t('Account')} footer={account ? undefined : t('Sign in so Pro works on every device.')} testId="account-group">
+    <SettingsGroup title={desktop ? undefined : t('Account')} footer={account ? weeklyFooter : t('Sign in so Pro works on every device.')} testId="account-group">
       {account ? (
         <>
           <SettingsRow title={t('Signed in with %@', PROVIDER_NAMES[account.provider])} detail={account.email ?? account.name} />
+          <SettingsToggle
+            title={t('Weekly report by email')}
+            on={weekly.on}
+            disabled={weekly.busy}
+            onChange={(on) => void (on ? weekly.enable() : weekly.disable())}
+            testId="weekly-email"
+          />
+          {weekly.showSignIn && (
+            <div className={s.signIn}>
+              <SignInButtons testId="weekly-sign-in" />
+            </div>
+          )}
           <SettingsLink title={t('Sign out')} kind="action" color="var(--color-text-secondary)" onClick={() => void accountStore.signOut()} testId="sign-out" />
         </>
       ) : (

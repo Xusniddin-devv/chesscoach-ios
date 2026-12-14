@@ -1,6 +1,8 @@
 // The signed-in account: the worker turns a Google or Apple ID token into a user id, and that
 // id becomes the RevenueCat app user id, so a Coach Pro purchase follows the account. Kept in
 // localStorage ('chessc.account'); signing out goes back to a fresh anonymous id.
+// The worker also hands out a session token (worker/token.js) that proves the account on later
+// API calls (the weekly email); calls that answer with a fresh one keep it going.
 import { useSyncExternalStore } from 'react'
 import { purchases } from '../purchases/store'
 import { Observable } from '../ui/observable'
@@ -13,6 +15,9 @@ export interface Account {
   provider: Provider
   email?: string
   name?: string
+  /** Session token for authenticated API calls (`Authorization: Bearer`), and its expiry in seconds. */
+  token?: string
+  tokenExp?: number
 }
 
 function storage(): Storage | undefined {
@@ -78,6 +83,10 @@ export class AccountStore extends Observable {
         email: body.email ?? extra.email,
         name: body.name ?? extra.name,
       }
+      if (typeof body.token === 'string' && typeof body.tokenExp === 'number') {
+        account.token = body.token
+        account.tokenExp = body.tokenExp
+      }
       if (!isAccount(account)) throw new Error('session: no user id')
       storage()?.setItem(KEY, JSON.stringify(account))
       // Pro is known before anyone sees the account (the paywall then skips a checkout it has).
@@ -92,6 +101,22 @@ export class AccountStore extends Observable {
       this.busy = false
       this.changed()
     }
+  }
+
+  /** A session token still good for a minute, if any. */
+  sessionToken(now: number = Date.now()): string | undefined {
+    const a = this.account
+    return a?.token && (a.tokenExp ?? 0) * 1000 > now + 60_000 ? a.token : undefined
+  }
+
+  /** Keeps a fresh session token from an API answer (same account only). */
+  refreshToken(userId: string, token: unknown, tokenExp: unknown): void {
+    const a = this.account
+    if (!a || a.userId !== userId || typeof token !== 'string' || typeof tokenExp !== 'number') return
+    if (tokenExp <= (a.tokenExp ?? 0)) return
+    this.account = { ...a, token, tokenExp }
+    storage()?.setItem(KEY, JSON.stringify(this.account))
+    this.changed()
   }
 
   /** Forgets the account; Pro goes with it (a fresh anonymous, free user). */

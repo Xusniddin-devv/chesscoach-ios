@@ -53,11 +53,11 @@ export function SettingsRow({ title, detail, children }: { title: string; detail
 }
 
 /** A switch row; the switch uses the accent. */
-export function SettingsToggle({ title, on, onChange, testId }: { title: string; on: boolean; onChange: (on: boolean) => void; testId?: string }) {
+export function SettingsToggle({ title, on, onChange, testId, disabled }: { title: string; on: boolean; onChange: (on: boolean) => void; testId?: string; disabled?: boolean }) {
   return (
     <label className={s.row}>
       <span className={s.rowText}>{title}</span>
-      <input type="checkbox" role="switch" className={s.switch} checked={on} onChange={(e) => onChange(e.target.checked)} data-testid={testId} />
+      <input type="checkbox" role="switch" className={s.switch} checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} data-testid={testId} />
     </label>
   )
 }

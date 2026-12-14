@@ -1277,5 +1277,41 @@
     "ru": "Белые %lld · ничьи %lld · чёрные %lld",
     "es": "Blancas %lld · tablas %lld · negras %lld",
     "hi": "सफ़ेद %lld · ड्रॉ %lld · काला %lld"
+  },
+  "Weekly report by email": {
+    "uz": "Haftalik hisobot emailga",
+    "ru": "Еженедельный отчёт на почту",
+    "es": "Informe semanal por correo",
+    "hi": "ईमेल पर साप्ताहिक रिपोर्ट"
+  },
+  "Every Monday to %@: games, accuracy, puzzles and what to work on. Only these numbers leave this device. Turn off anytime.": {
+    "uz": "Har dushanba %@ manziliga: oʻyinlar, aniqlik, pazllar va nima ustida ishlash kerakligi. Qurilmadan faqat shu raqamlar chiqadi. Istalgan payt oʻchirish mumkin.",
+    "ru": "Каждый понедельник на %@: партии, точность, задачи и над чем поработать. С устройства уходят только эти цифры. Отключается в любой момент.",
+    "es": "Cada lunes a %@: partidas, precisión, problemas y en qué trabajar. Solo esos números salen de este dispositivo. Desactívalo cuando quieras.",
+    "hi": "हर सोमवार %@ पर: गेम, सटीकता, पज़ल और किस पर काम करना है। इस डिवाइस से सिर्फ़ ये आँकड़े जाते हैं। कभी भी बंद करो।"
+  },
+  "Couldn't change the weekly report. Try again.": {
+    "uz": "Haftalik hisobotni oʻzgartirib boʻlmadi. Qayta urinib koʻr.",
+    "ru": "Не удалось изменить еженедельный отчёт. Попробуй ещё раз.",
+    "es": "No se pudo cambiar el informe semanal. Inténtalo de nuevo.",
+    "hi": "साप्ताहिक रिपोर्ट नहीं बदल पाए। फिर से कोशिश करो।"
+  },
+  "Sign in again to turn on the weekly report.": {
+    "uz": "Haftalik hisobotni yoqish uchun qayta kir.",
+    "ru": "Войди снова, чтобы включить еженедельный отчёт.",
+    "es": "Vuelve a iniciar sesión para activar el informe semanal.",
+    "hi": "साप्ताहिक रिपोर्ट चालू करने के लिए फिर से साइन इन करो।"
+  },
+  "Your sign-in shared no email address.": {
+    "uz": "Kirishda email manzil berilmadi.",
+    "ru": "При входе не был передан адрес почты.",
+    "es": "Tu inicio de sesión no compartió ningún correo.",
+    "hi": "साइन इन में कोई ईमेल पता नहीं मिला।"
+  },
+  "your sign-in email": {
+    "uz": "kirishdagi emailing",
+    "ru": "почту входа",
+    "es": "tu correo de inicio de sesión",
+    "hi": "तुम्हारा साइन-इन ईमेल"
   }
 }

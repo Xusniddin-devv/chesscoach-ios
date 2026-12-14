@@ -6,6 +6,7 @@ import { loadPrefs, readPref } from './data/prefsStore'
 import { initI18n } from './i18n'
 import { startPurchases } from './purchases/store'
 import { loadAccount } from './auth/account'
+import { weeklyEmail } from './email/weeklyEmail'
 import { listenForInstallPrompt } from './app/install'
 import App from './App'
 import './ui/tokens.css'
@@ -26,4 +27,6 @@ void Promise.allSettled([initI18n(), loadPrefs()]).finally(() => {
       </BrowserRouter>
     </StrictMode>,
   )
+  // The weekly report (when switched on): this week's numbers, at most once a day, after startup.
+  setTimeout(() => void weeklyEmail.postIfDue(), 8000)
 })
