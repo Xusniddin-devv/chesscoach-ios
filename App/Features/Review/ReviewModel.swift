@@ -274,6 +274,14 @@ final class ReviewModel {
         return Self.squares(uci)
     }
 
+    /// The player's first big mistake in their own game (first 20 moves), for the masters line.
+    var firstMistake: Verdict? {
+        guard pro == nil, !snapshot.isFreeplay, let analysis else { return nil }
+        var graded = snapshot
+        graded.analysis = analysis
+        return Repertoire.firstBigMistake(graded)
+    }
+
     /// The game's last position (the share card's board).
     var finalFen: String {
         snapshot.moves.reduce(snapshot.startFen) { fen, uci in Rules.apply(uci: uci, to: fen)?.fenAfter ?? fen }

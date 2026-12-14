@@ -97,6 +97,7 @@ struct HomeView: View {
             .scrollIndicators(.hidden)
             .autoSyncRefreshable()
             .background { ScreenBackground().ignoresSafeArea() }
+            .statusBarBackdrop()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {
@@ -354,5 +355,23 @@ private struct AnalysisThumb: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Analysis board")
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+extension View {
+    /// With the navigation bar hidden nothing covers the status bar: a scrolled title would sit
+    /// under the clock. The ground colour fills the status bar area and fades out just below it.
+    func statusBarBackdrop() -> some View {
+        overlay(alignment: .top) {
+            VStack(spacing: 0) {
+                // A zero-height strip at the safe area's top whose background reaches up over the status bar.
+                Color.clear.frame(height: 0)
+                    .background(DS.Color.background.ignoresSafeArea(edges: .top))
+                LinearGradient(colors: [DS.Color.background, DS.Color.background.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 16)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 }

@@ -22,10 +22,14 @@ struct ReviewView: View {
         subject = .record(record)
     }
 
-    init(pro game: ProGame, guessFirst: Bool = false) {
+    init(pro game: ProGame, guessFirst: Bool = false, startPly: Int? = nil) {
         subject = .pro(game)
         self.guessFirst = guessFirst
+        self.startPly = startPly
     }
+
+    /// The ply to select once the game is open (a master game opens where the position came up).
+    var startPly: Int?
 
     @Environment(EngineHub.self) private var hub
     @Environment(Entitlements.self) private var entitlements
@@ -34,6 +38,10 @@ struct ReviewView: View {
     @State private var guessing = false
     @State private var paywall: ProFeature?
     @State private var guessedFirst = false
+    /// The masters' moves at the player's first big mistake (nil: none, offline or slow).
+    @State private var masters: MastersPosition?
+    @State private var showingMasters = false
+    @State private var masterGame: OpenedProGame?
 
     /// Full review is Pro: the move classes on the board and in the strip, the coach's
     /// comments, the best move and tried lines. The analysis itself always runs and is saved.
@@ -69,6 +77,7 @@ struct ReviewView: View {
                 }
             }
             await model?.start()
+            if let startPly, let model, model.selectedPly == 0 { model.select(ply: startPly) }
             if guessFirst, !guessedFirst, let model, model.analysis != nil {
                 guessedFirst = true
                 requestGuess(model)
@@ -78,6 +87,11 @@ struct ReviewView: View {
             if UserDefaults.standard.string(forKey: "debugReviewList") != nil { showingMoves = true }
             if UserDefaults.standard.string(forKey: "debugGuess") != nil, model?.analysis != nil, full { guessing = true }
             #endif
+        }
+        .task(id: model?.firstMistake?.facts.fenBefore) {
+            masters = nil
+            guard let fen = model?.firstMistake?.facts.fenBefore else { return }
+            masters = await ProService.shared.api.masters(at: fen)
         }
         .holdsEngine()  // the background analysis queue yields while this screen uses the engine
         .onDisappear { model?.cancel() }
@@ -127,11 +141,11 @@ struct ReviewView: View {
             card: {
                 if let verdict = model.selectedVerdict, let text = model.explanation {
                     if full {
-                        ExplanationCard(verdict: verdict, text: text)
+                        ExplanationCard(verdict: verdict, text: text) { gmLine(model) }
                             .id(verdict.ply)
                             .transition(.opacity)
                     } else {
-                        LockedReviewCard()
+                        LockedReviewCard { gmLine(model) }
                     }
                 }
             })
@@ -144,6 +158,20 @@ struct ReviewView: View {
                 }
             }
         }
+        .sheet(isPresented: $showingMasters) {
+            if let masters, let mistake = model.firstMistake {
+                MastersSheet(position: masters, verdict: mistake, side: model.snapshot.userColor) { ref in
+                    guard let game = await ProService.shared.api.masterGame(ref, side: model.snapshot.userColor) else { return false }
+                    let at = Masters.plyAfter(startFen: game.snapshot.startFen, moves: game.snapshot.moves, fen: mistake.facts.fenBefore)
+                    showingMasters = false
+                    masterGame = OpenedProGame(game: game, startPly: at > 0 ? at : nil)
+                    return true
+                }
+            }
+        }
+        .navigationDestination(item: $masterGame) { opened in
+            ReviewView(pro: opened.game, startPly: opened.startPly)
+        }
         .sheet(isPresented: $showingMoves) {
             ReviewMoveList(model: model) { ply in
                 withAnimation(.snappy) {
@@ -152,6 +180,14 @@ struct ReviewView: View {
                 }
                 showingMoves = false
             }
+        }
+    }
+
+    /// "GMs here played …" under the coach's card, at the first big mistake only.
+    @ViewBuilder
+    private func gmLine(_ model: ReviewModel) -> some View {
+        if let masters, let mistake = model.firstMistake, !model.isInBranch, model.selectedPly == mistake.ply {
+            MastersLine(position: masters, verdict: mistake) { showingMasters = true }
         }
     }
 
@@ -243,9 +279,10 @@ struct ReviewView: View {
 /// The selected move's class pill and the coach's comment (the coach figure, chip-aware
 /// text: squares as board-coloured chips, the move in bold). Opaque `surface` with a
 /// hairline (content, not glass), floating just above the action bar.
-private struct ExplanationCard: View {
+private struct ExplanationCard<Footer: View>: View {
     let verdict: Verdict
     let text: String
+    @ViewBuilder var footer: () -> Footer
 
     var body: some View {
         HStack(alignment: .top, spacing: DS.Spacing.sm) {
@@ -257,6 +294,7 @@ private struct ExplanationCard: View {
                     .font(DS.Font.body)
                     .foregroundStyle(DS.Color.text)
                     .fixedSize(horizontal: false, vertical: true)
+                footer()
             }
         }
         .padding(DS.Spacing.m)
@@ -269,7 +307,9 @@ private struct ExplanationCard: View {
 
 /// Free users' card in Review: the moves can be stepped and the accuracy is shown; the
 /// grades, comments, best moves and tried lines are Pro.
-private struct LockedReviewCard: View {
+private struct LockedReviewCard<Footer: View>: View {
+    @ViewBuilder var footer: () -> Footer
+
     var body: some View {
         HStack(alignment: .top, spacing: DS.Spacing.sm) {
             CoachAvatar(pose: .neutral, size: 44)
@@ -284,6 +324,7 @@ private struct LockedReviewCard: View {
                         .font(DS.Font.subheadline.weight(.semibold))
                         .foregroundStyle(DS.Color.accent)
                 }
+                footer()
             }
         }
         .padding(DS.Spacing.m)

@@ -290,14 +290,15 @@ struct MatchScoreboard<Accessory: View>: View {
         VStack(spacing: 4) {
             PlayerPhoto(url: p.photo.flatMap(URL.init(string:)), size: 64)
                 .padding(.bottom, 4)
-            HStack(spacing: 4) {
-                ChessTitle(title: p.title)
-                Text(verbatim: p.shortName)
-                    .font(DS.Font.subheadline.weight(.semibold))
-                    .foregroundStyle(DS.Color.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
+            // Title on its own line so a long surname keeps the whole width (SE included).
+            ChessTitle(title: p.title)
+            Text(verbatim: p.shortName)
+                .font(DS.Font.subheadline.weight(.semibold))
+                .foregroundStyle(DS.Color.text)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: [p.fed, p.rating.map(String.init)].compactMap { $0 }.joined(separator: " · "))
                 .font(DS.Font.caption.monospacedDigit())
                 .foregroundStyle(DS.Color.textSecondary)
@@ -329,6 +330,8 @@ extension MatchScoreboard where Accessory == EmptyView {
 struct OpenedProGame: Hashable, Identifiable {
     let game: ProGame
     var guessFirst = false
+    /// The ply Review opens at (a master game: where the position came up).
+    var startPly: Int? = nil
     var id: String { game.id }
 }
 

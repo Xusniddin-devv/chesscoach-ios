@@ -110,6 +110,7 @@ private struct WorldChampionshipCard: View {
                                     .font(DS.Font.subheadline.weight(.semibold))
                                     .foregroundStyle(DS.Color.text)
                                     .lineLimit(2)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 if let location = tour.data?.tour.location {
                                     Text(verbatim: location)
                                         .font(DS.Font.caption)
@@ -143,6 +144,8 @@ private struct WorldChampionshipCard: View {
     /// The player as the latest game names them, with the event's photo.
     private func side(_ who: H2HPlayer, in game: ProPgnGame) -> ProSide {
         var side = HeadToHead.isPlayer(game.white, who) ? game.white : game.black
+        // The preset's name ("Sindarov, Javokhir") gives the short surname the card has room for.
+        side.name = who.name
         side.fed = side.fed ?? who.fed
         side.title = side.title ?? who.title
         side.photo = who.fideId.flatMap { tour.data?.photos[String($0)] }
