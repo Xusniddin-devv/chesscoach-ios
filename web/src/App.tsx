@@ -81,7 +81,7 @@ function OnboardingGate({ children }: { children: ReactNode }) {
   }, [hasOnboarded, pathname])
   const onboarded = hasOnboarded || hasProfile === true
   if (onboarded && pathname !== '/paywall' && pathname !== '/onboarding') {
-    const route = resolveLaunchRoute({ onboarded, configured: store.configured, status: store.forced === undefined ? store.status : store.forced ? 'pro' : 'free', freeFallback: store.freeFallback })
+    const route = resolveLaunchRoute({ onboarded, configured: store.hardPaywall, status: store.forced === undefined ? store.status : store.forced ? 'pro' : 'free', freeFallback: store.freeFallback })
     if (route === 'checking') return null
     if (route === 'paywall') return <Navigate to="/paywall?from=launch" replace />
   }

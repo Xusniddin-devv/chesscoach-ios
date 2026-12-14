@@ -67,8 +67,8 @@ export function PaywallScreen({ modal = false }: { modal?: boolean }) {
   const pro = store.isPro
   const ready = !pro && store.offer === 'ready' && price !== undefined
   const storeFailed = !pro && (store.offer === 'failed' || store.offer === 'unavailable' || checkoutFailed)
-  const closable = paywallClosable(moment, store.configured)
-  const fallBack = canFallBack({ moment, configured: store.configured, storeFailed })
+  const closable = paywallClosable(moment, store.hardPaywall)
+  const fallBack = canFallBack({ moment, configured: store.hardPaywall, storeFailed })
 
   const leave = () => {
     if (moment !== 'feature' || window.history.length <= 1) navigate('/', { replace: true })

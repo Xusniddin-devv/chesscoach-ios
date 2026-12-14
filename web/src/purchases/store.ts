@@ -4,7 +4,7 @@
 // launch and whenever the tab comes back into focus.
 import { useSyncExternalStore } from 'react'
 import { Observable } from '../ui/observable'
-import { paymentsConfigured, RC_WEB_KEY } from './config'
+import { hardPaywallEnabled, paymentsConfigured, RC_WEB_KEY } from './config'
 import type { ProStatus } from './LaunchRoute'
 import { PurchaseFailure, type BuyResult, type Membership, type PurchasesBackend, type StorePrice } from './types'
 
@@ -85,6 +85,11 @@ export class PurchaseStore extends Observable {
   private started?: Promise<void>
   private lastRefresh = 0
   private refreshing?: Promise<void>
+
+  /** Payments on and the hard paywall switched on (iOS `HardPaywall.isOn`). */
+  get hardPaywall(): boolean {
+    return this.configured && hardPaywallEnabled()
+  }
 
   get isPro(): boolean {
     return this.forced ?? this.status === 'pro'

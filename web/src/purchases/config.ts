@@ -9,6 +9,12 @@ export const ENTITLEMENT_ID = 'pro'
 
 /** Whether web purchases can run at all (a key is set). */
 export const paymentsConfigured = (): boolean => RC_WEB_KEY !== ''
+/**
+ * iOS `HARD_PAYWALL`: onboarding ends on a blocking paywall and an onboarded launch without Pro
+ * shows it. `VITE_HARD_PAYWALL=0` keeps payments on but runs the free tier with upsells (use it
+ * while the store can't sell yet, e.g. before Paddle approves the domain).
+ */
+export const hardPaywallEnabled = (): boolean => import.meta.env.VITE_HARD_PAYWALL !== '0'
 
 /** The iOS app (App Store id 6838742515), the place for iPhone owners. */
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6838742515'

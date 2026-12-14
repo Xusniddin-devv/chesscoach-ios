@@ -74,7 +74,7 @@ export function OnboardingScreen() {
       notifyDataChanged()
       setBusy(false)
     }
-    const paywall = onboardingEndsOnPaywall({ configured: purchases.configured, isPro: purchases.isPro, reimport })
+    const paywall = onboardingEndsOnPaywall({ configured: purchases.hardPaywall, isPro: purchases.isPro, reimport })
     navigate(paywall ? '/paywall?from=onboarding' : '/', { replace: true })
   }
 
