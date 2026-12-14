@@ -7,7 +7,7 @@
 // `decodeSnapshot`, so the stored format gets the same lenient decoding as on iOS: a broken
 // analysis block or verdict is dropped rather than the game.
 import Dexie, { type EntityTable } from 'dexie'
-import { decodeSnapshot, encodeSnapshot, isFreeplay, type GameSnapshot, type PlayMode } from '../core/persistence/GameSnapshot'
+import { decodeSnapshot, encodeSnapshot, isFreeplay, isProGame, type GameSnapshot, type PlayMode } from '../core/persistence/GameSnapshot'
 import type { TrainingPlan } from '../core/onboarding/TrainingPlan'
 
 /** One saved game. `revision` grows on every in-place update (analysis added, etc.). */
@@ -73,6 +73,13 @@ export interface PrefRow {
   value: unknown
 }
 
+/** The last good answer of a Pro games request (offline and between refreshes). */
+export interface ProCacheRow {
+  key: string
+  fetched: number
+  body: string
+}
+
 export class ChessDB extends Dexie {
   games!: EntityTable<GameRow, 'id'>
   puzzleProgress!: EntityTable<PuzzleProgressRow, 'puzzleId'>
@@ -81,6 +88,7 @@ export class ChessDB extends Dexie {
   profile!: EntityTable<ProfileRow, 'id'>
   plans!: EntityTable<PlanRow, 'id'>
   prefs!: EntityTable<PrefRow, 'key'>
+  proCache!: EntityTable<ProCacheRow, 'key'>
 
   constructor(name = 'chessc') {
     super(name)
@@ -93,6 +101,7 @@ export class ChessDB extends Dexie {
       plans: '++id, created',
       prefs: 'key',
     })
+    this.version(2).stores({ proCache: 'key, fetched' })
   }
 }
 
@@ -135,10 +144,12 @@ export async function getGame(id: string, database: ChessDB = db): Promise<GameS
 export interface ListGamesOptions {
   /** Leave out analysis-board games (Home's recent games, Profile, the ladder). */
   excludeFreeplay?: boolean
+  /** Pro games (Pro games tab) are left out unless asked for: they are no part of the user's record. */
+  includePro?: boolean
   limit?: number
 }
 
-/** Saved games, newest first; records that no longer decode are skipped. */
+/** Saved games, newest first; records that no longer decode are skipped. Pro games only on request. */
 export async function listGames(options: ListGamesOptions = {}, database: ChessDB = db): Promise<GameSnapshot[]> {
   const rows = await database.games.orderBy('date').reverse().toArray()
   const out: GameSnapshot[] = []
@@ -146,6 +157,7 @@ export async function listGames(options: ListGamesOptions = {}, database: ChessD
     const s = decodeRow(row)
     if (!s) continue
     if (options.excludeFreeplay && isFreeplay(s)) continue
+    if (!options.includePro && isProGame(s)) continue
     out.push(s)
     if (options.limit !== undefined && out.length >= options.limit) break
   }
@@ -154,6 +166,22 @@ export async function listGames(options: ListGamesOptions = {}, database: ChessD
 
 export async function deleteGame(id: string, database: ChessDB = db): Promise<void> {
   await database.games.delete(id)
+}
+
+// MARK: Pro games cache
+
+export async function getProCache(key: string, database: ChessDB = db): Promise<ProCacheRow | undefined> {
+  return database.proCache.get(key)
+}
+
+/** Stores an answer; past 300 rows the oldest go. */
+export async function putProCache(key: string, body: string, fetched: number = Date.now(), database: ChessDB = db): Promise<void> {
+  await database.proCache.put({ key, body, fetched })
+  const count = await database.proCache.count()
+  if (count > 300) {
+    const old = await database.proCache.orderBy('fetched').limit(count - 300).primaryKeys()
+    await database.proCache.bulkDelete(old)
+  }
 }
 
 // MARK: Puzzles
@@ -262,6 +290,9 @@ export interface Prefs {
   'onboarding.frequency': 'daily' | 'fewTimesAWeek' | 'weekends' | undefined
   /** RevenueCat anonymous app user id. */
   'rc.appUserId': string
+  /** Guess the GM's move: the local day (YYYY-MM-DD) and pro game of the last free guess. */
+  'pro.guessDay': string | undefined
+  'pro.guessGameId': string | undefined
 }
 
 export const PREF_DEFAULTS: Prefs = {
@@ -279,6 +310,8 @@ export const PREF_DEFAULTS: Prefs = {
   'puzzles.rating': undefined,
   'onboarding.frequency': undefined,
   'rc.appUserId': '',
+  'pro.guessDay': undefined,
+  'pro.guessGameId': undefined,
 }
 
 export async function getPref<K extends keyof Prefs>(key: K, database: ChessDB = db): Promise<Prefs[K]> {

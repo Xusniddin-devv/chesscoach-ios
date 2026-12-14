@@ -31,7 +31,35 @@ export const SnapshotSource = {
   freeplay: 'freeplay',
   chesscom: 'chesscom',
   lichess: 'lichess',
+  /** A top-level game from a Lichess broadcast (Pro games): no part of the user's record. */
+  pro: 'pro',
 } as const
+
+/** One player of a pro game, as the broadcast names them. */
+export interface ProSide {
+  name: string
+  title?: string
+  rating?: number
+  fideId?: number
+  /** FIDE federation, e.g. "UZB". */
+  fed?: string
+  /** Photo URL (Lichess broadcast photos). */
+  photo?: string
+}
+
+/** Who played a pro game and where (`GameSnapshot.pro`). */
+export interface ProInfo {
+  white: ProSide
+  black: ProSide
+  /** The broadcast's name. */
+  event: string
+  /** The round as the broadcast names it ("Game 6", "Round 8"). */
+  round?: string
+  tourId?: string
+  roundId?: string
+  /** Lichess's game id inside the round (live refresh finds the game by it). */
+  gameId?: string
+}
 
 /** Accuracies a platform reported for one game (either side may be missing). */
 export interface PlatformAccuracy {
@@ -70,6 +98,8 @@ export interface GameSnapshot {
   externalURL?: string
   /** Imported games: the accuracies the platform itself computed. */
   platformAccuracy?: PlatformAccuracy
+  /** Pro games: both players and the event. */
+  pro?: ProInfo
 }
 
 /** Version of this stored format. Data saved before the field existed is version 1. */
@@ -93,6 +123,11 @@ export function isFreeplay(s: GameSnapshot): boolean {
 /** True for games brought in from chess.com or Lichess. */
 export function isImported(s: GameSnapshot): boolean {
   return s.source === SnapshotSource.chesscom || s.source === SnapshotSource.lichess
+}
+
+/** A pro game (Pro games): never counted in the user's rating, stats, plan or streak. */
+export function isProGame(s: GameSnapshot): boolean {
+  return s.source === SnapshotSource.pro
 }
 
 /** No analysis yet, or only a quick one. */
@@ -141,6 +176,25 @@ function decodeDate(x: unknown): Date {
     if (!Number.isNaN(d.getTime())) return d
   }
   throw new SnapshotDecodeError('date')
+}
+
+function decodeProSide(x: unknown): ProSide | undefined {
+  if (x === null || typeof x !== 'object' || Array.isArray(x)) return undefined
+  const o = x as Record<string, unknown>
+  if (typeof o.name !== 'string') return undefined
+  const str = (v: unknown) => (typeof v === 'string' ? v : undefined)
+  const int = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) ? v : undefined)
+  return { name: o.name, title: str(o.title), rating: int(o.rating), fideId: int(o.fideId), fed: str(o.fed), photo: str(o.photo) }
+}
+
+function decodeProInfo(x: unknown): ProInfo | undefined {
+  if (x === null || typeof x !== 'object' || Array.isArray(x)) return undefined
+  const o = x as Record<string, unknown>
+  const white = decodeProSide(o.white)
+  const black = decodeProSide(o.black)
+  if (!white || !black) return undefined
+  const str = (v: unknown) => (typeof v === 'string' ? v : undefined)
+  return { white, black, event: str(o.event) ?? '', round: str(o.round), tourId: str(o.tourId), roundId: str(o.roundId), gameId: str(o.gameId) }
 }
 
 function decodePlatformAccuracy(x: unknown): PlatformAccuracy | undefined {
@@ -232,5 +286,6 @@ export function decodeSnapshot(json: unknown): GameSnapshot {
     opponentRating,
     externalURL: tryStr('externalURL'),
     platformAccuracy: decodePlatformAccuracy(o.platformAccuracy),
+    pro: decodeProInfo(o.pro),
   }
 }
