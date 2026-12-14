@@ -1,0 +1,27 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  width: 100%;
+}
+.note {
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+.round {
+  position: relative;
+  display: inline-flex;
+}
+.toast {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--color-surface2);
+  color: var(--color-text);
+  font-size: var(--type-footnote-size);
+  white-space: nowrap;
+}
