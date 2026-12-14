@@ -22,6 +22,9 @@ import { PlayScreen } from './features/play/PlayScreen'
 import { PuzzleSessionScreen } from './features/puzzles/PuzzleSessionScreen'
 import { PuzzlesScreen } from './features/puzzles/PuzzlesScreen'
 import { ReviewScreen } from './features/review/ReviewScreen'
+import { HeadToHeadScreen } from './features/pro/HeadToHeadScreen'
+import { ProEventScreen } from './features/pro/ProEventScreen'
+import { ProGamesScreen } from './features/pro/ProGamesScreen'
 import { useIsDesktop } from './ui/observable'
 
 export default function App() {
@@ -51,6 +54,9 @@ export default function App() {
           <Route path="/review/:id" element={<ReviewScreen />} />
           <Route path="/review/:id/guess" element={<GuessScreen />} />
           <Route path="/analysis" element={<FreeplayScreen />} />
+          <Route path="/pro" element={<ProGamesScreen />} />
+          <Route path="/pro/event/:tourId" element={<ProEventScreen />} />
+          <Route path="/pro/h2h" element={<HeadToHeadScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         {background && <PaywallScreen modal />}

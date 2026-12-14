@@ -1,0 +1,112 @@
+/* One broadcast: round chips and the boards. */
+.rounds {
+  display: flex;
+  gap: var(--space-s);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.rounds::-webkit-scrollbar {
+  display: none;
+}
+.rounds > * {
+  flex: none;
+}
+.boards {
+  display: grid;
+  gap: 20px 16px;
+}
+.board {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .board:hover {
+    opacity: 0.85;
+  }
+}
+.busy {
+  opacity: 0.5;
+}
+.side {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--type-footnote-size);
+}
+.title {
+  flex: none;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.rating {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--color-text-secondary);
+}
+.flex {
+  flex: 1;
+}
+.score {
+  flex: none;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.win {
+  color: var(--color-text);
+}
+.more,
+.note {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.more {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: var(--space-s) 0;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+  align-self: flex-start;
+}
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fact dt {
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+}
+.fact dd {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+}

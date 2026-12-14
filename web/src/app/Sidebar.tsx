@@ -1,5 +1,5 @@
 // The desktop sidebar (chess.com / Duolingo web): the app mark, the four tabs as labelled rows,
-// Play (the bot ladder) and the analysis board, then Settings, Install and, for free users, a
+// Play (the bot ladder), the analysis board and Pro games, then Settings, Install and, for free users, a
 // compact Coach Pro card with the live price. `compact` = icons only (narrow windows, boards).
 import { useEffect } from 'react'
 import { Link, NavLink } from 'react-router'
@@ -33,6 +33,7 @@ export function Sidebar({ compact }: { compact: boolean }) {
           <span className={s.label}>{t('Play')}</span>
         </NavLink>
         <Item to="/analysis" icon="edit" title={t('Analysis board')} compact={compact} testId="side-analysis" />
+        <Item to="/pro" icon="piece-king" title={t('Pro games')} compact={compact} testId="side-pro-games" />
       </div>
       <div className={s.flex} />
       {!isPro && !compact && <ProCard />}
