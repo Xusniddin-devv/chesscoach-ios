@@ -48,6 +48,18 @@ struct ReviewView: View {
         .navigationSubtitle(subtitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            if let model, model.pro == nil, let mine = model.accuracy(for: model.snapshot.userColor) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    ShareCardButton(spec: ShareCardSpec(words: ShareText.review(accuracy: mine, opponent: model.botName),
+                                                        fen: model.finalFen, orientation: model.snapshot.userColor)) {
+                        IconImage("share", size: 20)
+                    }
+                    .accessibilityLabel(Text("Share"))
+                    .accessibilityIdentifier("review.share")
+                }
+            }
+        }
         .tint(DS.Color.text)
         .task {
             if model == nil {

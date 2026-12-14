@@ -274,6 +274,11 @@ final class ReviewModel {
         return Self.squares(uci)
     }
 
+    /// The game's last position (the share card's board).
+    var finalFen: String {
+        snapshot.moves.reduce(snapshot.startFen) { fen, uci in Rules.apply(uci: uci, to: fen)?.fenAfter ?? fen }
+    }
+
     /// Replayed from the start so piece ids stay the same between plies (stepping animates).
     @ObservationIgnored private var positionCache: (moves: [String], fen: String, tracker: PieceTracker)?
 
