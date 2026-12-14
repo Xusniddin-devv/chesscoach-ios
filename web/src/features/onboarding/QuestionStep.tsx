@@ -2,9 +2,9 @@
 // three positions side by side, each a board that shows what the answer means, picked with one tap.
 import { START_FEN } from '../../core/rules/Rules'
 import { t } from '../../i18n'
-import { CoachBubble } from '../../ui/Coach'
+import { CoachBubble, plain } from '../../ui/Coach'
 import { MiniBoard } from '../../ui/components'
-import { useObserved } from '../../ui/observable'
+import { useIsDesktop, useObserved } from '../../ui/observable'
 import type { OnboardingModel } from './OnboardingModel'
 import { BarButton, useMeasured } from './OnboardingParts'
 import s from './Onboarding.module.css'
@@ -15,7 +15,7 @@ interface Option {
   fen: string
 }
 
-function question(index: number): { ask: string; options: Option[] } {
+export function question(index: number): { ask: string; options: Option[] } {
   switch (index) {
     case 0:
       return {
@@ -50,6 +50,7 @@ function question(index: number): { ask: string; options: Option[] } {
 export function QuestionStep({ model, index }: { model: OnboardingModel; index: number }) {
   useObserved(model)
   const q = question(index)
+  const desktop = useIsDesktop()
   const [ref, width] = useMeasured<HTMLDivElement>()
   const board = Math.floor((width - 32 - 2 * 12) / 3)
   return (
@@ -59,9 +60,13 @@ export function QuestionStep({ model, index }: { model: OnboardingModel; index: 
         <span className={s.counter}>{t('%lld of 3', index + 1)}</span>
       </div>
       <div className={s.spacer} />
-      <div className={s.ask}>
-        <CoachBubble pose={index === 2 ? 'pleased' : 'neutral'} text={q.ask} avatarSize={96} />
-      </div>
+      {desktop ? (
+        <h1 className={s.deskAsk}>{plain(q.ask)}</h1>
+      ) : (
+        <div className={s.ask}>
+          <CoachBubble pose={index === 2 ? 'pleased' : 'neutral'} text={q.ask} avatarSize={96} />
+        </div>
+      )}
       <div className={s.answers}>
         {q.options.map((o, i) => (
           <button key={i} type="button" className={s.answer} onClick={() => model.answer(index, i)} aria-pressed={model.answers[index] === i} data-testid={`onb-answer-${i}`}>

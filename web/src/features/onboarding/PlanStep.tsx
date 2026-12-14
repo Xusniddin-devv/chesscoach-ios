@@ -8,7 +8,7 @@ import { BotLadder } from '../../core/play/BotLadder'
 import { getLanguage, t } from '../../i18n'
 import { CoachBubble } from '../../ui/Coach'
 import { botAvatar } from '../../ui/components'
-import { useObserved } from '../../ui/observable'
+import { useIsDesktop, useObserved } from '../../ui/observable'
 import { ChunkyButton } from '../../ui/training/Chunky'
 import { planSteps } from '../home/HomeScreen'
 import { PlanPath } from '../home/PlanPath'
@@ -19,6 +19,7 @@ import s from './Onboarding.module.css'
 export function PlanStep({ model, startTitle, onStart }: { model: OnboardingModel; startTitle: string; onStart: () => void }) {
   useObserved(model)
   const plan = model.plan
+  const desktop = useIsDesktop()
   return (
     <OnboardingScaffold
       model={model}
@@ -29,13 +30,13 @@ export function PlanStep({ model, startTitle, onStart }: { model: OnboardingMode
         </ChunkyButton>
       }
     >
-      <CoachBubble pose="pleased" text={coachText(model)} avatarSize={80} />
+      {!desktop && <CoachBubble pose="pleased" text={planCoachText(model)} avatarSize={80} />}
       {plan && <WeekView plan={plan} />}
     </OnboardingScaffold>
   )
 }
 
-function coachText(model: OnboardingModel): string {
+export function planCoachText(model: OnboardingModel): string {
   const plan = model.plan
   if (!plan) return t("Here's your week.")
   const lang = getLanguage()

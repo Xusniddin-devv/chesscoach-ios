@@ -22,6 +22,8 @@ import s from './Onboarding.module.css'
 
 export function ImportStep({ model }: { model: OnboardingModel }) {
   useObserved(model)
+  // Desktop: the key-moment board stands big in the left half (OnboardingStage).
+  const desktop = useIsDesktop()
   const failed = model.phase === 'failed'
   const progress = model.fetchedCount > 0 ? model.gamesAnalysed / model.fetchedCount : 0
 
@@ -41,7 +43,7 @@ export function ImportStep({ model }: { model: OnboardingModel }) {
             <span data-testid="onb-progress-label">{progressLabel(model)}</span>
           </div>
           <div className={s.coachSlot}>{model.coachLine.text && <CoachBubble pose={model.coachLine.mood} text={model.coachLine.text} avatarSize={68} />}</div>
-          <KeyMomentBoard model={model} />
+          {!desktop && <KeyMomentBoard model={model} />}
           <ResultTokens model={model} />
         </div>
       </div>
@@ -86,10 +88,11 @@ function progressLabel(model: OnboardingModel): string {
  * it, then played, with its grade on the square. Before any game is read, the sweep's game flips
  * through to its final position.
  */
-function KeyMomentBoard({ model }: { model: OnboardingModel }) {
+export function KeyMomentBoard({ model, size: fixed }: { model: OnboardingModel; size?: number }) {
+  useObserved(model)
   const desktop = useIsDesktop()
   const [ref, width] = useMeasured<HTMLDivElement>()
-  const size = desktop ? 440 : Math.max(200, Math.min(300, width))
+  const size = fixed ?? (desktop ? 440 : Math.max(200, Math.min(300, width)))
   const last = model.finishOrder.at(-1)
   const slot = last !== undefined ? model.slots[last] : model.sweepSlot
   const moment = slot && slot.analysed ? model.keyMoment(slot) : undefined

@@ -12,7 +12,7 @@ import { notifyDataChanged } from '../../data/training'
 import { t } from '../../i18n'
 import { onboardingEndsOnPaywall } from '../../purchases/LaunchRoute'
 import { purchases } from '../../purchases/store'
-import { useLanguage, useObserved } from '../../ui/observable'
+import { useIsDesktop, useLanguage, useObserved } from '../../ui/observable'
 import { FindStep } from './FindStep'
 import { GoalStep } from './GoalStep'
 import { ImportStep } from './ImportStep'
@@ -20,7 +20,9 @@ import { mergeImported, OnboardingModel, type OnboardingStore } from './Onboardi
 import { PlanStep } from './PlanStep'
 import { QuestionStep } from './QuestionStep'
 import { RevealStep } from './RevealStep'
+import { OnboardingStage } from './OnboardingStage'
 import { WelcomeStep } from './WelcomeStep'
+import s from './Onboarding.module.css'
 
 /** The app's storage for `OnboardingModel.save` (Swift `ProfileStore` + UserDefaults). */
 const appStore: OnboardingStore = {
@@ -48,6 +50,7 @@ export function OnboardingScreen() {
   })
   useObserved(model)
   const [busy, setBusy] = useState(false)
+  const desktop = useIsDesktop()
 
   useEffect(() => {
     // The plan needs the puzzle bank: load it while the user is still on the first steps.
@@ -75,12 +78,24 @@ export function OnboardingScreen() {
     navigate(paywall ? '/paywall?from=onboarding' : '/', { replace: true })
   }
 
+  const content = <StepView model={model} reimport={reimport} onClose={() => navigate('/you/settings', { replace: true })} onSetGoal={() => void setGoal()} onStart={() => void finishPlan()} />
+  if (!desktop) return content
+  // Desktop: the stage on the left, the step in a 480 px column on the right.
+  return (
+    <div className={s.split}>
+      <OnboardingStage model={model} />
+      <div className={s.pane}>{content}</div>
+    </div>
+  )
+}
+
+function StepView({ model, reimport, onClose, onSetGoal, onStart }: { model: OnboardingModel; reimport: boolean; onClose: () => void; onSetGoal: () => void; onStart: () => void }) {
   const step = model.step
   switch (step) {
     case 'welcome':
       return <WelcomeStep key={step} model={model} />
     case 'find':
-      return <FindStep key={step} model={model} onClose={reimport ? () => navigate('/you/settings', { replace: true }) : undefined} />
+      return <FindStep key={step} model={model} onClose={reimport ? onClose : undefined} />
     case 'importing':
       return <ImportStep key={step} model={model} />
     case 'question-0':
@@ -90,8 +105,8 @@ export function OnboardingScreen() {
     case 'reveal':
       return <RevealStep key={step} model={model} />
     case 'goal':
-      return <GoalStep key={step} model={model} onSet={() => void setGoal()} />
+      return <GoalStep key={step} model={model} onSet={onSetGoal} />
     case 'plan':
-      return <PlanStep key={step} model={model} startTitle={reimport ? t('Start day 1') : t('Continue')} onStart={() => void finishPlan()} />
+      return <PlanStep key={step} model={model} startTitle={reimport ? t('Start day 1') : t('Continue')} onStart={onStart} />
   }
 }

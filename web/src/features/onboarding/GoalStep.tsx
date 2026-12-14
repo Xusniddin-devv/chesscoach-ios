@@ -8,7 +8,7 @@ import { idiv } from '../../core/util'
 import { getLanguage, t } from '../../i18n'
 import { CoachBubble, type CoachPose } from '../../ui/Coach'
 import { integer } from '../../ui/format'
-import { useObserved } from '../../ui/observable'
+import { useIsDesktop, useObserved } from '../../ui/observable'
 import { ChunkyButton } from '../../ui/training/Chunky'
 import type { OnboardingModel } from './OnboardingModel'
 import { OnboardingScaffold, PieceArt, useElementWidth } from './OnboardingParts'
@@ -20,10 +20,18 @@ export function topPercent(p: number): string {
   return f.format(p < 1 ? p / 100 : Math.round(p) / 100)
 }
 
+export const GOAL_LINE = () => t("Pick a target along the players. I'll be honest about the odds.")
+
+/** The coach's face at the odds. */
+export function goalPose(chance: number): CoachPose {
+  return chance >= 60 ? 'pleased' : chance < 25 ? 'thinking' : 'neutral'
+}
+
 export function GoalStep({ model, onSet }: { model: OnboardingModel; onSet: () => void }) {
   useObserved(model)
   const chance = model.chance
-  const pose: CoachPose = chance >= 60 ? 'pleased' : chance < 25 ? 'thinking' : 'neutral'
+  const pose = goalPose(chance)
+  const desktop = useIsDesktop()
   const tier = RatingTier.of(model.target)
   const site = model.platform ? importPlatformTitle(model.platform) : 'chess.com'
   const gain = integer(model.target - model.rating)
@@ -38,7 +46,7 @@ export function GoalStep({ model, onSet }: { model: OnboardingModel; onSet: () =
         </ChunkyButton>
       }
     >
-      <CoachBubble pose={pose} text={t("Pick a target along the players. I'll be honest about the odds.")} avatarSize={72} />
+      {!desktop && <CoachBubble pose={pose} text={GOAL_LINE()} avatarSize={72} />}
 
       <div className={s.readout}>
         <div className={s.readoutTop}>

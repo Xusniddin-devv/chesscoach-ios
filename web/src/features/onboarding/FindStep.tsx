@@ -6,14 +6,14 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { ALL_IMPORT_PLATFORMS, currentRating, importPlatformTitle, ratingPreference, type ImportPlatform, type PlatformProfile } from '../../core/import/ImportTypes'
 import { getLanguage, t } from '../../i18n'
 import { CoachAvatar, CoachText, type CoachPose } from '../../ui/Coach'
-import { useObserved } from '../../ui/observable'
+import { useIsDesktop, useObserved } from '../../ui/observable'
 import type { OnboardingModel } from './OnboardingModel'
 import { BarButton, BoardEdge, ChatBubble, Chunky, PlayerAvatar, QuickReply } from './OnboardingParts'
 import s from './Onboarding.module.css'
 
 type ChatState = 'empty' | 'searching' | 'found' | 'notFound' | 'failed'
 
-function chatState(model: OnboardingModel): ChatState {
+export function chatState(model: OnboardingModel): ChatState {
   const all = ALL_IMPORT_PLATFORMS.map((p) => model.lookup(p).kind)
   if (all.every((k) => k === 'idle')) return 'empty'
   if (model.foundProfiles.length > 0) return 'found'
@@ -22,7 +22,7 @@ function chatState(model: OnboardingModel): ChatState {
   return 'failed'
 }
 
-const POSE: Record<ChatState, CoachPose> = { empty: 'neutral', searching: 'thinking', found: 'pleased', notFound: 'concerned', failed: 'concerned' }
+export const FIND_POSE: Record<ChatState, CoachPose> = { empty: 'neutral', searching: 'thinking', found: 'pleased', notFound: 'concerned', failed: 'concerned' }
 
 export function FindStep({ model, onClose }: { model: OnboardingModel; onClose?: () => void }) {
   useObserved(model)
@@ -30,6 +30,7 @@ export function FindStep({ model, onClose }: { model: OnboardingModel; onClose?:
   const scroller = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const typed = model.username.trim()
+  const desktop = useIsDesktop()
 
   useEffect(() => {
     input.current?.focus({ preventScroll: true })
@@ -73,14 +74,18 @@ export function FindStep({ model, onClose }: { model: OnboardingModel; onClose?:
 
       <div className={s.scroll} ref={scroller}>
         <div className={s.chat}>
-          <div className={`${s.coachHeader} ${state === 'found' ? s.folded : ''}`}>
-            <CoachAvatar pose="pleased" size={150} />
-            <BoardEdge ranks={2} height={70} />
-            <div className={s.coachName}>{t('Coach')}</div>
+          {desktop ? (
             <div className={s.caption}>{t('Reads your games on this device · Powered by Stockfish')}</div>
-          </div>
+          ) : (
+            <div className={`${s.coachHeader} ${state === 'found' ? s.folded : ''}`}>
+              <CoachAvatar pose="pleased" size={150} />
+              <BoardEdge ranks={2} height={70} />
+              <div className={s.coachName}>{t('Coach')}</div>
+              <div className={s.caption}>{t('Reads your games on this device · Powered by Stockfish')}</div>
+            </div>
+          )}
 
-          <CoachTurn pose={POSE[state]}>
+          <CoachTurn pose={FIND_POSE[state]}>
             <ChatBubble text={t("Hi, I'm your coach.")} />
             <ChatBubble text={t("What's your username? I'll find you on **chess.com** or **Lichess**.")} />
             {state === 'empty' && (

@@ -12,7 +12,7 @@ import { t } from '../../i18n'
 import { CoachBubble, CoachText } from '../../ui/Coach'
 import { MiniBoard } from '../../ui/components'
 import { integer } from '../../ui/format'
-import { useObserved } from '../../ui/observable'
+import { useIsDesktop, useObserved } from '../../ui/observable'
 import { ChunkyButton } from '../../ui/training/Chunky'
 import type { OnboardingModel } from './OnboardingModel'
 import { MoveMarkExtras, OnboardingScaffold, PieceArt, Tally } from './OnboardingParts'
@@ -24,6 +24,8 @@ export function RevealStep({ model }: { model: OnboardingModel }) {
   const toNext = RatingTier.pointsToNext(model.rating)
   const next = RatingTier.next(tier)
   const answers = model.newPlayerAnswers
+  // Desktop: the coach (or the habit's position) speaks from the left half.
+  const desktop = useIsDesktop()
 
   return (
     <OnboardingScaffold
@@ -35,7 +37,7 @@ export function RevealStep({ model }: { model: OnboardingModel }) {
         </ChunkyButton>
       }
     >
-      <CoachBubble pose="pleased" text={coachText(model, tier)} avatarSize={80} />
+      {!desktop && <CoachBubble pose="pleased" text={revealCoachText(model, tier)} avatarSize={80} />}
 
       <div className={s.heroRow}>
         <div className={s.heroText}>
@@ -61,7 +63,7 @@ export function RevealStep({ model }: { model: OnboardingModel }) {
 }
 
 /** Whole sentences per tier: the piece names take different forms in other languages. */
-function coachText(model: OnboardingModel, tier: RatingTier): string {
+export function revealCoachText(model: OnboardingModel, tier: RatingTier): string {
   if (model.platform === undefined) {
     switch (tier) {
       case 'pawn': return t("Every king started as a pawn. Let's get you moving.")
@@ -148,7 +150,7 @@ function Findings({ model, report }: { model: OnboardingModel; report: WeaknessR
   )
 }
 
-function example(motif: Motif, v: Verdict): string {
+export function example(motif: Motif, v: Verdict): string {
   const n = v.facts.moveNumber
   const to = v.uci.slice(2, 4)
   const best = v.bestMove.slice(2, 4)
@@ -167,9 +169,10 @@ function example(motif: Motif, v: Verdict): string {
 /** The top habit with the position where it cost the most, the bad move marked. */
 function WeaknessHero({ weakness, games, orientation }: { weakness: Weakness; games: number; orientation: 'w' | 'b' }) {
   const ex = weakness.example
+  const desktop = useIsDesktop()
   return (
     <div className={s.weaknessHero}>
-      {ex && (
+      {ex && !desktop && (
         <div className={s.boardWrap} style={{ width: 120, height: 120, flex: 'none' }}>
           <MiniBoard fen={ex.facts.fenBefore} size={120} orientation={orientation} highlight={ex.uci.slice(2, 4)} badge="blunder" />
           <MoveMarkExtras uci={ex.uci} bestUci={ex.bestMove} orientation={orientation} size={120} />
