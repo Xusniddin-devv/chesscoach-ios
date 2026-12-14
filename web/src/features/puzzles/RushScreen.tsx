@@ -9,7 +9,7 @@ import { bestAfter, newRushSeed, rushQueue, RushAllowance, RUSH_SECONDS, RUSH_ST
 import { useIsPro } from '../../data/player'
 import { readPref, usePref, writePref } from '../../data/prefsStore'
 import { t } from '../../i18n'
-import { useLanguage } from '../../ui/observable'
+import { useLanguage, useSubscription } from '../../ui/observable'
 import { UpgradeButton } from '../../ui/ProGate'
 import { ChunkyButton } from '../../ui/training/Chunky'
 import { ShareText } from '../share/shareText'
@@ -30,6 +30,8 @@ export function RushScreen() {
   const [loaded, setLoaded] = useState(PuzzleBank.isLoaded)
   const [seed, setSeed] = useState(newRushSeed)
   const [model, setModel] = useState<RushModel>()
+  // Re-render here too when the run ends, to swap the board for the result.
+  useSubscription(model)
   const [newBest, setNewBest] = useState(false)
   useEffect(() => {
     if (!loaded) void PuzzleBank.load().then(() => setLoaded(true))

@@ -292,8 +292,10 @@ export function RushResultView({
     const who = opponent.name ?? t('your friend')
     verdict = score > opponent.score ? t('You beat %@.', who) : score < opponent.score ? t('%@ stays ahead.', who) : t('A tie with %@.', who)
   }
-  return (
-    <RushPage onBack={onBack} testId="rush-result">
+  const desktop = useIsDesktop()
+  const card = desktop ? share() : undefined
+  const body = (
+    <>
       <div className={s.heroText}>
         <span className={s.label}>{label}</span>
         <div className={s.result}>
@@ -332,6 +334,19 @@ export function RushResultView({
         </div>
         {secondary}
       </div>
+    </>
+  )
+  return (
+    <RushPage onBack={onBack} testId="rush-result">
+      {card?.fen ? (
+        // Desktop: the result beside the last board of the run.
+        <div className={s.resultDesk}>
+          <div className={s.resultColumn}>{body}</div>
+          <MiniBoard fen={card.fen} size={360} orientation={card.orientation ?? 'w'} />
+        </div>
+      ) : (
+        body
+      )}
     </RushPage>
   )
 }

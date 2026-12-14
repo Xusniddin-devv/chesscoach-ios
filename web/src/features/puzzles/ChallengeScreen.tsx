@@ -9,7 +9,7 @@ import { PuzzleBank } from '../../core/puzzles/PuzzleBank'
 import { bestAfter, rushQueue, RUSH_SECONDS, RUSH_STRIKES } from '../../core/puzzles/PuzzleRush'
 import { readPref, writePref } from '../../data/prefsStore'
 import { t } from '../../i18n'
-import { useLanguage } from '../../ui/observable'
+import { useLanguage, useSubscription } from '../../ui/observable'
 import { ChunkyButton, CHUNKY_SURFACE } from '../../ui/training/Chunky'
 import { ShareText } from '../share/shareText'
 import { makeSessionSetup } from './PuzzleSessionModel'
@@ -33,6 +33,8 @@ export function ChallengeScreen() {
   const challenge = useMemo(() => decodeChallenge(hash), [hash])
   const [loaded, setLoaded] = useState(PuzzleBank.isLoaded)
   const [model, setModel] = useState<RushModel>()
+  // Re-render here too when the run ends, to swap the board for the result.
+  useSubscription(model)
   useEffect(() => {
     if (!loaded) void PuzzleBank.load().then(() => setLoaded(true))
   }, [loaded])

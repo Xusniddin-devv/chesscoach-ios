@@ -9,13 +9,15 @@ import { useWidth } from '../../ui/desk/Desk'
 import s from './RatingChart.module.css'
 
 const HEIGHT = 156
-const PAD = { top: 12, right: 8, bottom: 22, left: 8 }
+const PAD = { top: 12, right: 44, bottom: 22, left: 4 }
 
-/** Three even y gridlines that cover `min`…`max` (a step of 10, 25, 50, 100 …). */
+/** Even y gridlines that cover `min`…`max`: the finest step (10, 25, 50, 100 …) with at most five lines. */
 export function yTicks(min: number, max: number): number[] {
+  const hi = Math.max(max, min + 20)
   for (const step of [10, 25, 50, 100, 200, 250, 500, 1000]) {
     const low = Math.floor(min / step) * step
-    if (low + 2 * step >= max && (max > min || step >= 25)) return [low, low + step, low + 2 * step]
+    const top = Math.max(Math.ceil(hi / step) * step, low + 2 * step)
+    if ((top - low) / step + 1 <= 5) return Array.from({ length: (top - low) / step + 1 }, (_, i) => low + i * step)
   }
   const low = Math.floor(min / 1000) * 1000
   return [low, low + 1000, low + 2000]
@@ -106,7 +108,7 @@ export function RatingChart({ points, compact = false }: { points: readonly Rati
             {ticks.map((v) => (
               <g key={v}>
                 <line x1={PAD.left} x2={width - PAD.right} y1={y(v)} y2={y(v)} className={s.grid} />
-                <text x={width - PAD.right} y={y(v) - 4} className={s.tick} textAnchor="end">
+                <text x={width} y={y(v) + 4} className={s.tick} textAnchor="end">
                   {v}
                 </text>
               </g>

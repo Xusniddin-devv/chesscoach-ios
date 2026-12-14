@@ -110,10 +110,12 @@ describe('rating history', () => {
   })
 
   test('yTicksCoverTheData', () => {
-    expect(yTicks(1180, 1220)).toEqual([1175, 1200, 1225])
-    expect(yTicks(1200, 1200)).toEqual([1200, 1225, 1250])
+    expect(yTicks(1180, 1220)).toEqual([1180, 1190, 1200, 1210, 1220])
+    expect(yTicks(1200, 1200)).toEqual([1200, 1210, 1220])
+    expect(yTicks(980, 1262)).toEqual([900, 1000, 1100, 1200, 1300])
     const wide = yTicks(800, 1450)
+    expect(wide.length).toBeLessThanOrEqual(5)
     expect(wide[0]).toBeLessThanOrEqual(800)
-    expect(wide[2]).toBeGreaterThanOrEqual(1450)
+    expect(wide.at(-1)).toBeGreaterThanOrEqual(1450)
   })
 })
