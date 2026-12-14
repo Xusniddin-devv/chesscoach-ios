@@ -17,6 +17,8 @@ final class LessonModel {
     private(set) var thinking = false
     /// Set by a wrong scripted move; cleared by the next accepted move.
     private(set) var wrongMove = false
+    /// A correct move is on the board and its scripted reply waits for Continue.
+    private(set) var held = false
 
     private var context: ModelContext?
     private var generation = 0
@@ -59,7 +61,10 @@ final class LessonModel {
 
     func start() { advance() }
 
-    func move(_ uci: String) -> Bool {
+    /// Plays the user's move. With `hold`, a scripted reply waits for `resume()`: in a line
+    /// lesson the "Correct" band and the move's note stay up until the user taps Continue, so
+    /// they read why the move was right before the line goes on.
+    func move(_ uci: String, hold: Bool = false) -> Bool {
         let before = player.fen
         switch player.submit(uci) {
         case .illegal:
@@ -71,9 +76,20 @@ final class LessonModel {
             wrongMove = false
             engineHint = nil
             tracker.apply(uci, fenBefore: before)
-            advance()
+            if hold && player.status != .completed {
+                held = true
+            } else {
+                advance()
+            }
             return true
         }
+    }
+
+    /// Lets a held line go on (the reply plays).
+    func resume() {
+        guard held else { return }
+        held = false
+        advance()
     }
 
     func hint() {
@@ -86,6 +102,7 @@ final class LessonModel {
 
     func restart() {
         generation += 1
+        held = false
         player.restart()
         tracker = PieceTracker(fen: lesson.startFen)
         wrongMove = false

@@ -54,6 +54,7 @@ struct LessonView: View {
                 if i < n - 1 || UserDefaults.standard.string(forKey: "debugLessonBand") == "0" {
                     try? await Task.sleep(for: .seconds(0.8))
                     feedback = nil
+                    next.resume()
                 }
             }
             if UserDefaults.standard.string(forKey: "debugLessonWrong") != nil, let q = LessonQuestion.next(for: next.player),
@@ -106,7 +107,7 @@ struct LessonView: View {
     private func submit(_ uci: String, _ model: LessonModel) -> Bool {
         let question = LessonQuestion.next(for: model.player)
         let step = model.player.userMovesDone
-        let accepted = model.move(uci)
+        let accepted = model.move(uci, hold: model.player.isScripted && question != nil)
         guard model.player.isScripted, model.player.status != .completed else { return accepted }
         if accepted, let question {
             feedback = .correct(note: question.note, step: step)
@@ -149,7 +150,10 @@ struct LessonView: View {
         case .failed(let reason):
             lines.append(String(localized: "\(CoachText.marked(reason)) Try it again.", comment: "The coach's reason the lesson failed, then this"))
         case .autoTurn:
-            lines.append(white ? String(localized: "Black answers…") : String(localized: "White answers…"))
+            // Not while the reply waits on Continue.
+            if !model.held {
+                lines.append(white ? String(localized: "Black answers…") : String(localized: "White answers…"))
+            }
         case .opponentTurn:
             lines.append(String(localized: "My move. Let me think."))
         case .userTurn:
@@ -200,7 +204,10 @@ struct LessonView: View {
         case .correct(_, let step):
             // The step's note is already in the coach's bubble; the band says so and moves on.
             return TrainingBand(id: "correct-\(step)", kind: .success, title: String(localized: "Correct"),
-                                primary: String(localized: "Continue"), onPrimary: { withAnimation(.snappy) { feedback = nil } })
+                                primary: String(localized: "Continue"), onPrimary: {
+                                    withAnimation(.snappy) { feedback = nil }
+                                    model.resume()
+                                })
         case .wrong(let answer, let step):
             return TrainingBand(id: "wrong-\(step)", kind: .failure, title: String(localized: "Not this one"),
                                 detail: String(localized: "[\(answer)] is the move here.", comment: "The move in SAN; keep the brackets (they draw a move chip)"),
