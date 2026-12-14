@@ -214,6 +214,12 @@ export class GuessModel extends Observable {
 
   // MARK: Board
 
+  /** The game's moves up to the board's position (the strip beside the board). */
+  get playedMoves(): { ply: number; san: string }[] {
+    if (this.phase.kind === 'choosing' || this.phase.kind === 'finished') return []
+    return this.snapshot.sans.slice(0, Math.max(0, this.ply - 1)).map((san, i) => ({ ply: i + 1, san }))
+  }
+
   get displayedFen(): string {
     return this.position(Math.max(0, this.ply - 1)).fen
   }

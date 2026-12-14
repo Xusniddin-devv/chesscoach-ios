@@ -157,7 +157,7 @@ function ReviewView({ model }: { model: ReviewModel }) {
         info={
           pro ? (
             <InfoCard
-              art={opponent.avatar ? { src: opponent.avatar } : { icon: 'piece-king' }}
+              art={{ src: opponent.avatar ?? tierAvatar('king') }}
               label={pro.event}
               title={`${model.nameOf('w')} – ${model.nameOf('b')}`}
               meta={`${proResult} · ${pro.round ? `${pro.round} · ` : ''}${date}`}

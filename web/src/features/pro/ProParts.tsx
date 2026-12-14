@@ -11,7 +11,7 @@ import { getLanguage, t } from '../../i18n'
 import { paths, parsers, ProApi, proKept } from '../../pro/api'
 import { displayName, shortName, type BroadcastEntry, type ProGameRow } from '../../pro/broadcast'
 import { dayKey, loadDaily } from '../../pro/daily'
-import { storeProGame, storeProRow } from '../../pro/openGame'
+import { storeProGame, storeProRow, tourPhotos } from '../../pro/openGame'
 import { CoachAvatar } from '../../ui/Coach'
 import { MiniBoard } from '../../ui/components'
 import { DeskCard, useWidth } from '../../ui/desk/Desk'
@@ -222,10 +222,12 @@ export function DailyGmCard({ variant }: { variant: 'rail' | 'feed' }) {
   const start = () => {
     if (locked) return upgrade()
     setOpening(true)
-    void storeProGame(daily.game, { side: daily.side, tourId: daily.tourId }).then((stored) => {
-      setOpening(false)
-      if (stored) navigate(`/review/${stored}/guess?side=${daily.side}`)
-    })
+    void tourPhotos(daily.tourId, daily.game.white, daily.game.black)
+      .then((photos) => storeProGame(daily.game, { side: daily.side, tourId: daily.tourId, photos }))
+      .then((stored) => {
+        setOpening(false)
+        if (stored) navigate(`/review/${stored}/guess?side=${daily.side}`)
+      })
   }
   const title = t("Find %@'s move", shortName(gm.name))
   const line = `${shortName(daily.game.white.name)} – ${shortName(daily.game.black.name)} · ${[daily.game.event, daily.game.roundName].filter(Boolean).join(', ')}`

@@ -7,6 +7,7 @@ import { PieceTracker } from '../../core/display/PieceTracker'
 import { isProGame, type GameSnapshot } from '../../core/persistence/GameSnapshot'
 import { shortName } from '../../pro/broadcast'
 import { ProGuessAllowance } from '../../pro/daily'
+import { withProPhotos } from '../../pro/openGame'
 import { usePurchases } from '../../purchases/store'
 import { CoachAvatar } from '../../ui/Coach'
 import { useUpgrade } from '../../ui/ProGate'
@@ -58,7 +59,8 @@ export function GuessScreen() {
     void (async () => {
       const [stored, player] = await Promise.all([id ? getGame(id) : undefined, loadPlayerContext()])
       if (!live) return
-      let snapshot = stored
+      let snapshot = stored && isProGame(stored) ? await withProPhotos(stored) : stored
+      if (!live) return
       const valid = (a: GameSnapshot['analysis']) => a !== undefined && a.version === GAME_ANALYSIS_CURRENT_VERSION && isFullAnalysis(a)
       let analysis = valid(snapshot?.analysis) ? snapshot?.analysis : undefined
       const pro = snapshot && isProGame(snapshot) ? snapshot.pro : undefined
@@ -193,19 +195,20 @@ function GuessView({ model, preset, onDone }: { model: GuessModel; preset: boole
   }
 
   const revealed = model.revealed
+  const played = model.playedMoves
   const other: Color = model.orientation === 'w' ? 'b' : 'w'
   return (
     <GameBoardScaffold
       header={header}
-      moves={[]}
+      moves={played}
       startFen={model.snapshot.startFen}
-      currentPly={undefined}
+      currentPly={played.length > 0 ? played.length : undefined}
       onSelectPly={() => {}}
       top={model.bar(other)}
       bottom={model.bar(model.orientation)}
       info={
         <InfoCard
-          art={model.isPro ? (model.avatars?.[model.side] ? { src: model.avatars[model.side]! } : { icon: 'piece-king' }) : { src: model.opponentAvatar ?? tierAvatar('pawn') }}
+          art={{ src: (model.isPro ? model.avatars?.[model.side] : model.opponentAvatar) ?? tierAvatar(model.isPro ? 'king' : 'pawn') }}
           label={model.isPro ? model.snapshot.pro?.event : t('Guess the move')}
           title={model.isPro ? who : model.opponentName}
           meta={model.snapshot.openingName}

@@ -95,13 +95,19 @@ function PhoneScaffold(p: GameBoardScaffoldProps) {
     movesFirst: placement === 'aboveBar',
   })
   const ready = region.width > 0 && region.height > 0
+  // Review's card sits just under the board stack, which hangs from the top of the region (no
+  // empty band under the header); when a long card doesn't fit there it rests on the action bar.
+  const above = placement === 'aboveBar'
+  const top = above ? 0 : g.top
+  const cardTop = top + STRIP + BAR + g.side + BAR + MARGIN
+  const cardFitsUnder = cardTop + card.height + MARGIN <= region.height
 
   return (
     <div className={s.phone}>
       {p.header}
       <div ref={regionRef} className={s.region}>
         {ready && (
-          <div className={s.stack} style={{ transform: `translateY(${g.top}px)` }}>
+          <div className={s.stack} style={{ transform: `translateY(${top}px)` }}>
             <div className={s.stripRow}>
               <MoveStrip items={p.moves} startFen={p.startFen} currentPly={p.currentPly} onSelect={(ply) => p.onSelectPly(ply)} />
             </div>
@@ -119,7 +125,13 @@ function PhoneScaffold(p: GameBoardScaffoldProps) {
       </div>
       <div
         className={s.cardLayer}
-        style={{ bottom: placement === 'aboveBar' ? bar.height + MARGIN : `calc(${MARGIN}px + env(safe-area-inset-bottom))` }}
+        style={
+          above
+            ? cardFitsUnder && ready
+              ? { top: (regionRef.current?.offsetTop ?? 0) + cardTop }
+              : { bottom: bar.height + MARGIN }
+            : { bottom: `calc(${MARGIN}px + env(safe-area-inset-bottom))` }
+        }
       >
         <div ref={cardRef}>{p.card}</div>
       </div>
