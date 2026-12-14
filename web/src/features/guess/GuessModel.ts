@@ -43,6 +43,9 @@ export class GuessModel extends Observable {
   private abort: AbortController | undefined
   private positionCache: { ply: number; fen: string; tracker: PieceTracker } | undefined
 
+  /** The side came with the link (the daily GM game): no side picker. */
+  readonly sideChosen: boolean
+
   constructor(o: {
     snapshot: GameSnapshot
     analysis: GameAnalysis
@@ -64,6 +67,7 @@ export class GuessModel extends Observable {
     this.names = o.names
     this.avatars = o.avatars
     this.side = o.side ?? o.snapshot.userColor
+    this.sideChosen = o.side !== undefined
     this.orientation = this.side
   }
 
@@ -269,7 +273,7 @@ export class GuessModel extends Observable {
     const p = this.phase
     switch (p.kind) {
       case 'choosing':
-        return t('Pick a side to guess')
+        return this.sideChosen && this.isPro ? t("Find %@'s move", this.name(this.side)) : t('Pick a side to guess')
       case 'guessing': {
         const n = Math.floor((this.ply + 1) / 2)
         return this.guessingSelf ? t('Move %lld · what would you play?', n) : t('Move %lld · what would %@ play?', n, this.name(this.side))

@@ -181,7 +181,7 @@ function GuessView({ model, preset, onDone }: { model: GuessModel; preset: boole
   else
     subtitle =
       model.side === 'w' ? t('%@ as White · %lld / %lld', who, done, total) : t('%@ as Black · %lld / %lld', who, done, total)
-  const header = <NavHeader title={model.isPro && preset ? t("Find %@'s move", who) : t('Guess the move')} subtitle={subtitle} onBack={onDone} />
+  const header = <NavHeader title={t('Guess the move')} subtitle={subtitle} onBack={onDone} />
 
   if (phase.kind === 'finished') {
     return (
@@ -275,10 +275,14 @@ function GuessIntroCard({ model, preset }: { model: GuessModel; preset: boolean 
         <div className={s.cardTitle}>{model.isPro && preset ? t("Find %@'s move", model.name(model.side)) : t('Whose moves will you guess?')}</div>
         <div className={s.cardText}>{t('At each move, play what you would. Best move 3 points, close 2, near 1.')}</div>
       </div>
-      <div className={s.sides}>
-        {option('w')}
-        {option('b')}
-      </div>
+      {model.isPro && preset ? (
+        <div className={s.sides}>{option(model.side)}</div>
+      ) : (
+        <div className={s.sides}>
+          {option('w')}
+          {option('b')}
+        </div>
+      )}
       <PrimaryButton title={t('Start')} onClick={() => model.start()} testId="guess-start" />
     </div>
   )
