@@ -271,10 +271,14 @@ struct ReviewView: View {
             }
             .disabled(!model.canShowBest)
             .accessibilityLabel(model.showsBest ? String(localized: "Hide best move") : String(localized: "Show best move"))
+            // A hardware keyboard's ← / → step a move (iPad, Mac, simulator). Button shortcuts
+            // stay out of text fields and go quiet while a sheet or cover is up.
             GameAction(title: String(localized: "Back", comment: "Step one move back"), icon: "back") { withAnimation(.snappy) { model.step(-1) } }
                 .disabled(!model.canStepBack)
+                .keyboardShortcut(.leftArrow, modifiers: [])
             GameAction(title: String(localized: "Forward", comment: "Step one move forward"), icon: "forward") { withAnimation(.snappy) { model.step(1) } }
                 .disabled(!model.canStepForward)
+                .keyboardShortcut(.rightArrow, modifiers: [])
             GameAction(title: String(localized: "Flip", comment: "Flip the board"), icon: "flip") { withAnimation(.snappy) { model.flip() } }
         }
     }
