@@ -12,8 +12,8 @@
   "compatibility_date": "2026-12-01",
   "routes": [{ "pattern": "chessc.kalandarov.uz", "custom_domain": true }],
   "vars": {
-    "GOOGLE_CLIENT_ID": "",
-    "APPLE_SERVICES_ID": ""
+    "GOOGLE_CLIENT_ID": "749579890179-l9c0dt742s7i0dcmn5a26i9l615dti2f.apps.googleusercontent.com",
+    "APPLE_SERVICES_ID": "uz.xq.chessc.web"
   },
   "assets": {
     "directory": "./dist",

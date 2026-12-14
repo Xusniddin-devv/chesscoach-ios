@@ -70,14 +70,14 @@ function google(): Promise<GoogleId> {
   return googleReady
 }
 
-/** Draws Google's own button (dark theme, pill, "Sign in with Google") into `parent`. */
+/** Draws Google's own button (white "outline" theme: the dark one has no visible edge on our dark cards) into `parent`. */
 export async function renderGoogleButton(parent: HTMLElement, opts: { width: number; locale: string; onCredential: (idToken: string) => void }): Promise<void> {
   const id = await google()
   onGoogleCredential = opts.onCredential
   parent.replaceChildren()
   id.renderButton(parent, {
     type: 'standard',
-    theme: 'filled_black',
+    theme: 'outline',
     size: 'large',
     text: 'signin_with',
     shape: 'pill',
