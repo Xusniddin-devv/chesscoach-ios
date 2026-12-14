@@ -5,11 +5,13 @@ import StockfishKit
 
 /// DEBUG-only launch arguments for Review screenshots:
 ///   -debugReview latest        opens the most recent saved game in Review (from Home);
-///                              `training` opens the most recent Training game
+///                              `training` opens the most recent Training game; `gm` the
+///                              most recent with a big mistake in the first 20 moves
 ///   -debugReviewStep 1         once analysed, steps through every ply (‹ › path) first
 ///   -debugReviewPly blunder    once analysed, selects the user's first blunder (else any
 ///                              blunder, else the first negative move) and shows the best
-///                              move; a number selects that ply
+///                              move; a number selects that ply; `gm` the first big
+///                              mistake (the masters line)
 ///   -debugReviewBranch 1       then tries the best move instead and the engine's reply
 ///   -debugReviewList 1         then opens the move list
 @MainActor
@@ -18,8 +20,11 @@ enum DebugReview {
 
     /// The record `-debugReview` asks for, newest first.
     static func pick(_ records: [GameRecord]) -> GameRecord? {
-        guard UserDefaults.standard.string(forKey: "debugReview") == "training" else { return records.first }
-        return records.first { $0.snapshot?.mode == .training }
+        switch UserDefaults.standard.string(forKey: "debugReview") {
+        case "training": return records.first { $0.snapshot?.mode == .training }
+        case "gm": return records.first { $0.snapshot.flatMap(Repertoire.firstBigMistake) != nil }
+        default: return records.first
+        }
     }
 
     private static func log(_ s: String) { print("REVIEW \(s)") }
@@ -44,6 +49,11 @@ enum DebugReview {
         guard let choice = UserDefaults.standard.string(forKey: "debugReviewPly") else { return }
         let verdicts = analysis.verdicts
         let user = model.snapshot.userColor
+        if choice == "gm", let mistake = model.firstMistake {
+            model.select(ply: mistake.ply)
+            log("selected first mistake \(mistake.ply) \(mistake.san)")
+            return
+        }
         let picked: Verdict? = Int(choice).flatMap { ply in verdicts.first { $0.ply == ply } }
             ?? verdicts.first { $0.mover == user && $0.classification == .blunder }
             ?? verdicts.first { $0.classification == .blunder }

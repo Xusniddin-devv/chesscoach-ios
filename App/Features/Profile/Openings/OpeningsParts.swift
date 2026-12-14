@@ -224,10 +224,20 @@ struct WeakLineCard: View {
                     .font(DS.Font.subheadline)
                     .foregroundStyle(DS.Color.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Drill it") { onDrill(spot) }
-                    .buttonStyle(ChunkyButtonStyle(height: 40))
-                    .fixedSize()
-                    .padding(.top, 6)
+                // Same small chunky pill as "Fix it" on the habit cards.
+                Button { onDrill(spot) } label: {
+                    Text("Drill it")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(DS.Color.onAccent)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 9)
+                        .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: 11))
+                        .background(alignment: .bottom) {
+                            RoundedRectangle(cornerRadius: 11).fill(DS.Color.accentPressed).offset(y: 3)
+                        }
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 6)
                     .accessibilityIdentifier("openings.drill")
             }
             Spacer(minLength: 0)
