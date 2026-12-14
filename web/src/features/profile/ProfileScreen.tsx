@@ -6,6 +6,8 @@ import { Link } from 'react-router'
 import { motifHeadline, motifTitle, RatingTier } from '../../core/profile/ProfileStats'
 import { useIsPro } from '../../data/player'
 import { ProfileModel, useProfileData, type MoveQuality, type Weakness } from '../../data/profileModel'
+import { useRepertoire } from '../../data/repertoire'
+import { hasRepertoire, OpeningsOverview, SeeAll } from '../repertoire/RepertoireParts'
 import { WeaknessAllowance } from '../../data/training'
 import { getLanguage, t } from '../../i18n'
 import { classicPieceAsset } from '../../ui/board/BoardLook'
@@ -24,6 +26,7 @@ export function ProfileScreen() {
   const isPro = useIsPro()
   const desktop = useIsDesktop()
   const data = useProfileData()
+  const repertoire = useRepertoire()
   const fix = useFixIt(data)
 
   if (!data) return <div className={`${p.page} ${p.loading}`} />
@@ -96,6 +99,12 @@ export function ProfileScreen() {
         </div>
         <DeskSectionTitle text={t('Your last games')} />
         {model.games.length === 0 ? <p className={`${p.secondary} ${s.para}`}>{t('Play a bot and your games show up here.')}</p> : <GamesGrid games={model.games.slice(0, 12)} />}
+        {hasRepertoire(repertoire) && (
+          <section data-testid="you-openings">
+            <DeskSectionTitle text={t('Your openings')} trailing={<SeeAll />} />
+            <OpeningsOverview data={repertoire} desk />
+          </section>
+        )}
       </DeskPage>
     )
   }
@@ -144,6 +153,16 @@ export function ProfileScreen() {
           </div>
           {model.moveQuality.length > 0 && <MoveQualityRibbon columns={model.moveQuality} />}
         </>
+      )}
+
+      {hasRepertoire(repertoire) && (
+        <section data-testid="you-openings">
+          <div className={s.sectionRow}>
+            <h2 className={s.section}>{t('Your openings')}</h2>
+            <SeeAll />
+          </div>
+          <OpeningsOverview data={repertoire} />
+        </section>
       )}
 
       {weaknesses.length > 0 && (

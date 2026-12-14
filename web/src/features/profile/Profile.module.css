@@ -15,6 +15,11 @@
 .gear:active {
   opacity: 0.6;
 }
+.sectionRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
 .para {
   margin: 0;
 }
