@@ -80,16 +80,32 @@ export default defineConfig(({ mode }) => ({
         // Alternative piece sets, character sets and board looks load on first use instead.
         // The share image is for link previews, never shown in the app.
         globIgnores: ['assets/pieces/{glass,marble,metal,wood}/**', 'assets/characters/**', 'assets/boards/**', 'og-image.jpg'],
+        // Pages come from the network first, so a deploy shows up on the next load. A precached
+        // app shell must never be the first choice: right after a deploy the edge can still hand
+        // the worker the previous index.html under the new revision, and that stale shell then
+        // sticks until the next release (seen 2026-12-14). Offline, the precached shell answers.
+        navigateFallback: null,
+        cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            // Serialized into sw.js on its own, so no outside names here: the regex is LEGAL_PAGES
+            // written out (the legal pages are their own HTML files, never the app shell).
+            urlPattern: ({ request, url }) =>
+              request.mode === 'navigate' && !/^\/(pricing|terms|privacy|refunds)(\/|$)/.test(url.pathname),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'pages',
+              networkTimeoutSeconds: 4,
+              expiration: { maxEntries: 20 },
+              precacheFallback: { fallbackURL: '/index.html' },
+            },
+          },
           {
             urlPattern: ({ url }) => /^\/assets\/(pieces|characters|boards)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'art', expiration: { maxEntries: 200 } },
           },
         ],
-        navigateFallback: '/index.html',
-        // The legal pages are their own HTML files, never the app shell.
-        navigateFallbackDenylist: [new RegExp(`^/(${LEGAL_PAGES.join('|')})(/|$)`)],
       },
     }),
   ],
