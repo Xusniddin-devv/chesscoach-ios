@@ -26,7 +26,8 @@ export function RepertoireScreen() {
   const desktop = useIsDesktop()
   const isPro = useIsPro()
   const [picked, setPicked] = useState<Color>()
-  const [path, setPath] = useState<string[]>([])
+  // undefined = where the player's games first branch (a lone 1.e4 is no choice to look at).
+  const [chosen, setPath] = useState<string[]>()
 
   const title = t('Your openings')
   const color: Color = picked ?? (data && data.black.tally.games > data.white.tally.games ? 'b' : 'w')
@@ -40,7 +41,7 @@ export function RepertoireScreen() {
       ]}
       onChange={(c) => {
         setPicked(c)
-        setPath([])
+        setPath(undefined)
       }}
     />
   )
@@ -49,10 +50,23 @@ export function RepertoireScreen() {
   let rail: React.ReactNode
   if (!data) body = <div className={p.loading} />
   else if (!hasRepertoire(data)) body = <p className={p.secondary}>{t('Play or import a few games and your openings show up here.')}</p>
-  else if (!isPro) body = <OpeningsOverview data={data} desk={desktop} />
+  else if (!isPro && desktop) {
+    // Free on desktop: the overview in the main column, one line to fix in the rail (its drill asks for Pro).
+    const weak = [...data.white.weakSpots, ...data.black.weakSpots].sort((a, b) => b.games - a.games)[0]
+    body = (
+      <DeskCard>
+        <OpeningsOverview data={data} desk={false} />
+      </DeskCard>
+    )
+    rail = weak && (
+      <DeskCard title={t('Lines to fix')}>
+        <WeakLineCard spot={weak} />
+      </DeskCard>
+    )
+  } else if (!isPro) body = <OpeningsOverview data={data} desk={false} />
   else {
     const rep = repertoireFor(data, color)
-    const parts = sections(data, rep, path, setPath, desktop)
+    const parts = sections(data, rep, chosen ?? firstBranch(rep), setPath, desktop)
     if (desktop) {
       body = (
         <>
@@ -160,7 +174,7 @@ function TreeExplorer({ rep, path, onPath }: { rep: Repertoire; path: string[]; 
     <div ref={ref} className={`${s.tree} ${desktop ? s.treeDesk : ''}`} data-testid="rep-explorer">
       {width > 0 && (
         <div className={s.treeBoard} style={{ width: side }}>
-          <MiniBoard fen={node.fen} size={side} orientation={rep.color} highlight={spot ? undefined : node.uci ? node.uci.slice(2, 4) : undefined} />
+          <MiniBoard fen={node.fen} size={side} orientation={rep.color} highlight={node.uci ? node.uci.slice(2, 4) : undefined} tint="var(--color-accent)" />
         </div>
       )}
       <div className={s.treeSide}>
@@ -217,4 +231,11 @@ function TreeExplorer({ rep, path, onPath }: { rep: Repertoire; path: string[]; 
 function variationOf(name: string, parent: string | undefined): string {
   if (!parent || familyOf(name) !== familyOf(parent)) return name
   return name.slice(name.indexOf(':') + 1).trim() || name
+}
+
+/** The path down the only move played until the games split (at most six plies). */
+function firstBranch(rep: Repertoire): string[] {
+  let node = rep.root
+  while (node.children.length === 1 && node.path.length < 6) node = node.children[0]
+  return node.path
 }

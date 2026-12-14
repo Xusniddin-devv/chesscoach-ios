@@ -292,8 +292,8 @@ function ExplanationCard({ verdict, text, footer }: { verdict: Verdict; text: st
       <div className={s.cardWords}>
         <ClassPill moveClass={verdict.classification} />
         <CoachText text={marked(text, verdict.san)} />
-        {footer}
       </div>
+      {footer}
     </div>
   )
 }
@@ -309,8 +309,8 @@ function LockedReviewCard({ footer }: { footer?: ReactNode }) {
         <button type="button" className={s.upgrade} onClick={upgrade} data-testid="unlock-review">
           {t('Unlock full review')}
         </button>
-        {footer}
       </div>
+      {footer}
     </div>
   )
 }

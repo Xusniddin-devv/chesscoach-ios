@@ -231,12 +231,15 @@ export function MiniBoard({
   orientation = 'w',
   highlight,
   badge,
+  tint,
 }: {
   fen: string
   size: number
   orientation?: Color
   highlight?: Square
   badge?: MoveClass
+  /** The highlight's colour when it isn't a move class (a last move). */
+  tint?: string
 }) {
   const look = useBoardLook()
   const pieces = Position.parse(fen)?.pieces ?? []
@@ -262,7 +265,7 @@ export function MiniBoard({
         {hl && (
           <span
             className={s.miniTint}
-            style={{ left: hl.x, top: hl.y, width: hl.width, height: hl.height, background: moveClassColor(badge ?? 'blunder') }}
+            style={{ left: hl.x, top: hl.y, width: hl.width, height: hl.height, background: tint ?? moveClassColor(badge ?? 'blunder') }}
           />
         )}
         {pieces.map((p) => {

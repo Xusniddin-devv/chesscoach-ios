@@ -43,7 +43,10 @@ export function MastersLine({ position, verdict, onOpen }: { position: MastersPo
         ) : (
           <>
             {t('GMs here played %@ (%lld%%)', top.san, share)}
-            <span className={s.gmYou}> · {t('you played %@', verdict.san)}</span>
+            <span className={s.gmYou}>
+              <span className={s.srOnly}> · </span>
+              {t('you played %@', verdict.san)}
+            </span>
           </>
         )}
       </span>

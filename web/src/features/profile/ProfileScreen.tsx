@@ -100,7 +100,7 @@ export function ProfileScreen() {
         <DeskSectionTitle text={t('Your last games')} />
         {model.games.length === 0 ? <p className={`${p.secondary} ${s.para}`}>{t('Play a bot and your games show up here.')}</p> : <GamesGrid games={model.games.slice(0, 12)} />}
         {hasRepertoire(repertoire) && (
-          <section data-testid="you-openings">
+          <section data-testid="you-openings" className={s.deskSection}>
             <DeskSectionTitle text={t('Your openings')} trailing={<SeeAll />} />
             <OpeningsOverview data={repertoire} desk />
           </section>
@@ -312,7 +312,7 @@ function GamesGrid({ games }: { games: ProfileModel['games'] }) {
   return (
     <div ref={ref} className={s.grid} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
       {width > 0 &&
-        games.slice(0, columns * 3).map((g) => (
+        games.slice(0, columns * 2).map((g) => (
           <Link key={g.snapshot.id} to={`/review/${g.snapshot.id}`} className={s.thumb} data-testid="profile-game">
             <GameThumb game={g} size={size} />
           </Link>

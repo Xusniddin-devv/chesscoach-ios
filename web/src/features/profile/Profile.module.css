@@ -307,3 +307,9 @@
 .deskHabits .row:last-child {
   border-bottom: 0;
 }
+/* Desk section titles pull up by the page's gap, so a section keeps the same gap inside. */
+.deskSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
