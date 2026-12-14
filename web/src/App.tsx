@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { Shell, isTabRoot } from './app/Shell'
+import { modalBackground } from './app/modal'
 import { getProfile } from './data/db'
 import { usePref } from './data/prefsStore'
 import { resolveLaunchRoute } from './purchases/LaunchRoute'
@@ -21,12 +22,17 @@ import { PlayScreen } from './features/play/PlayScreen'
 import { PuzzleSessionScreen } from './features/puzzles/PuzzleSessionScreen'
 import { PuzzlesScreen } from './features/puzzles/PuzzlesScreen'
 import { ReviewScreen } from './features/review/ReviewScreen'
+import { useIsDesktop } from './ui/observable'
 
 export default function App() {
+  const location = useLocation()
+  const desktop = useIsDesktop()
+  // Desktop: the paywall from a Pro feature is a modal over the screen it was opened on.
+  const background = desktop ? modalBackground(location.state) : undefined
   return (
     <Shell>
       <OnboardingGate>
-        <Routes>
+        <Routes location={background ?? location}>
           <Route path="/onboarding" element={<OnboardingScreen />} />
           <Route path="/paywall" element={<PaywallScreen />} />
           <Route path="/" element={<HomeScreen />} />
@@ -47,6 +53,7 @@ export default function App() {
           <Route path="/analysis" element={<FreeplayScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        {background && <PaywallScreen modal />}
       </OnboardingGate>
     </Shell>
   )

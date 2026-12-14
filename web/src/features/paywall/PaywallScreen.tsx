@@ -15,11 +15,13 @@ import { canFallBack, paywallClosable, type PaywallMoment } from '../../purchase
 import { usePurchases } from '../../purchases/store'
 import { CoachAvatar } from '../../ui/Coach'
 import { Icon } from '../../ui/components'
-import { useLanguage } from '../../ui/observable'
+import { useIsDesktop, useLanguage } from '../../ui/observable'
 import { ChunkyButton } from '../../ui/training/Chunky'
 import { Confetti } from '../play/Confetti'
 import { BoardEdge } from '../onboarding/OnboardingParts'
+import { ProShowcase } from './ProShowcase'
 import s from './Paywall.module.css'
+import d from './PaywallDesk.module.css'
 
 function momentFrom(params: URLSearchParams): PaywallMoment {
   const from = params.get('from')
@@ -39,8 +41,10 @@ export function headlineFor(moment: PaywallMoment): string {
   }
 }
 
-export function PaywallScreen() {
+/** `modal`: the desktop in-app variant, over the screen it was opened from. */
+export function PaywallScreen({ modal = false }: { modal?: boolean }) {
   useLanguage()
+  const desktop = useIsDesktop()
   const store = usePurchases()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -71,6 +75,14 @@ export function PaywallScreen() {
     else navigate(-1)
   }
 
+  // The desktop modal closes on Escape too.
+  useEffect(() => {
+    if (!modal || !closable) return
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && leave()
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+
   const continueFree = () => {
     store.fallBackToFree()
     navigate('/', { replace: true })
@@ -93,6 +105,93 @@ export function PaywallScreen() {
         setNote(result.reason === 'network' ? t("Couldn't reach the checkout. Check your connection and try again.") : t("Checkout isn't available right now."))
         break
     }
+  }
+
+  const buyButton = pro ? (
+    <ChunkyButton onClick={leave} testId="paywall-done">
+      {t('Done')}
+    </ChunkyButton>
+  ) : (
+    <ChunkyButton onClick={() => void buy()} disabled={!ready || busy} testId="paywall-buy" style={ready ? undefined : { opacity: 0.4 }}>
+      {busy ? t('One moment…') : t('Buy once')}
+    </ChunkyButton>
+  )
+  const legal = (
+    <nav className={s.links}>
+      <a href={LEGAL.terms} target="_blank" rel="noopener">
+        {t('Terms')}
+      </a>
+      <a href={LEGAL.privacy} target="_blank" rel="noopener">
+        {t('Privacy')}
+      </a>
+      <a href={LEGAL.refunds} target="_blank" rel="noopener">
+        {t('Refunds')}
+      </a>
+    </nav>
+  )
+
+  if (desktop) {
+    const panel = (
+      <div className={`${d.split} ${modal ? d.inModal : ''}`} data-testid="paywall" data-moment={moment} role={modal ? 'dialog' : undefined} aria-modal={modal || undefined} onClick={(e) => e.stopPropagation()}>
+        <section className={d.left}>
+          <ProShowcase board={modal ? 320 : 440} />
+        </section>
+        <section className={d.right}>
+          {closable && (
+            <button type="button" className={`${s.close} ${d.close}`} onClick={leave} aria-label={t('Close')} data-testid="paywall-close">
+              <Icon name="close" size={20} />
+            </button>
+          )}
+          <h1 className={d.headline}>
+            <span>{pro ? t('You have Coach Pro.') : headlineFor(moment)}</span>
+            {!pro && percent !== undefined && <span className={s.accent}>{t('Lifetime %lld%% off.', percent)}</span>}
+          </h1>
+          {pro ? (
+            <Unlocked celebrate={celebrate} redeemUrl={store.redeemUrl} />
+          ) : ready ? (
+            <div className={d.offer}>
+              <div className={`${s.tileWrap} ${d.tileWrap}`}>
+                <CoachAvatar pose="pleased" size={150} className={s.tileCoach} />
+                <div className={s.tile} data-testid="paywall-tile">
+                  <span className={s.tileName}>{t('Lifetime')}</span>
+                  {regular !== undefined && <span className={s.deadline}>{t('until %@', launchEndLabel(lang))}</span>}
+                  <span className={s.tileGap} />
+                  {regular !== undefined && <del className={s.was}>{formatMicros(regular, price.currency, lang)}</del>}
+                  <span className={s.price} data-testid="paywall-price">
+                    {price.formatted}
+                  </span>
+                  <span className={s.unit}>{t('once')}</span>
+                </div>
+              </div>
+              {note && (
+                <p className={d.note} data-testid="paywall-note">
+                  {note}
+                </p>
+              )}
+            </div>
+          ) : (
+            <Status loading={store.offer === 'loading' || store.offer === 'idle'} canRetry={store.configured} onRetry={() => void store.loadOffer()} />
+          )}
+          <div className={d.actions}>
+            {buyButton}
+            {fallBack && (
+              <button type="button" className={`${s.freeLink} ${d.freeLink}`} onClick={continueFree} data-testid="paywall-free">
+                {t('Continue with the free version')}
+              </button>
+            )}
+            <div className={d.links}>{legal}</div>
+          </div>
+        </section>
+      </div>
+    )
+    if (modal) {
+      return (
+        <div className={d.layer} onClick={closable ? leave : undefined}>
+          {panel}
+        </div>
+      )
+    }
+    return <div className={d.page}>{panel}</div>
   }
 
   return (

@@ -1,9 +1,11 @@
 // Port of App/Features/Paywall/ProGate.swift's gate: `children` for Pro, `locked` otherwise.
 // `useIsPro()` is a stub that returns true until RevenueCat web lands (spec → Pro).
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
+import { modalBackground, type ModalState } from '../app/modal'
 import { useIsPro } from '../data/player'
 import { t } from '../i18n'
+import { useIsDesktop } from './observable'
 import s from './ProGate.module.css'
 
 export type ProFeature =
@@ -35,10 +37,20 @@ export function LockedExplanation() {
   )
 }
 
-/** Opens the paywall for `feature` (iOS `UpgradeButton`'s sheet; here the /paywall route). */
+/**
+ * Opens the paywall for `feature` (iOS `UpgradeButton`'s sheet; here the /paywall route). On
+ * desktop it opens as a modal over the current screen, which stays as it is underneath.
+ */
 export function useUpgrade(feature?: ProFeature): () => void {
   const navigate = useNavigate()
-  return () => navigate(feature ? `/paywall?feature=${feature}` : '/paywall')
+  const location = useLocation()
+  const desktop = useIsDesktop()
+  return () => {
+    const to = feature ? `/paywall?feature=${feature}` : '/paywall'
+    if (!desktop) return navigate(to)
+    const state: ModalState = { background: modalBackground(location.state) ?? location }
+    navigate(to, { state })
+  }
 }
 
 /** Accent headline text button that opens the paywall: "Keep solving with Pro". */

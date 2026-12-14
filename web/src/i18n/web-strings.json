@@ -137,5 +137,53 @@
     "ru": "Установить приложение",
     "es": "Instalar la app",
     "hi": "ऐप इंस्टॉल करो"
+  },
+  "Account": {
+    "uz": "Hisob",
+    "ru": "Аккаунт",
+    "es": "Cuenta",
+    "hi": "अकाउंट"
+  },
+  "Today": {
+    "uz": "Bugun",
+    "ru": "Сегодня",
+    "es": "Hoy",
+    "hi": "आज"
+  },
+  "%lld solved": {
+    "uz": "%lld ta yechildi",
+    "ru": "Решено: %lld",
+    "es": "%lld resueltos",
+    "hi": "%lld हल किए"
+  },
+  "Every move graded": {
+    "uz": "Har bir yurish baholanadi",
+    "ru": "Оценка каждого хода",
+    "es": "Cada jugada evaluada",
+    "hi": "हर चाल की ग्रेडिंग"
+  },
+  "Why, in plain words": {
+    "uz": "Nega, oddiy tilda",
+    "ru": "Почему — простыми словами",
+    "es": "El porqué, en palabras simples",
+    "hi": "क्यों, आसान शब्दों में"
+  },
+  "Unlimited puzzles": {
+    "uz": "Cheksiz masalalar",
+    "ru": "Задачи без лимита",
+    "es": "Problemas ilimitados",
+    "hi": "अनलिमिटेड पज़ल"
+  },
+  "Every lesson": {
+    "uz": "Barcha darslar",
+    "ru": "Все уроки",
+    "es": "Todas las lecciones",
+    "hi": "हर लेसन"
+  },
+  "[Nf6] lets the queen mate on [f7]. [g6] holds.": {
+    "uz": "[Nf6] farzga [f7] da mot qoʻyishga yoʻl beradi. [g6] ushlab qoladi.",
+    "ru": "После [Nf6] ферзь матует на [f7]. [g6] держит.",
+    "es": "[Nf6] permite el mate de la dama en [f7]. [g6] aguanta.",
+    "hi": "[Nf6] से वज़ीर [f7] पर मात दे देता है। [g6] बचा लेता है।"
   }
 }
