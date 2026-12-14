@@ -40,7 +40,7 @@ public struct GameSnapshot: Codable, Sendable, Equatable {
     public var openingName: String?
     /// Where the game came from: nil for games against our bots, `Source.freeplay` for the
     /// analysis board (owner-less: no opponent, never rated, never counted in stats),
-    /// `Source.chesscom` / `Source.lichess` for imports.
+    /// `Source.chesscom` / `Source.lichess` for imports, `Source.pro` for pro broadcast games.
     public var source: String?
     /// Imported games: the human opponent (bots are named by `botId`).
     public var opponentName: String?
@@ -56,6 +56,8 @@ public struct GameSnapshot: Codable, Sendable, Equatable {
         public static let freeplay = "freeplay"
         public static let chesscom = "chesscom"
         public static let lichess = "lichess"
+        /// A game from a pro broadcast (Pro games). Never stored with the user's games.
+        public static let pro = "pro"
     }
 
     /// An analysis-board game: both colours moved by the user. Excluded from the rating,
@@ -64,6 +66,9 @@ public struct GameSnapshot: Codable, Sendable, Equatable {
 
     /// True for games brought in from chess.com or Lichess (they count as the user's games).
     public var isImported: Bool { source == Source.chesscom || source == Source.lichess }
+
+    /// A pro broadcast game: never counted in the user's rating, stats, plan or streak.
+    public var isProGame: Bool { source == Source.pro }
 
     /// No analysis yet, or only a quick one: Review (and the idle queue) analyse it at full depth.
     public var needsFullAnalysis: Bool { analysis?.isFull != true }
