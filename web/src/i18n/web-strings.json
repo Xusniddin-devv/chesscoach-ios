@@ -872,5 +872,410 @@
     "ru": "ничья с %@",
     "es": "empate con %@",
     "hi": "%@ से बराबरी"
+  },
+  "Drill": {
+    "uz": "Mashq",
+    "ru": "Тренировка",
+    "es": "Práctica",
+    "hi": "अभ्यास"
+  },
+  "Drills on your own lines are part of Pro.": {
+    "uz": "Oʻz variantlaringni mashq qilish Pro tarkibida.",
+    "ru": "Тренировка твоих линий входит в Pro.",
+    "es": "Practicar tus propias líneas es parte de Pro.",
+    "hi": "अपनी लाइनों का अभ्यास Pro का हिस्सा है।"
+  },
+  "Unlock drills": {
+    "uz": "Mashqlarni ochish",
+    "ru": "Открыть тренировки",
+    "es": "Desbloquear prácticas",
+    "hi": "अभ्यास अनलॉक करें"
+  },
+  "This line can't be drilled. Try another.": {
+    "uz": "Bu variantni mashq qilib boʻlmaydi. Boshqasini tanla.",
+    "ru": "Эту линию нельзя потренировать. Попробуй другую.",
+    "es": "Esta línea no se puede practicar. Prueba otra.",
+    "hi": "इस लाइन का अभ्यास नहीं हो सकता। दूसरी आज़माओ।"
+  },
+  "**Line fixed.** Play it in your next game.": {
+    "uz": "**Variant tuzatildi.** Keyingi oʻyinda shunday oʻyna.",
+    "ru": "**Линия исправлена.** Сыграй так в следующей партии.",
+    "es": "**Línea corregida.** Juégala en tu próxima partida.",
+    "hi": "**लाइन ठीक हो गई।** अगले गेम में इसे खेलो।"
+  },
+  "**The spot.** You played %@ here. Find better.": {
+    "uz": "**Oʻsha joy.** Bu yerda %@ yurgansan. Yaxshirogʻini top.",
+    "ru": "**То самое место.** Здесь ты сыграл %@. Найди лучше.",
+    "es": "**El punto.** Aquí jugaste %@. Encuentra algo mejor.",
+    "hi": "**वही जगह।** यहाँ तुमने %@ खेला था। बेहतर चाल ढूँढो।"
+  },
+  "**The spot.** Here you left the book. Find the best move.": {
+    "uz": "**Oʻsha joy.** Shu yerda nazariyadan chiqqansan. Eng yaxshi yurishni top.",
+    "ru": "**То самое место.** Здесь ты вышел из теории. Найди лучший ход.",
+    "es": "**El punto.** Aquí saliste de la teoría. Encuentra la mejor jugada.",
+    "hi": "**वही जगह।** यहाँ तुम थ्योरी से बाहर गए थे। सबसे अच्छी चाल ढूँढो।"
+  },
+  "**Keep going.** The next move of the line.": {
+    "uz": "**Davom et.** Variantning keyingi yurishi.",
+    "ru": "**Дальше.** Следующий ход линии.",
+    "es": "**Sigue.** La siguiente jugada de la línea.",
+    "hi": "**जारी रखो।** लाइन की अगली चाल।"
+  },
+  "**Your move.** As you play it.": {
+    "uz": "**Sening yurishing.** Doim qanday oʻynasang.",
+    "ru": "**Твой ход.** Как ты обычно играешь.",
+    "es": "**Tu jugada.** Como la juegas siempre.",
+    "hi": "**तुम्हारी चाल।** जैसे तुम खेलते हो।"
+  },
+  "Line fixed": {
+    "uz": "Variant tuzatildi",
+    "ru": "Линия исправлена",
+    "es": "Línea corregida",
+    "hi": "लाइन ठीक हो गई"
+  },
+  "Next line": {
+    "uz": "Keyingi variant",
+    "ru": "Следующая линия",
+    "es": "Siguiente línea",
+    "hi": "अगली लाइन"
+  },
+  "That’s the fix": {
+    "uz": "Ana tuzatish",
+    "ru": "Вот исправление",
+    "es": "Esa es la corrección",
+    "hi": "यही सुधार है"
+  },
+  "Fix %@": {
+    "uz": "%@ ni tuzat",
+    "ru": "Исправь %@",
+    "es": "Corregir %@",
+    "hi": "%@ सुधारो"
+  },
+  "You lose most in the %@ as White": {
+    "uz": "Oq bilan eng koʻp %@ da yutqazasan",
+    "ru": "Белыми ты чаще всего проигрываешь в: %@",
+    "es": "Con blancas pierdes más en la %@",
+    "hi": "सफ़ेद से तुम सबसे ज़्यादा %@ में हारते हो"
+  },
+  "You lose most in the %@ as Black": {
+    "uz": "Qora bilan eng koʻp %@ da yutqazasan",
+    "ru": "Чёрными ты чаще всего проигрываешь в: %@",
+    "es": "Con negras pierdes más en la %@",
+    "hi": "काले से तुम सबसे ज़्यादा %@ में हारते हो"
+  },
+  "%lld of %lld lost": {
+    "uz": "%2$lld tadan %1$lld tasi yutqazilgan",
+    "ru": "Проиграно %lld из %lld",
+    "es": "%lld de %lld perdidas",
+    "hi": "%2$lld में से %1$lld हारे"
+  },
+  "Your best: the %@ as White": {
+    "uz": "Oq bilan eng yaxshing: %@",
+    "ru": "Твоё лучшее белыми: %@",
+    "es": "Tu mejor con blancas: la %@",
+    "hi": "सफ़ेद से तुम्हारा सबसे अच्छा: %@"
+  },
+  "Your best: the %@ as Black": {
+    "uz": "Qora bilan eng yaxshing: %@",
+    "ru": "Твоё лучшее чёрными: %@",
+    "es": "Tu mejor con negras: la %@",
+    "hi": "काले से तुम्हारा सबसे अच्छा: %@"
+  },
+  "Move %lld of the %@ costs you most": {
+    "uz": "%2$@ dagi %1$lld-yurish senga eng qimmatga tushadi",
+    "ru": "Дороже всего тебе обходится %lld-й ход в: %@",
+    "es": "La jugada %lld de la %@ es la que más te cuesta",
+    "hi": "%2$@ की चाल %1$lld तुम्हें सबसे महँगी पड़ती है"
+  },
+  "Move %lld costs you most": {
+    "uz": "%lld-yurish senga eng qimmatga tushadi",
+    "ru": "Дороже всего тебе обходится %lld-й ход",
+    "es": "La jugada %lld es la que más te cuesta",
+    "hi": "चाल %lld तुम्हें सबसे महँगी पड़ती है"
+  },
+  "%@ in %lld games": {
+    "uz": "%lld ta oʻyinda %@",
+    "ru": {
+      "one": "%@ в %lld партии",
+      "few": "%@ в %lld партиях",
+      "many": "%@ в %lld партиях",
+      "other": "%@ в %lld партиях"
+    },
+    "es": "%@ en %lld partidas",
+    "hi": "%lld गेम में %@"
+  },
+  "You leave the book at move %lld as White": {
+    "uz": "Oq bilan %lld-yurishda nazariyadan chiqasan",
+    "ru": "Белыми ты выходишь из теории на %lld-м ходу",
+    "es": "Con blancas sales de la teoría en la jugada %lld",
+    "hi": "सफ़ेद से तुम चाल %lld पर थ्योरी छोड़ते हो"
+  },
+  "You leave the book at move %lld as Black": {
+    "uz": "Qora bilan %lld-yurishda nazariyadan chiqasan",
+    "ru": "Чёрными ты выходишь из теории на %lld-м ходу",
+    "es": "Con negras sales de la teoría en la jugada %lld",
+    "hi": "काले से तुम चाल %lld पर थ्योरी छोड़ते हो"
+  },
+  "Score %lld%%": {
+    "uz": "Natija %lld%%",
+    "ru": "Результат %lld%%",
+    "es": "Puntuación %lld%%",
+    "hi": "स्कोर %lld%%"
+  },
+  "1 game": {
+    "uz": "1 ta oʻyin",
+    "ru": "1 партия",
+    "es": "1 partida",
+    "hi": "1 गेम"
+  },
+  "Your main line as White": {
+    "uz": "Oq bilan asosiy varianting",
+    "ru": "Твоя главная линия белыми",
+    "es": "Tu línea principal con blancas",
+    "hi": "सफ़ेद से तुम्हारी मुख्य लाइन"
+  },
+  "Your main line as Black": {
+    "uz": "Qora bilan asosiy varianting",
+    "ru": "Твоя главная линия чёрными",
+    "es": "Tu línea principal con negras",
+    "hi": "काले से तुम्हारी मुख्य लाइन"
+  },
+  "Your line": {
+    "uz": "Sening varianting",
+    "ru": "Твоя линия",
+    "es": "Tu línea",
+    "hi": "तुम्हारी लाइन"
+  },
+  "%@ went wrong · 1 game": {
+    "uz": "%@ xato boʻldi · 1 ta oʻyin",
+    "ru": "%@ — ошибка · 1 партия",
+    "es": "%@ salió mal · 1 partida",
+    "hi": "%@ गलत रहा · 1 गेम"
+  },
+  "%@ went wrong · %lld games": {
+    "uz": "%@ xato boʻldi · %lld ta oʻyin",
+    "ru": {
+      "one": "%@ — ошибка · %lld партия",
+      "few": "%@ — ошибка · %lld партии",
+      "many": "%@ — ошибка · %lld партий",
+      "other": "%@ — ошибка · %lld партии"
+    },
+    "es": "%@ salió mal · %lld partidas",
+    "hi": "%@ गलत रहा · %lld गेम"
+  },
+  "%@ left the book · 1 loss": {
+    "uz": "%@ nazariyadan chiqdi · 1 ta magʻlubiyat",
+    "ru": "%@ — выход из теории · 1 поражение",
+    "es": "%@ salió de la teoría · 1 derrota",
+    "hi": "%@ थ्योरी से बाहर · 1 हार"
+  },
+  "%@ left the book · %lld losses": {
+    "uz": "%@ nazariyadan chiqdi · %lld ta magʻlubiyat",
+    "ru": {
+      "one": "%@ — выход из теории · %lld поражение",
+      "few": "%@ — выход из теории · %lld поражения",
+      "many": "%@ — выход из теории · %lld поражений",
+      "other": "%@ — выход из теории · %lld поражения"
+    },
+    "es": "%@ salió de la teoría · %lld derrotas",
+    "hi": "%@ थ्योरी से बाहर · %lld हार"
+  },
+  "Drill it": {
+    "uz": "Mashq qilish",
+    "ru": "Потренировать",
+    "es": "Practicar",
+    "hi": "अभ्यास करें"
+  },
+  "Your whole repertoire and drills with Pro": {
+    "uz": "Butun repertuar va mashqlar Pro bilan",
+    "ru": "Весь твой репертуар и тренировки в Pro",
+    "es": "Todo tu repertorio y prácticas con Pro",
+    "hi": "पूरा रिपर्टॉयर और अभ्यास Pro के साथ"
+  },
+  "See all": {
+    "uz": "Hammasi",
+    "ru": "Все",
+    "es": "Ver todo",
+    "hi": "सब देखें"
+  },
+  "Your openings": {
+    "uz": "Debyutlaring",
+    "ru": "Твои дебюты",
+    "es": "Tus aperturas",
+    "hi": "तुम्हारी ओपनिंग्स"
+  },
+  "Side": {
+    "uz": "Tomon",
+    "ru": "Сторона",
+    "es": "Bando",
+    "hi": "पक्ष"
+  },
+  "Play or import a few games and your openings show up here.": {
+    "uz": "Bir nechta oʻyin oʻyna yoki import qil — debyutlaring shu yerda chiqadi.",
+    "ru": "Сыграй или импортируй несколько партий, и здесь появятся твои дебюты.",
+    "es": "Juega o importa algunas partidas y aquí aparecerán tus aperturas.",
+    "hi": "कुछ गेम खेलो या इम्पोर्ट करो, तुम्हारी ओपनिंग्स यहाँ दिखेंगी।"
+  },
+  "Lines to fix": {
+    "uz": "Tuzatiladigan variantlar",
+    "ru": "Линии для исправления",
+    "es": "Líneas por corregir",
+    "hi": "सुधारने वाली लाइनें"
+  },
+  "In short": {
+    "uz": "Qisqasi",
+    "ru": "Коротко",
+    "es": "En resumen",
+    "hi": "संक्षेप में"
+  },
+  "Your tree": {
+    "uz": "Variantlar daraxti",
+    "ru": "Твоё дерево",
+    "es": "Tu árbol",
+    "hi": "तुम्हारा ट्री"
+  },
+  "Line": {
+    "uz": "Variant",
+    "ru": "Линия",
+    "es": "Línea",
+    "hi": "लाइन"
+  },
+  "%@ went wrong here": {
+    "uz": "Bu yerda %@ xato boʻldi",
+    "ru": "Здесь %@ — ошибка",
+    "es": "Aquí %@ salió mal",
+    "hi": "यहाँ %@ गलत रहा"
+  },
+  "%@ left the book here": {
+    "uz": "Bu yerda %@ nazariyadan chiqdi",
+    "ru": "Здесь %@ — выход из теории",
+    "es": "Aquí %@ salió de la teoría",
+    "hi": "यहाँ %@ थ्योरी से बाहर गया"
+  },
+  "Your moves": {
+    "uz": "Sening yurishlaring",
+    "ru": "Твои ходы",
+    "es": "Tus jugadas",
+    "hi": "तुम्हारी चालें"
+  },
+  "Their replies": {
+    "uz": "Raqib javoblari",
+    "ru": "Ответы соперников",
+    "es": "Sus respuestas",
+    "hi": "उनके जवाब"
+  },
+  "No games past this move.": {
+    "uz": "Bu yurishdan keyin oʻyinlar yoʻq.",
+    "ru": "После этого хода партий нет.",
+    "es": "No hay partidas después de esta jugada.",
+    "hi": "इस चाल के बाद कोई गेम नहीं।"
+  },
+  "You played %@ here. Find better.": {
+    "uz": "Bu yerda %@ yurgansan. Yaxshirogʻini top.",
+    "ru": "Здесь ты сыграл %@. Найди лучше.",
+    "es": "Aquí jugaste %@. Encuentra algo mejor.",
+    "hi": "यहाँ तुमने %@ खेला था। बेहतर चाल ढूँढो।"
+  },
+  "Here you left the book. Find the best move.": {
+    "uz": "Shu yerda nazariyadan chiqqansan. Eng yaxshi yurishni top.",
+    "ru": "Здесь ты вышел из теории. Найди лучший ход.",
+    "es": "Aquí saliste de la teoría. Encuentra la mejor jugada.",
+    "hi": "यहाँ तुम थ्योरी से बाहर गए थे। सबसे अच्छी चाल ढूँढो।"
+  },
+  "Play your White moves. Then fix the spot.": {
+    "uz": "Oq yurishlaringni qil. Soʻng xato joyni tuzat.",
+    "ru": "Сыграй свои ходы белыми. Потом исправь место.",
+    "es": "Juega tus jugadas con blancas. Luego corrige el punto.",
+    "hi": "अपनी सफ़ेद चालें खेलो। फिर वह जगह सुधारो।"
+  },
+  "Play your Black moves. Then fix the spot.": {
+    "uz": "Qora yurishlaringni qil. Soʻng xato joyni tuzat.",
+    "ru": "Сыграй свои ходы чёрными. Потом исправь место.",
+    "es": "Juega tus jugadas con negras. Luego corrige el punto.",
+    "hi": "अपनी काली चालें खेलो। फिर वह जगह सुधारो।"
+  },
+  "GMs here played %@ too (%lld%%)": {
+    "uz": "GMlar ham bu yerda %@ yurgan (%lld%%)",
+    "ru": "Гроссмейстеры тоже играли здесь %@ (%lld%%)",
+    "es": "Los GM también jugaron %@ aquí (%lld%%)",
+    "hi": "GM ने भी यहाँ %@ खेला (%lld%%)"
+  },
+  "GMs here played %@ (%lld%%)": {
+    "uz": "GMlar bu yerda %@ yurgan (%lld%%)",
+    "ru": "Гроссмейстеры здесь играли %@ (%lld%%)",
+    "es": "Los GM aquí jugaron %@ (%lld%%)",
+    "hi": "GM ने यहाँ %@ खेला (%lld%%)"
+  },
+  "you played %@": {
+    "uz": "sen %@ yurgansan",
+    "ru": "ты сыграл %@",
+    "es": "tú jugaste %@",
+    "hi": "तुमने %@ खेला"
+  },
+  "Masters here": {
+    "uz": "Bu yerda ustalar",
+    "ru": "Мастера здесь",
+    "es": "Maestros aquí",
+    "hi": "यहाँ मास्टर्स"
+  },
+  "1 master game": {
+    "uz": "1 ta ustalar oʻyini",
+    "ru": "1 партия мастеров",
+    "es": "1 partida de maestros",
+    "hi": "1 मास्टर गेम"
+  },
+  "%@ master games": {
+    "uz": "%@ ta ustalar oʻyini",
+    "ru": "Партий мастеров: %@",
+    "es": "%@ partidas de maestros",
+    "hi": "%@ मास्टर गेम"
+  },
+  "you": {
+    "uz": "sen",
+    "ru": "ты",
+    "es": "tú",
+    "hi": "तुम"
+  },
+  "engine": {
+    "uz": "dvijok",
+    "ru": "движок",
+    "es": "motor",
+    "hi": "इंजन"
+  },
+  "No master played %@ here.": {
+    "uz": "Bu yerda hech bir usta %@ yurmagan.",
+    "ru": "Здесь никто из мастеров не играл %@.",
+    "es": "Ningún maestro jugó %@ aquí.",
+    "hi": "यहाँ किसी मास्टर ने %@ नहीं खेला।"
+  },
+  "A master game": {
+    "uz": "Ustalar oʻyini",
+    "ru": "Партия мастеров",
+    "es": "Una partida de maestros",
+    "hi": "एक मास्टर गेम"
+  },
+  "Opening…": {
+    "uz": "Ochilmoqda…",
+    "ru": "Открываем…",
+    "es": "Abriendo…",
+    "hi": "खुल रहा है…"
+  },
+  "White won": {
+    "uz": "Oq yutdi",
+    "ru": "Победа белых",
+    "es": "Ganaron blancas",
+    "hi": "सफ़ेद जीता"
+  },
+  "Black won": {
+    "uz": "Qora yutdi",
+    "ru": "Победа чёрных",
+    "es": "Ganaron negras",
+    "hi": "काला जीता"
+  },
+  "White %lld · draws %lld · Black %lld": {
+    "uz": "Oq %lld · durang %lld · Qora %lld",
+    "ru": "Белые %lld · ничьи %lld · чёрные %lld",
+    "es": "Blancas %lld · tablas %lld · negras %lld",
+    "hi": "सफ़ेद %lld · ड्रॉ %lld · काला %lld"
   }
 }
