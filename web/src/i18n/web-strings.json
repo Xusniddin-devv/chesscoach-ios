@@ -1313,5 +1313,53 @@
     "ru": "почту входа",
     "es": "tu correo de inicio de sesión",
     "hi": "तुम्हारा साइन-इन ईमेल"
+  },
+  "ChessC moved to chessc.uz": {
+    "uz": "ChessC endi chessc.uz manzilida",
+    "ru": "ChessC переехал на chessc.uz",
+    "es": "ChessC se mudó a chessc.uz",
+    "hi": "ChessC अब chessc.uz पर है"
+  },
+  "Your games, puzzles and settings live in this browser. Move them in one tap.": {
+    "uz": "Oʻyinlaring, pazllaring va sozlamalaring shu brauzerda. Bir bosishda koʻchir.",
+    "ru": "Твои партии, задачи и настройки хранятся в этом браузере. Перенеси их одним нажатием.",
+    "es": "Tus partidas, problemas y ajustes están en este navegador. Muévelos con un toque.",
+    "hi": "तुम्हारे गेम, पज़ल और सेटिंग्स इसी ब्राउज़र में हैं। एक टैप में ले चलो।"
+  },
+  "Move my progress": {
+    "uz": "Natijalarimni koʻchirish",
+    "ru": "Перенести мой прогресс",
+    "es": "Mover mi progreso",
+    "hi": "मेरी प्रगति ले चलो"
+  },
+  "Moving…": {
+    "uz": "Koʻchirilmoqda…",
+    "ru": "Переносим…",
+    "es": "Moviendo…",
+    "hi": "ले जा रहे हैं…"
+  },
+  "Start fresh on chessc.uz": {
+    "uz": "chessc.uz da noldan boshlash",
+    "ru": "Начать заново на chessc.uz",
+    "es": "Empezar de cero en chessc.uz",
+    "hi": "chessc.uz पर नए सिरे से शुरू करो"
+  },
+  "Moved %d games. Opening chessc.uz…": {
+    "uz": "%d ta oʻyin koʻchirildi. chessc.uz ochilmoqda…",
+    "ru": "Перенесено партий: %d. Открываем chessc.uz…",
+    "es": "%d partidas movidas. Abriendo chessc.uz…",
+    "hi": "%d गेम ले आए। chessc.uz खुल रहा है…"
+  },
+  "That didn't work. Allow pop-ups for this site and try again.": {
+    "uz": "Boʻlmadi. Bu sayt uchun qalqib chiquvchi oynalarga ruxsat ber va qayta urin.",
+    "ru": "Не получилось. Разреши всплывающие окна для этого сайта и попробуй снова.",
+    "es": "No funcionó. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.",
+    "hi": "नहीं हुआ। इस साइट के लिए पॉप-अप की अनुमति दो और फिर से कोशिश करो।"
+  },
+  "Open ChessC": {
+    "uz": "ChessC ni ochish",
+    "ru": "Открыть ChessC",
+    "es": "Abrir ChessC",
+    "hi": "ChessC खोलो"
   }
 }

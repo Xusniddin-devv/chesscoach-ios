@@ -9,6 +9,8 @@ import { loadAccount } from './auth/account'
 import { weeklyEmail } from './email/weeklyEmail'
 import { listenForInstallPrompt } from './app/install'
 import App from './App'
+import { MOVE_PATH, isOldHost } from './app/move'
+import { MoveReceiver, MoveScreen } from './app/MoveScreen'
 import './ui/tokens.css'
 
 listenForInstallPrompt()
@@ -16,7 +18,14 @@ listenForInstallPrompt()
 // Opening names (book moves, the status line) load in the background.
 void OpeningBook.load().catch(() => {})
 
+// The old address only offers to move this device's progress to chessc.uz; chessc.uz/move takes it in.
+const moving = isOldHost() ? 'send' : location.pathname === MOVE_PATH ? 'receive' : undefined
+
 void Promise.allSettled([initI18n(), loadPrefs()]).finally(() => {
+  if (moving) {
+    createRoot(document.getElementById('root')!).render(<StrictMode>{moving === 'send' ? <MoveScreen /> : <MoveReceiver />}</StrictMode>)
+    return
+  }
   // Pro status from the cache now, RevenueCat in the background. A signed-in account's id wins;
   // else an earlier build kept the Support ID in prefs: reuse it.
   startPurchases(readPref('rc.appUserId') || undefined, loadAccount()?.userId)

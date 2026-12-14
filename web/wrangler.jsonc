@@ -14,11 +14,15 @@
   "name": "chessc",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "routes": [{ "pattern": "chessc.kalandarov.uz", "custom_domain": true }],
+  "routes": [
+    { "pattern": "chessc.kalandarov.uz", "custom_domain": true },
+    { "pattern": "chessc.uz", "custom_domain": true },
+    { "pattern": "www.chessc.uz", "custom_domain": true }
+  ],
   "vars": {
     "GOOGLE_CLIENT_ID": "749579890179-l9c0dt742s7i0dcmn5a26i9l615dti2f.apps.googleusercontent.com",
     "APPLE_SERVICES_ID": "uz.xq.chessc.web",
-    "APP_URL": "https://chessc.kalandarov.uz",
+    "APP_URL": "https://chessc.uz",
     "EMAIL_FROM": "ChessC <coach@kalandarov.uz>"
   },
   "d1_databases": [{ "binding": "DB", "database_name": "chessc", "database_id": "44bff14b-9cf1-478a-9eb8-1a47fa96b152" }],

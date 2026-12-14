@@ -24,7 +24,7 @@
 export const UPSTREAM = 'https://lichess.org'
 export const EXPLORER = 'https://explorer.lichess.org'
 /** Identifies the app to Lichess; no personal data. */
-export const USER_AGENT = 'ChessC/1.0 (+https://chessc.kalandarov.uz)'
+export const USER_AGENT = 'ChessC/1.0 (+https://chessc.uz)'
 /** The last good copy of every answer, for when Lichess fails. */
 export const STALE_S = 7 * 24 * 3600
 /** JSON answers are small; a whole event's PGN can take a while to stream. */

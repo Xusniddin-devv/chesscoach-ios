@@ -35,7 +35,7 @@ import { requireSession, signSessionToken } from './token.js'
 
 export const RESEND_URL = 'https://api.resend.com/emails'
 export const DEFAULT_FROM = 'ChessC <coach@kalandarov.uz>'
-export const DEFAULT_APP_URL = 'https://chessc.kalandarov.uz'
+export const DEFAULT_APP_URL = 'https://chessc.uz'
 const DAY = 24 * 3600 * 1000
 /** A summary older than this sends nothing (the player stopped opening the app). */
 export const SUMMARY_MAX_AGE = 8 * DAY

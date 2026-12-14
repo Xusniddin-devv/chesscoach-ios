@@ -12,7 +12,7 @@ export interface ShareWords {
   label: string
 }
 
-export const SHARE_HOST = 'chessc.kalandarov.uz'
+export const SHARE_HOST = 'chessc.uz'
 
 export const ShareText = {
   /** "84%" · "accuracy vs Rookie Ron". */

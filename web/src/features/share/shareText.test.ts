@@ -29,7 +29,7 @@ describe('share card words', () => {
     const w = ShareText.set(7, 10, 'Fork')
     expect(w).toEqual({ headline: '7/10', line: 'solved first try', label: 'Fork' })
     expect(ShareText.message(w)).toBe('7/10 solved first try')
-    expect(SHARE_HOST).toBe('chessc.kalandarov.uz')
+    expect(SHARE_HOST).toBe('chessc.uz')
   })
 
   test('translatedWithLocalDigits', () => {
