@@ -6,8 +6,13 @@
 // Moments (`?from=`): `onboarding` (last onboarding step), `launch` (the hard-paywall gate) and a
 // Pro feature (`?feature=`, the in-app sheet with a close button). When the store can't sell
 // (no prices, checkout refused) a blocking paywall offers the free tier instead: never a dead end.
-import { useEffect, useState } from 'react'
+// With sign-in configured, Buy first asks for an account (Google or Apple) so the purchase
+// belongs to it, then goes on to the checkout.
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { accounts, useAccount } from '../../auth/account'
+import { authEnabled } from '../../auth/config'
+import { SignInStep } from '../../auth/SignInButtons'
 import { getLanguage, t } from '../../i18n'
 import { APP_STORE_URL, LEGAL } from '../../purchases/config'
 import { formatMicros, launchEndLabel, percentOff, regularLifetimeMicros } from '../../purchases/LaunchOffer'
@@ -53,6 +58,8 @@ export function PaywallScreen({ modal = false }: { modal?: boolean }) {
   const [note, setNote] = useState<string>()
   const [checkoutFailed, setCheckoutFailed] = useState(false)
   const [celebrate, setCelebrate] = useState(false)
+  const account = useAccount().account
+  const [signInStep, setSignInStep] = useState(false)
 
   useEffect(() => {
     if (store.configured && (store.offer === 'idle' || store.offer === 'failed')) void store.loadOffer()
@@ -90,6 +97,10 @@ export function PaywallScreen({ modal = false }: { modal?: boolean }) {
 
   const buy = async () => {
     if (busy) return
+    if (authEnabled() && !accounts.account) {
+      setSignInStep(true)
+      return
+    }
     setBusy(true)
     setNote(undefined)
     const result = await store.buy(lang)
@@ -106,6 +117,16 @@ export function PaywallScreen({ modal = false }: { modal?: boolean }) {
         break
     }
   }
+
+  // Signed in from the step: on to the checkout, unless the account already has Pro.
+  const buyRef = useRef(buy)
+  buyRef.current = buy
+  useEffect(() => {
+    if (!signInStep || !account) return
+    setSignInStep(false)
+    if (!store.isPro) void buyRef.current()
+  }, [signInStep, account, store.isPro])
+  const askSignIn = signInStep && !pro && !account
 
   const buyButton = pro ? (
     <ChunkyButton onClick={leave} testId="paywall-done">
@@ -173,7 +194,7 @@ export function PaywallScreen({ modal = false }: { modal?: boolean }) {
             <Status loading={store.offer === 'loading' || store.offer === 'idle'} canRetry={store.configured} onRetry={() => void store.loadOffer()} />
           )}
           <div className={d.actions}>
-            {buyButton}
+            {askSignIn ? <SignInStep align="start" /> : buyButton}
             {fallBack && (
               <button type="button" className={`${s.freeLink} ${d.freeLink}`} onClick={continueFree} data-testid="paywall-free">
                 {t('Continue with the free version')}
@@ -241,15 +262,7 @@ export function PaywallScreen({ modal = false }: { modal?: boolean }) {
       </div>
 
       <div className={s.actions}>
-        {pro ? (
-          <ChunkyButton onClick={leave} testId="paywall-done">
-            {t('Done')}
-          </ChunkyButton>
-        ) : (
-          <ChunkyButton onClick={() => void buy()} disabled={!ready || busy} testId="paywall-buy" style={ready ? undefined : { opacity: 0.4 }}>
-            {busy ? t('One moment…') : t('Buy once')}
-          </ChunkyButton>
-        )}
+        {askSignIn ? <SignInStep /> : buyButton}
         {fallBack && (
           <button type="button" className={s.freeLink} onClick={continueFree} data-testid="paywall-free">
             {t('Continue with the free version')}
