@@ -171,3 +171,80 @@ describe('PurchaseStore', () => {
     expect(g.sessionStorage.getItem('chessc.freeFallback')).toBe('1')
   })
 })
+
+describe('PurchaseStore accounts', () => {
+  /** One fake per user id, so Pro follows the id. */
+  function perUser(pro: Record<string, boolean>) {
+    const made: string[] = []
+    const backend = (id: string) => {
+      made.push(id)
+      const b = new FakeBackend()
+      b.facts = pro[id] ? { pro: true, membership: { kind: 'lifetime' } } : { pro: false }
+      return b
+    }
+    return { made, backend }
+  }
+
+  test('a saved account wins over the anonymous id', async () => {
+    g.localStorage.setItem('chessc.rc.appUserId', '$RCAnonymousID:old')
+    const { made, backend } = perUser({ acct_abc: true })
+    const store = new PurchaseStore()
+    await store.start({ configured: true, backend, accountId: 'acct_abc', generateId: async () => '$RCAnonymousID:new' })
+    expect(store.appUserId).toBe('acct_abc')
+    expect(made).toEqual(['acct_abc'])
+    expect(store.isPro).toBe(true)
+  })
+
+  test('an account id left without its account is not reused', async () => {
+    g.localStorage.setItem('chessc.rc.appUserId', 'acct_gone')
+    const store = new PurchaseStore()
+    await store.start({ configured: true, backend: perUser({}).backend, generateId: async () => '$RCAnonymousID:fresh' })
+    expect(store.appUserId).toBe('$RCAnonymousID:fresh')
+  })
+
+  test('sign-in moves Pro to the account; sign-out goes back to a fresh anonymous free user', async () => {
+    const ids = ['$RCAnonymousID:first', '$RCAnonymousID:second']
+    const { made, backend } = perUser({ acct_abc: true })
+    const store = new PurchaseStore()
+    await store.start({ configured: true, backend, generateId: async () => ids.shift()! })
+    expect(store.appUserId).toBe('$RCAnonymousID:first')
+    expect(store.isPro).toBe(false)
+
+    await store.switchUser('acct_abc')
+    expect(store.appUserId).toBe('acct_abc')
+    expect(g.localStorage.getItem('chessc.rc.appUserId')).toBe('acct_abc')
+    expect(store.isPro).toBe(true)
+
+    await store.switchUser()
+    expect(store.appUserId).toBe('$RCAnonymousID:second')
+    expect(g.localStorage.getItem('chessc.rc.appUserId')).toBe('$RCAnonymousID:second')
+    expect(store.isPro).toBe(false)
+    expect(store.membership).toBeUndefined()
+    expect(made).toEqual(['$RCAnonymousID:first', 'acct_abc', '$RCAnonymousID:second'])
+  })
+
+  test("the old user's late answer never lands on the new user", async () => {
+    const old = new FakeBackend()
+    const fresh = new FakeBackend()
+    const backends: Record<string, FakeBackend> = { '$RCAnonymousID:a': old, acct_x: fresh }
+    const store = new PurchaseStore()
+    await store.start({ configured: true, backend: (id) => backends[id], generateId: async () => '$RCAnonymousID:a' })
+    // A focus refresh for the anonymous user is still on its way when the user signs in.
+    let release!: () => void
+    old.customerInfo = () => new Promise((r) => (release = () => r({ pro: true })))
+    const late = store.refresh(true)
+    await store.switchUser('acct_x')
+    release()
+    await late
+    expect(store.appUserId).toBe('acct_x')
+    expect(store.isPro).toBe(false)
+  })
+
+  test('without a store, switching only changes the id', async () => {
+    const store = new PurchaseStore()
+    await store.start({ configured: false })
+    await store.switchUser('acct_abc')
+    expect(store.appUserId).toBe('acct_abc')
+    expect(store.status).toBe('free')
+  })
+})

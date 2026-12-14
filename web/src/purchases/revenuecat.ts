@@ -41,10 +41,15 @@ export class RevenueCatBackend implements PurchasesBackend {
   private async purchases(): Promise<Purchases> {
     if (this.instance) return this.instance
     const { Purchases } = await loadSDK()
-    this.instance = Purchases.isConfigured()
-      ? Purchases.getSharedInstance()
-      : Purchases.configure({ apiKey: this.apiKey, appUserId: this.appUserId, flags: { autoCollectUTMAsMetadata: true } })
-    return this.instance
+    if (!Purchases.isConfigured()) {
+      this.instance = Purchases.configure({ apiKey: this.apiKey, appUserId: this.appUserId, flags: { autoCollectUTMAsMetadata: true } })
+      return this.instance
+    }
+    // The SDK keeps one shared instance: a sign-in or sign-out moves it to the new user.
+    const shared = Purchases.getSharedInstance()
+    if (shared.getAppUserId() !== this.appUserId) await shared.changeUser(this.appUserId)
+    this.instance = shared
+    return shared
   }
 
   async customerInfo(): Promise<CustomerFacts> {

@@ -66,7 +66,12 @@ export interface StartOptions {
   generateId?: () => Promise<string>
   /** The id an earlier build kept in Dexie prefs (Settings' Support ID), reused if present. */
   legacyId?: string
+  /** The signed-in account's user id: it wins over the anonymous one. */
+  accountId?: string
 }
+
+/** Account ids (src/auth): `acct_` + the worker's HMAC. */
+export const isAccountId = (id: string): boolean => id.startsWith('acct_')
 
 export class PurchaseStore extends Observable {
   status: ProStatus = 'unknown'
@@ -82,6 +87,7 @@ export class PurchaseStore extends Observable {
   configured = false
 
   private backend?: PurchasesBackend
+  private options: StartOptions = {}
   private started?: Promise<void>
   private lastRefresh = 0
   private refreshing?: Promise<void>
@@ -120,16 +126,13 @@ export class PurchaseStore extends Observable {
 
   private async run(options: StartOptions): Promise<void> {
     this.hydrate(options.configured ?? paymentsConfigured())
+    this.options = options
 
-    let id = storage('local')?.getItem(ID_KEY) ?? ''
+    let id = options.accountId ?? storage('local')?.getItem(ID_KEY) ?? ''
+    // The account was signed out elsewhere (storage edited): never keep its id anonymously.
+    if (!options.accountId && isAccountId(id)) id = ''
     if (!id) id = options.legacyId ?? ''
-    if (!id) {
-      try {
-        id = this.configured && options.generateId ? await options.generateId() : localAnonymousId()
-      } catch {
-        id = localAnonymousId()
-      }
-    }
+    if (!id) id = await this.anonymousId()
     storage('local')?.setItem(ID_KEY, id)
     this.appUserId = id
 
@@ -143,6 +146,39 @@ export class PurchaseStore extends Observable {
     this.backend = options.backend(id)
     this.changed()
     await Promise.all([this.refresh(true), this.loadOffer()])
+  }
+
+  private async anonymousId(): Promise<string> {
+    try {
+      return this.configured && this.options.generateId ? await this.options.generateId() : localAnonymousId()
+    } catch {
+      return localAnonymousId()
+    }
+  }
+
+  /**
+   * Makes `appUserId` the RevenueCat user (sign-in: the account's id; sign-out: undefined, a fresh
+   * anonymous one), forgets the old user's Pro and asks RevenueCat about the new one.
+   */
+  async switchUser(appUserId?: string): Promise<void> {
+    await this.started
+    const id = appUserId ?? (await this.anonymousId())
+    if (id === this.appUserId) return
+    storage('local')?.setItem(ID_KEY, id)
+    this.appUserId = id
+    this.membership = undefined
+    this.redeemUrl = undefined
+    this.status = this.configured ? 'unknown' : 'free'
+    this.save()
+    const make = this.options.backend
+    if (!this.configured || !make) {
+      this.changed()
+      return
+    }
+    this.backend = make(id)
+    this.refreshing = undefined
+    this.changed()
+    await this.refresh(true)
   }
 
   private readDebugFlag(): void {
@@ -160,22 +196,26 @@ export class PurchaseStore extends Observable {
     if (this.refreshing) return this.refreshing
     this.lastRefresh = Date.now()
     const backend = this.backend
-    this.refreshing = withTimeout(backend.customerInfo())
+    const pending: Promise<void> = withTimeout(backend.customerInfo())
       .then((facts) => {
+        // The user changed while this was on its way: the answer is someone else's.
+        if (backend !== this.backend) return
         this.status = facts.pro ? 'pro' : 'free'
         this.membership = facts.membership
         this.save()
       })
       .catch((e: unknown) => {
+        if (backend !== this.backend) return
         console.warn('[purchases] customer info failed', e)
         // Offline with nothing cached: the free tier (the paywall then offers it).
         if (this.status === 'unknown') this.status = 'free'
       })
       .finally(() => {
-        this.refreshing = undefined
+        if (this.refreshing === pending) this.refreshing = undefined
         this.changed()
       })
-    return this.refreshing
+    this.refreshing = pending
+    return pending
   }
 
   /** Loads the lifetime price (paywall, welcome line). */
@@ -248,11 +288,12 @@ export class PurchaseStore extends Observable {
 export const purchases = new PurchaseStore()
 
 /** Starts the store once (main.tsx) and refreshes when the tab comes back. */
-export function startPurchases(legacyId?: string): void {
+export function startPurchases(legacyId?: string, accountId?: string): void {
   purchases.hydrate()
   void import('./revenuecat').then(({ RevenueCatBackend, generateAnonymousId }) =>
     purchases.start({
       legacyId,
+      accountId,
       backend: (id) => new RevenueCatBackend(RC_WEB_KEY, id),
       generateId: generateAnonymousId,
     }),
