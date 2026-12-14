@@ -2,6 +2,8 @@
 // app user id that Coach Pro belongs to. The token is checked here with WebCrypto (RS256 against
 // the provider's published keys, issuer, audience, expiry), so no auth library and no database:
 // the user id is an HMAC of the provider's subject, the same on every browser and device.
+// The answer also carries a session token (token.js) for the calls that need to know who asks.
+import { signSessionToken } from './token.js'
 
 /** @typedef {'google' | 'apple'} Provider */
 /** @typedef {{ GOOGLE_CLIENT_ID?: string, APPLE_SERVICES_ID?: string, AUTH_SECRET?: string }} AuthEnv */
@@ -189,10 +191,15 @@ export async function handleSession(request, env, opts = {}) {
   try {
     const claims = await verifyIdToken(provider, idToken, env, opts)
     const userId = await accountUserId(secret, provider, claims.sub)
-    /** @type {{ userId: string, provider: Provider, email?: string, name?: string }} */
+    /** @type {{ userId: string, provider: Provider, email?: string, name?: string, token?: string, tokenExp?: number }} */
     const result = { userId, provider }
     if (typeof claims.email === 'string') result.email = claims.email
     if (typeof claims.name === 'string') result.name = claims.name
+    // Only an address the provider has checked goes into the token (the weekly email's address).
+    const verified = claims.email_verified !== false && claims.email_verified !== 'false'
+    const session = await signSessionToken(secret, { uid: userId, email: verified ? result.email : undefined }, opts)
+    result.token = session.token
+    result.tokenExp = session.exp
     return json(result, 200)
   } catch (e) {
     if (e instanceof AuthError) return json({ error: e.code }, e.status)

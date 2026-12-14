@@ -1,6 +1,7 @@
 // The sign-in endpoint against a locally made RSA key standing in for Google's and Apple's.
 import { beforeEach, describe, expect, test } from 'vitest'
 import { accountUserId, base64urlEncode, clearKeyCache, handleSession, verifyIdToken } from './session.js'
+import { SESSION_TTL_S, verifySessionToken } from './token.js'
 
 const NOW = Date.UTC(2026, 11, 14, 12, 0, 0)
 const nowS = Math.floor(NOW / 1000)
@@ -126,12 +127,21 @@ describe('handleSession', () => {
   const post = (body: unknown, method = 'POST') =>
     new Request('https://chessc.kalandarov.uz/api/session', { method, body: method === 'POST' ? JSON.stringify(body) : undefined, headers: { 'content-type': 'application/json' } })
 
-  test('returns the user id, email and name, uncached', async () => {
-    const res = await handleSession(post({ provider: 'google', idToken: await sign(google()) }), env, opts())
+  test('returns the user id, email, name and a session token, uncached', async () => {
+    const res = await handleSession(post({ provider: 'google', idToken: await sign(google({ email_verified: true })) }), env, opts())
     expect(res.status).toBe(200)
     expect(res.headers.get('cache-control')).toBe('no-store')
-    const body = await res.json()
-    expect(body).toEqual({ userId: await accountUserId('test-secret', 'google', '1234567890'), provider: 'google', email: 'player@example.com', name: 'Ada Player' })
+    const { token, tokenExp, ...body } = await res.json()
+    const userId = await accountUserId('test-secret', 'google', '1234567890')
+    expect(body).toEqual({ userId, provider: 'google', email: 'player@example.com', name: 'Ada Player' })
+    expect(tokenExp).toBe(nowS + SESSION_TTL_S)
+    expect(await verifySessionToken('test-secret', token, { now: NOW })).toEqual({ uid: userId, email: 'player@example.com', exp: tokenExp })
+  })
+  test("an address the provider hasn't verified stays out of the token", async () => {
+    const res = await handleSession(post({ provider: 'apple', idToken: await sign(apple({ email_verified: 'false' })) }), env, opts())
+    const { token, email } = await res.json()
+    expect(email).toBe('xyz@privaterelay.appleid.com')
+    expect((await verifySessionToken('test-secret', token, { now: NOW })).email).toBeUndefined()
   })
   test('400 for a bad request, 401 for a bad token, 503 without a secret', async () => {
     expect((await handleSession(post({ provider: 'github', idToken: 'x' }), env, opts())).status).toBe(400)
