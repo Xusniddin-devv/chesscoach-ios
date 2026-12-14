@@ -12,7 +12,8 @@ import { t } from '../../i18n'
 import { AvatarImage, Icon, PrimaryButton, SectionLabel, Segmented, botAvatar } from '../../ui/components'
 import { integer } from '../../ui/format'
 import { NavHeader } from '../../ui/NavHeader'
-import { useLanguage } from '../../ui/observable'
+import { DeskCard, DeskPage } from '../../ui/desk/Desk'
+import { useIsDesktop, useLanguage } from '../../ui/observable'
 import type { ColorChoice, PlaySetup } from './PlaySetup'
 import s from './BotPicker.module.css'
 
@@ -28,6 +29,7 @@ export function BotPicker() {
   const [selected, setSelected] = useState<Bot>()
   const [mode, setMode] = useState<PlayMode>(() => readPref('pref.defaultMode'))
   const [color, setColor] = useState<ColorChoice>('white')
+  const desktop = useIsDesktop()
 
   const ladder = new BotLadder(player?.wins ?? {}, player?.rating)
   const bot = selected ?? ladder.next ?? suggested()
@@ -35,6 +37,80 @@ export function BotPicker() {
   const start = () => {
     const setup: PlaySetup = { botId: bot.id, mode, color }
     navigate('/play/game', { state: setup })
+  }
+
+  const rows =
+    player &&
+    ladder.bots.map((b, i) => (
+      <LadderRow
+        key={b.id}
+        bot={b}
+        rung={ladder.rungs[i]}
+        selected={b.id === bot.id}
+        first={i === 0}
+        last={i === ladder.bots.length - 1}
+        railAboveDone={i > 0 && ladder.rungs[i - 1].kind === 'beaten'}
+        railBelowDone={ladder.rungs[i].kind === 'beaten'}
+        onSelect={() => ladder.isOpen(b) && setSelected(b)}
+      />
+    ))
+  const modeControl = (
+    <Segmented
+      label={t('Mode')}
+      value={mode}
+      onChange={setMode}
+      options={[
+        { value: 'training', title: t('Training') },
+        { value: 'silent', title: t('Silent') },
+      ]}
+    />
+  )
+  const colorControl = (
+    <Segmented
+      label={t('Play as')}
+      value={color}
+      onChange={setColor}
+      options={[
+        { value: 'white', title: t('White') },
+        { value: 'black', title: t('Black') },
+        { value: 'random', title: t('Random') },
+      ]}
+    />
+  )
+
+  if (desktop) {
+    return (
+      <DeskPage
+        title={t('Sparring')}
+        testId="bot-picker"
+        rail={
+          <DeskCard testId="bot-card">
+            <div className={s.deskBot}>
+              <AvatarImage src={botAvatar(bot)} size={96} />
+              <span className={s.deskBotText}>
+                <span className={s.deskBotName}>{bot.name}</span>
+                <span className={s.elo}>{integer(bot.elo)}</span>
+              </span>
+            </div>
+            <p className={s.deskBlurb}>{bot.blurb}</p>
+            <div className={s.deskSetting}>
+              <SectionLabel className={s.settingLabel}>{t('Mode')}</SectionLabel>
+              {modeControl}
+              <p className={s.explanation}>{mode === 'training' ? t('The coach stops you after a mistake.') : t('No interruptions. Moves are still graded.')}</p>
+            </div>
+            <div className={s.deskSetting}>
+              <SectionLabel className={s.settingLabel}>{t('Play as')}</SectionLabel>
+              {colorControl}
+            </div>
+            <PrimaryButton title={t('Play %@', bot.name)} onClick={start} testId="play-bot" />
+          </DeskCard>
+        }
+      >
+        <div className={`${s.ladder} ${s.deskLadder}`} role="list">
+          {rows}
+        </div>
+      </DeskPage>
+    )
   }
 
   return (

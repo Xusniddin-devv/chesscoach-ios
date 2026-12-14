@@ -21,7 +21,9 @@ import { CoachSays } from '../../ui/CoachSays'
 import { Icon, MiniBoard, ScreenSectionTitle } from '../../ui/components'
 import { relativeDate } from '../../ui/format'
 import { vibrate } from '../../ui/haptics'
-import { useLanguage } from '../../ui/observable'
+import { DeskCard, DeskPage, DeskSectionTitle, tileGrid, useWidth } from '../../ui/desk/Desk'
+import { useIsDesktop, useLanguage } from '../../ui/observable'
+import { ChunkyButton } from '../../ui/training/Chunky'
 import { UpgradeButton } from '../../ui/ProGate'
 import { makeSessionSetup, type PuzzleSessionSetup } from './PuzzleSessionModel'
 import p from '../../ui/page.module.css'
@@ -42,6 +44,7 @@ export function PuzzlesScreen() {
   const isPro = useIsPro()
   const version = useDataVersion()
   const [data, setData] = useState<Loaded>()
+  const desktop = useIsDesktop()
   const storedRating = usePref('puzzles.rating')
   const rating = storedRating ?? PlayerProfile.defaultRating
 
@@ -122,6 +125,98 @@ export function PuzzlesScreen() {
     open(makeSessionSetup('practice', title, limited(pool), {}, chosen))
   }
 
+  const openDaily = () => daily && open(makeSessionSetup('daily', t('Daily puzzle'), [daily]))
+  const themeRows = (
+    <>
+      <ThemeRow glyph="tab-puzzle" title={t('Mixed')} detail={t('Every theme at your level')} solved={solvedCount()} onClick={() => startPractice()} />
+      {PuzzleBank.practiceThemes.map((key) => (
+        <ThemeRow key={key} glyph={glyphForTheme(key)} title={PuzzleBank.title(key)} detail={blurbForTheme(key)} solved={solvedCount(key)} onClick={() => startPractice(key)} />
+      ))}
+    </>
+  )
+
+  if (desktop) {
+    return (
+      <DeskPage
+        title={t('Puzzles')}
+        testId="puzzles-tab"
+        rail={
+          <>
+            <DeskCard title={t('Practice level')}>
+              <div className={s.deskRating}>
+                <span className={s.deskRatingValue}>{rating}</span>
+                <span className={p.secondary}>{t('%lld solved', solvedCount())}</span>
+              </div>
+            </DeskCard>
+            <DeskCard>
+              <div className={s.deskCoach}>
+                <CoachSays pose={dailyDone ? 'pleased' : 'neutral'} text={coachLine} size={88} inset={4} lift={20} />
+              </div>
+            </DeskCard>
+            {remainingToday !== undefined && (
+              <DeskCard title={t('Today')} trailing={<span className={s.mono}>{`${remainingToday}/5`}</span>}>
+                <div className={s.allowance} aria-hidden>
+                  {Array.from({ length: 5 }, (_, i) => (
+                    <span key={i} style={{ background: i < 5 - remainingToday ? 'var(--color-accent)' : undefined }} />
+                  ))}
+                </div>
+                {remainingToday === 0 ? (
+                  <FreeLimitNote />
+                ) : (
+                  <span className={p.secondary}>{remainingToday === 1 ? t('1 free puzzle left today') : t('%lld free puzzles left today', remainingToday)}</span>
+                )}
+              </DeskCard>
+            )}
+          </>
+        }
+      >
+        {daily && (
+          <section className={s.deskDaily}>
+            <button type="button" className={`${p.plainButton} ${s.deskDailyBoard}`} onClick={openDaily} aria-label={dailyLabel(solverColor(daily) === 'w', dailyDone)} data-testid="daily-puzzle">
+              <MiniBoard fen={solvingFen(daily) ?? daily.fen} size={360} orientation={solverColor(daily)} />
+            </button>
+            <div className={s.deskDailyText}>
+              <span className={p.secondary}>{t('Daily puzzle')}</span>
+              <span className={s.deskDailyTitle}>{solverColor(daily) === 'w' ? t('White to move') : t('Black to move')}</span>
+              <span className={`${p.secondary} ${s.monoDigits}`}>{t('Rated %@', String(daily.rating))}</span>
+              <span className={s.deskDailyGap} />
+              {dailyDone ? (
+                <span className={s.solvedToday}>
+                  <Icon name="check" size={16} style={{ color: 'var(--color-accent)' }} />
+                  {t('Solved today')}
+                </span>
+              ) : (
+                <ChunkyButton onClick={openDaily} className={s.deskSolve} testId="daily-solve">
+                  {t('Solve it')}
+                </ChunkyButton>
+              )}
+            </div>
+          </section>
+        )}
+
+        <DeskSectionTitle text={t('From your games')} trailing={due.length > 0 ? String(due.length) : undefined} />
+        {due.length > 0 && remainingToday === 0 ? (
+          <p className={`${p.secondary} ${s.para}`}>
+            {due.length === 1 ? t('1 position waits for you tomorrow, or now with Pro.') : t('%lld positions wait for you tomorrow, or now with Pro.', due.length)}
+          </p>
+        ) : due.length > 0 ? (
+          <MistakeGrid puzzles={due.map((d) => d[0])} onOpen={startReview} />
+        ) : (
+          <p className={`${p.secondary} ${s.para}`}>{emptyMistakesLine}</p>
+        )}
+
+        <DeskSectionTitle text={t('Practice')} />
+        <section className={s.deskPractice}>
+          <p className={`${p.secondary} ${s.para} ${s.monoDigits}`} data-testid="practice-level">
+            {renderBold(t('Around **%lld** · %lld you haven\'t seen', rating, available))}
+          </p>
+          <RatingRuler value={rating} min={PuzzleBank.ratingRange.lowerBound} max={PuzzleBank.ratingRange.upperBound - 100} onChange={(v) => void writePref('puzzles.rating', v)} />
+        </section>
+        <div className={s.deskThemes}>{themeRows}</div>
+      </DeskPage>
+    )
+  }
+
   return (
     <div className={p.page} data-testid="puzzles-tab">
       <h1 className={p.largeTitle}>{t('Puzzles')}</h1>
@@ -199,6 +294,22 @@ export function PuzzlesScreen() {
           <ThemeRow key={key} glyph={glyphForTheme(key)} title={PuzzleBank.title(key)} detail={blurbForTheme(key)} solved={solvedCount(key)} onClick={() => startPractice(key)} />
         ))}
       </div>
+    </div>
+  )
+}
+
+/** Desktop: own mistakes as a grid of positions (two rows at most). */
+function MistakeGrid({ puzzles, onOpen }: { puzzles: Puzzle[]; onOpen: (index: number) => void }) {
+  const [ref, width] = useWidth<HTMLDivElement>()
+  const { columns, size } = tileGrid(width, 12, 120)
+  return (
+    <div ref={ref} className={s.deskMistakes} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      {width > 0 &&
+        puzzles.slice(0, columns * 2).map((pz, i) => (
+          <button key={pz.id} type="button" className={`${p.plainButton} ${s.film}`} onClick={() => onOpen(i)} aria-label={t('Position %lld', i + 1)} data-testid="mistake-position">
+            <MiniBoard fen={solvingFen(pz) ?? pz.fen} size={size} orientation={solverColor(pz)} />
+          </button>
+        ))}
     </div>
   )
 }

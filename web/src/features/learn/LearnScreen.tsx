@@ -14,7 +14,8 @@ import { LessonAllowance, useDataVersion } from '../../data/training'
 import { t } from '../../i18n'
 import { CoachAvatar, CoachText, marked } from '../../ui/Coach'
 import { botAvatar, Icon } from '../../ui/components'
-import { useLanguage } from '../../ui/observable'
+import { DeskCard, DeskPage } from '../../ui/desk/Desk'
+import { useIsDesktop, useLanguage } from '../../ui/observable'
 import { useUpgrade } from '../../ui/ProGate'
 import { ChunkyButton } from '../../ui/training/Chunky'
 import type { PlaySetup } from '../play/PlaySetup'
@@ -27,9 +28,9 @@ const BOSSES: Record<LessonTrack, string> = { openings: 'ron', endgames: 'blaze'
 type TokenState = 'done' | 'current' | 'open' | 'later' | 'locked'
 
 /** The snake: tokens swing left and right around the centre line. */
-function offset(i: number): number {
+function offset(i: number, swing = 84): number {
   const pattern = [0, 0.55, 0.9, 0.55, 0, -0.55, -0.9, -0.55]
-  return pattern[i % pattern.length] * 84
+  return pattern[i % pattern.length] * swing
 }
 
 /** Lessons whose subject is one piece show it (keyed by id: titles are translated). */
@@ -68,6 +69,7 @@ export function LearnScreen() {
   const upgrade = useUpgrade('allLessons')
   const [done, setDone] = useState<Set<string>>()
   const [beatenBots, setBeatenBots] = useState<Set<string>>(new Set())
+  const desktop = useIsDesktop()
   const [popover, setPopover] = useState<string>()
   const currentRef = useRef<HTMLDivElement>(null)
   const scrolled = useRef(false)
@@ -118,11 +120,7 @@ export function LearnScreen() {
     else navigate(`/learn/lesson/${lesson.id}`)
   }
 
-  return (
-    <div className={p.page} data-testid="learn-tab">
-      <h1 className={s.title}>{t('Learn')}</h1>
-      {popover && <div className={s.dismiss} onClick={() => setPopover(undefined)} />}
-      {ALL_LESSON_TRACKS.map((track, unitIndex) => {
+  const path = ALL_LESSON_TRACKS.map((track, unitIndex) => {
         const lessons = LessonLibrary.lessons(track)
         const doneCount = lessons.filter((l) => done.has(l.id)).length
         const bot = Bot.all.find((b) => b.id === BOSSES[track])
@@ -133,7 +131,7 @@ export function LearnScreen() {
             <UnitBanner number={unitIndex + 1} track={track} done={doneCount} total={lessons.length} highlighted={current?.track === track} first={unitIndex === 0} />
             {lessons.map((lesson, i) => {
               const state = stateOf(lesson, i)
-              const x = offset(i)
+              const x = offset(i, desktop ? 130 : 84)
               return (
                 <div key={lesson.id} className={s.row} ref={state === 'current' ? currentRef : undefined}>
                   <div className={s.anchor} style={{ transform: `translateX(${x}px)` }}>
@@ -176,7 +174,73 @@ export function LearnScreen() {
             )}
           </section>
         )
-      })}
+      })
+
+  if (desktop) {
+    const track = current?.track ?? ALL_LESSON_TRACKS.find((tr) => LessonLibrary.lessons(tr).some((l) => !done.has(l.id))) ?? ALL_LESSON_TRACKS[0]
+    const unit = ALL_LESSON_TRACKS.indexOf(track) + 1
+    const lessons = LessonLibrary.lessons(track)
+    const doneCount = lessons.filter((l) => done.has(l.id)).length
+    const anyLocked = !isPro && ALL_LESSON_TRACKS.some((tr) => LessonLibrary.lessons(tr).some((l, i) => !done.has(l.id) && LessonAllowance.isLockedAt(i, isPro)))
+    return (
+      <DeskPage
+        title={t('Learn')}
+        testId="learn-tab"
+        rail={
+          <>
+            <DeskCard title={t('Unit %lld · %@', unit, lessonTrackTitle(track))} trailing={`${doneCount}/${lessons.length}`} testId="unit-card">
+              <span className={s.deskBar}>
+                <span style={{ width: `${(doneCount / Math.max(lessons.length, 1)) * 100}%`, minWidth: doneCount > 0 ? 8 : 0, opacity: doneCount > 0 ? 1 : 0 }} />
+              </span>
+              {current ? (
+                <div className={s.deskNext}>
+                  <span className={s.deskNextToken}>
+                    <Icon name={lessonGlyph(current)} size={26} />
+                  </span>
+                  <span className={s.deskNextText}>
+                    <span className={p.secondary}>{t('Next lesson')}</span>
+                    <span className={s.popTitle}>{current.title}</span>
+                  </span>
+                </div>
+              ) : (
+                <span className={p.secondary}>{t('Every lesson in every track.')}</span>
+              )}
+              {current && (
+                <ChunkyButton height={48} onClick={() => navigate(`/learn/lesson/${current.id}`)} testId="learn-next">
+                  {t('Start')}
+                </ChunkyButton>
+              )}
+            </DeskCard>
+            {anyLocked && (
+              <DeskCard>
+                <div className={s.deskPro}>
+                  <CoachAvatar pose="pleased" size={72} />
+                  <span className={s.deskProText}>
+                    <span className={s.popTitle}>{t('Coach Pro')}</span>
+                    <span className={p.secondary}>{t('Every lesson in every track.')}</span>
+                  </span>
+                </div>
+                <ChunkyButton height={46} onClick={upgrade} testId="learn-pro">
+                  {t('Unlock with Pro')}
+                </ChunkyButton>
+              </DeskCard>
+            )}
+          </>
+        }
+      >
+        <div className={s.deskPath}>
+          {popover && <div className={s.dismiss} onClick={() => setPopover(undefined)} />}
+          {path}
+        </div>
+      </DeskPage>
+    )
+  }
+
+  return (
+    <div className={p.page} data-testid="learn-tab">
+      <h1 className={s.title}>{t('Learn')}</h1>
+      {popover && <div className={s.dismiss} onClick={() => setPopover(undefined)} />}
+      {path}
     </div>
   )
 }

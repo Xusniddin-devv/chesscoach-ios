@@ -121,3 +121,56 @@
 .play {
   margin-top: var(--space-sm);
 }
+
+/* Desktop (≥ 900 px): the ladder in the main column, the chosen bot and setup in the rail. */
+.deskLadder {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-l);
+}
+.deskLadder .rail {
+  display: none;
+}
+@media (hover: hover) {
+  .deskLadder .row:not(.rowSelected):not([aria-disabled='true']):hover {
+    background: rgb(29 32 34 / 0.6);
+  }
+}
+@container main (max-width: 600px) {
+  .deskLadder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.deskBot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+}
+.deskBotText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.deskBotName {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.deskBlurb {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+.deskSetting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+.deskSetting .explanation {
+  margin: 0;
+}
+.deskSetting .settingLabel {
+  width: auto;
+}

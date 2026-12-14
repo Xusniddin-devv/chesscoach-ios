@@ -2,64 +2,99 @@
 // way to the next one, your last games as a filmstrip of final positions (→ Review), how you move
 // (accuracy and the quality of your moves per game), and what keeps costing you (habits, shown on
 // a real position, with "Fix it" puzzles). The gear opens Settings.
-import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import type { Motif } from '../../core/analysis/Motifs'
-import { BlunderPuzzles } from '../../core/puzzles/BlunderPuzzles'
-import { PuzzleBank } from '../../core/puzzles/PuzzleBank'
-import { isFreeplay } from '../../core/persistence/GameSnapshot'
+import { Link } from 'react-router'
 import { motifHeadline, motifTitle, RatingTier } from '../../core/profile/ProfileStats'
-import { allPuzzleProgress } from '../../data/db'
 import { useIsPro } from '../../data/player'
 import { ProfileModel, useProfileData, type MoveQuality, type Weakness } from '../../data/profileModel'
-import { PuzzleAllowance, WeaknessAllowance } from '../../data/training'
+import { WeaknessAllowance } from '../../data/training'
 import { getLanguage, t } from '../../i18n'
 import { classicPieceAsset } from '../../ui/board/BoardLook'
 import { Icon, MiniBoard } from '../../ui/components'
-import { useLanguage } from '../../ui/observable'
-import { UpgradeButton, useUpgrade } from '../../ui/ProGate'
+import { DeskCard, DeskPage, DeskSectionTitle, tileGrid, useWidth } from '../../ui/desk/Desk'
+import { useIsDesktop, useLanguage } from '../../ui/observable'
+import { UpgradeButton } from '../../ui/ProGate'
 import { GameThumb } from '../home/HomeScreen'
-import { makeSessionSetup } from '../puzzles/PuzzleSessionModel'
+import { FIX_COUNT, useFixIt } from './fixIt'
 import p from '../../ui/page.module.css'
 import s from './Profile.module.css'
 
-const FIX_COUNT = 5
-
 export function ProfileScreen() {
   useLanguage()
-  const navigate = useNavigate()
   const isPro = useIsPro()
+  const desktop = useIsDesktop()
   const data = useProfileData()
-  const upgradePuzzles = useUpgrade('unlimitedPuzzles')
-  const [bankReady, setBankReady] = useState(false)
-  useEffect(() => {
-    void PuzzleBank.load().then(() => setBankReady(true))
-  }, [])
+  const fix = useFixIt(data)
 
   if (!data) return <div className={`${p.page} ${p.loading}`} />
-  const { model, profileRow, snapshots } = data
+  const { model, profileRow } = data
 
   const goal =
     profileRow?.goalRating !== undefined ? { target: profileRow.goalRating, by: profileRow.goalDate, current: model.rating ?? profileRow.currentRating } : undefined
-
-  /** Five puzzles for one habit: the user's own positions first, then bank puzzles on its themes. */
-  const fix = async (motif: Motif) => {
-    if (!bankReady) await PuzzleBank.load()
-    const daily = PuzzleBank.daily(new Date())
-    const remaining = PuzzleAllowance.remaining(await allPuzzleProgress(), daily?.id, isPro)
-    if (remaining === 0) return upgradePuzzles()
-    const puzzles = BlunderPuzzles.fixIt(motif, snapshots, model.trainingRating, Math.min(FIX_COUNT, remaining ?? FIX_COUNT))
-    if (puzzles.length === 0) return
-    const own = new Set(snapshots.filter((g) => !isFreeplay(g)).flatMap((g) => BlunderPuzzles.from(g)).map((pz) => pz.id))
-    navigate('/puzzles/session', {
-      state: makeSessionSetup('review', motifTitle(motif), puzzles, Object.fromEntries(puzzles.map((pz) => [pz.id, own.has(pz.id) ? ('blunder' as const) : ('bank' as const)])), PuzzleBank.themes(motif)[0]),
-    })
-  }
 
   const accuracy = model.recentAccuracy
   const weaknesses = model.weaknesses
   const split = WeaknessAllowance.split(weaknesses, isPro)
   const graded = model.gradedGames
+
+  const habits = weaknesses.length > 0 && (
+    <>
+      {split.open[0] && <WeaknessCard weakness={split.open[0]} gradedGames={graded} onFix={() => void fix(split.open[0].motif)} />}
+      <div className={s.rows}>
+        {split.open.slice(1).map((w) => (
+          <WeaknessRow key={w.motif} weakness={w} gradedGames={graded} locked={false} />
+        ))}
+        {split.locked.length > 0 && (
+          <UpgradeButton feature="allWeaknesses">
+            {split.locked.map((w) => (
+              <WeaknessRow key={w.motif} weakness={w} gradedGames={graded} locked />
+            ))}
+            <span className={s.unlock}>
+              <Icon name="lock" size={14} />
+              {t('See all your habits with Pro')}
+            </span>
+          </UpgradeButton>
+        )}
+      </div>
+    </>
+  )
+
+  if (desktop) {
+    return (
+      <DeskPage
+        title={t('You')}
+        trailing={
+          <Link to="/you/settings" className={s.gear} aria-label={t('Settings')} data-testid="open-settings">
+            <Icon name="settings" size={24} />
+          </Link>
+        }
+        testId="you-tab"
+        rail={
+          <>
+            {accuracy && (
+              <DeskCard title={t('How you move')}>
+                <div className={s.accuracyRow} style={{ paddingBottom: 0 }}>
+                  <span className={s.accuracy}>{Math.round(accuracy.value)}</span>
+                  <span className={p.secondary}>{accuracy.games === 1 ? t('accuracy, last 1 game') : t('accuracy, last %lld games', accuracy.games)}</span>
+                </div>
+                {model.moveQuality.length > 0 && <MoveQualityRibbon columns={model.moveQuality} />}
+              </DeskCard>
+            )}
+            {habits && (
+              <DeskCard title={t('What keeps costing you')} className={s.deskHabits}>
+                {habits}
+              </DeskCard>
+            )}
+          </>
+        }
+      >
+        <div className={s.deskHero}>
+          <PieceHero model={model} goal={goal} />
+        </div>
+        <DeskSectionTitle text={t('Your last games')} />
+        {model.games.length === 0 ? <p className={`${p.secondary} ${s.para}`}>{t('Play a bot and your games show up here.')}</p> : <GamesGrid games={model.games.slice(0, 12)} />}
+      </DeskPage>
+    )
+  }
 
   return (
     <div className={p.page} data-testid="you-tab">
@@ -244,7 +279,23 @@ function MoveQualityRibbon({ columns }: { columns: MoveQuality[] }) {
   )
 }
 
-function WeaknessCard({ weakness, gradedGames, onFix }: { weakness: Weakness; gradedGames: number; onFix: () => void }) {
+/** Desktop: the last games as a grid of final positions (4 or 5 a row). */
+function GamesGrid({ games }: { games: ProfileModel['games'] }) {
+  const [ref, width] = useWidth<HTMLDivElement>()
+  const { columns, size } = tileGrid(width, 16, 150)
+  return (
+    <div ref={ref} className={s.grid} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      {width > 0 &&
+        games.slice(0, columns * 3).map((g) => (
+          <Link key={g.snapshot.id} to={`/review/${g.snapshot.id}`} className={s.thumb} data-testid="profile-game">
+            <GameThumb game={g} size={size} />
+          </Link>
+        ))}
+    </div>
+  )
+}
+
+export function WeaknessCard({ weakness, gradedGames, onFix }: { weakness: Weakness; gradedGames: number; onFix: () => void }) {
   const ex = weakness.example
   const context = ProfileModel.context(weakness)
   return (

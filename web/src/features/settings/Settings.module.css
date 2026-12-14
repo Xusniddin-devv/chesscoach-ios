@@ -340,3 +340,77 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
+
+/* Desktop (≥ 900 px): sections on the left, the chosen section's rows on the right. */
+.deskSplit {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 640px);
+  gap: 48px;
+  align-items: start;
+}
+.deskSections {
+  position: sticky;
+  top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.deskSection {
+  appearance: none;
+  border: 0;
+  background: none;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  text-align: left;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.deskSectionOn {
+  background: var(--color-surface2);
+  color: var(--color-text);
+}
+@media (hover: hover) {
+  .deskSection:not(.deskSectionOn):hover {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+}
+.deskPaneTitle {
+  margin: 6px 0 var(--space-l);
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+}
+/* The group's own title repeats the section's: hide it. */
+.deskPaneSingle .group > .groupTitle {
+  display: none;
+}
+/* Board looks as a grid of larger previews. */
+.deskPane .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-m) var(--space-sm);
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.deskPane .swatch {
+  width: 96px;
+  height: 96px;
+}
+.deskPane .picker {
+  gap: var(--space-l);
+  padding: var(--space-m);
+}
+.deskPane .pickerRow > span {
+  font-weight: 600;
+}
+@container content (max-width: 860px) {
+  .deskSplit {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 28px;
+  }
+}

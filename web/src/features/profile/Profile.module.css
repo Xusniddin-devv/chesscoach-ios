@@ -253,3 +253,52 @@
   border-radius: 3px;
   background: var(--color-surface2);
 }
+
+/* Desktop (≥ 900 px): the hero as one wide card, the games as a grid, the rest in the rail. */
+.deskHero {
+  padding: 28px 32px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.deskHero .hero {
+  height: 270px;
+  margin-right: 0;
+}
+.deskHero .heroPiece {
+  right: 0;
+  top: -18px;
+  width: 300px;
+  height: 300px;
+}
+.deskHero .rating {
+  font-size: 112px;
+}
+@container main (max-width: 600px) {
+  .deskHero .heroPiece {
+    width: 220px;
+    height: 220px;
+    top: 10px;
+    right: -30px;
+  }
+  .deskHero .rating {
+    font-size: 88px;
+  }
+}
+.grid {
+  display: grid;
+  gap: 16px;
+}
+.grid .thumb {
+  min-width: 0;
+}
+.deskHabits .card {
+  padding: 0;
+  background: none;
+}
+.deskHabits .rows {
+  padding-top: 0;
+}
+.deskHabits .row:last-child {
+  border-bottom: 0;
+}

@@ -22,15 +22,19 @@ import { allPuzzleProgress, completedLessonIds, latestPlan, savePlan, type Puzzl
 import { useIsPro } from '../../data/player'
 import { InstallCard } from './InstallCard'
 import { blunderPuzzleCount, finalFen, ProfileModel, useProfileData, userVerdicts, type ProfileGame } from '../../data/profileModel'
-import { currentStreak, LessonAllowance, notifyDataChanged, PuzzleAllowance, useDataVersion } from '../../data/training'
+import { currentStreak, LessonAllowance, notifyDataChanged, PuzzleAllowance, useDataVersion, WeaknessAllowance } from '../../data/training'
 import { getLanguage, t } from '../../i18n'
 import type { CoachPose } from '../../ui/Coach'
 import { CoachSays } from '../../ui/CoachSays'
 import { botAvatar, Icon, MiniBoard, ScreenSectionTitle } from '../../ui/components'
-import { useLanguage } from '../../ui/observable'
+import { DeskPage } from '../../ui/desk/Desk'
+import { useIsDesktop, useLanguage } from '../../ui/observable'
 import { useUpgrade } from '../../ui/ProGate'
 import { ChunkyButton } from '../../ui/training/Chunky'
 import { makeSessionSetup } from '../puzzles/PuzzleSessionModel'
+import { useFixIt } from '../profile/fixIt'
+import { WeaknessCard } from '../profile/ProfileScreen'
+import { ContinueGrid, DailyPuzzleCard, LadderCard, ProgressCard, TodayCard } from './HomeDesk'
 import type { PlaySetup } from '../play/PlaySetup'
 import { PlanPath, type StepState } from './PlanPath'
 import p from '../../ui/page.module.css'
@@ -46,6 +50,7 @@ interface Extra {
   progress: PuzzleProgressRow[]
   lessons: Set<string>
   streak: number
+  activeToday: boolean
 }
 
 export function HomeScreen() {
@@ -57,13 +62,15 @@ export function HomeScreen() {
   const [extra, setExtra] = useState<Extra>()
   const upgradePuzzles = useUpgrade('unlimitedPuzzles')
   const upgradeLessons = useUpgrade('allLessons')
+  const desktop = useIsDesktop()
+  const fix = useFixIt(data)
 
   useEffect(() => {
     let live = true
     void (async () => {
       await PuzzleBank.load()
       const [row, progress, lessons, streak] = await Promise.all([latestPlan(), allPuzzleProgress(), completedLessonIds(), currentStreak()])
-      if (live) setExtra({ plan: row ? TrainingPlan.localized(row.plan) : undefined, progress, lessons, streak: streak.count })
+      if (live) setExtra({ plan: row ? TrainingPlan.localized(row.plan) : undefined, progress, lessons, streak: streak.count, activeToday: streak.activeToday })
     })()
     return () => {
       live = false
@@ -165,6 +172,58 @@ export function HomeScreen() {
 
   const coach = coachLine(model, planHook(planSteps(plan, [], nextBot, now)), nextBot)
   const latestLine = snapshots.find(isFreeplay)
+
+  const header = (
+    <HomeHeader
+      streak={extra.streak}
+      rating={model.rating ?? profileRow?.currentRating}
+      hasEstimate={model.rating !== undefined || profileRow !== undefined}
+      goal={profileRow?.goalRating}
+      goalDate={profileRow?.goalDate}
+      played={model.finishedCount}
+    />
+  )
+  const planAction = current ? (
+    <ChunkyButton onClick={() => start(current)} testId="plan-start" className={s.start}>
+      {t('Start · %@', current.title)}
+    </ChunkyButton>
+  ) : plan && dayIndex === undefined ? (
+    <ChunkyButton onClick={() => void rebuild(plan)} testId="plan-rebuild" className={s.start}>
+      {t('Build next week')}
+    </ChunkyButton>
+  ) : (
+    <p className={`${p.secondary} ${s.done}`}>{t("Today's plan is done. Come back tomorrow, or play a game for fun.")}</p>
+  )
+
+  if (desktop) {
+    const rating = model.rating ?? profileRow?.currentRating
+    const habit = WeaknessAllowance.split(model.weaknesses, isPro).open[0]
+    const dailyDone = daily ? extra.progress.some((r) => r.puzzleId === daily.id && r.lastSolved !== undefined && cal.isSameDay(r.lastSolved, now)) : false
+    return (
+      <DeskPage
+        testId="home"
+        rail={
+          <>
+            {daily && <DailyPuzzleCard puzzle={daily} done={dailyDone} onSolve={() => navigate('/puzzles/session', { state: makeSessionSetup('daily', t('Daily puzzle'), [daily]) })} />}
+            <ProgressCard rating={rating} goal={profileRow?.goalRating} goalDate={profileRow?.goalDate} streak={extra.streak} activeToday={extra.activeToday} />
+            {habit && <WeaknessCard weakness={habit} gradedGames={model.gradedGames} onFix={() => void fix(habit.motif)} />}
+          </>
+        }
+      >
+        {header}
+        <TodayCard
+          coach={coach}
+          steps={steps}
+          state={stateOf}
+          onStep={start}
+          dayLabel={plan && dayIndex !== undefined ? t('Day %lld of %lld', dayIndex + 1, plan.days.length) : undefined}
+          action={planAction}
+        />
+        <ContinueGrid games={model.games} latestLine={latestLine} emptyLine={t('Your games show up here, ready to review.')} />
+        <LadderCard ladder={new BotLadder(wins, model.rating)} next={nextBot} onPlay={() => play(nextBot)} />
+      </DeskPage>
+    )
+  }
 
   return (
     <div className={p.page} data-testid="home">
@@ -339,15 +398,18 @@ function HomeHeader({ streak, rating, hasEstimate, goal, goalDate, played }: { s
 
 const THUMB = 112
 
-function AnalysisThumb({ line }: { line: GameSnapshot | undefined }) {
+/** Desktop grids size the tiles; phones keep the 112 px filmstrip. */
+const sized = (size: number | undefined) => (size === undefined ? undefined : { width: size, height: size })
+
+export function AnalysisThumb({ line, size }: { line: GameSnapshot | undefined; size?: number }) {
   const fen = line ? (Rules.fen(line.startFen, line.moves) ?? line.startFen) : START_FEN
   return (
     <>
-      <span className={s.thumbBoard}>
-        <MiniBoard fen={fen} size={THUMB} />
+      <span className={s.thumbBoard} style={sized(size)}>
+        <MiniBoard fen={fen} size={size ?? THUMB} />
         <span className={s.tag}>{line && line.moves.length > 0 ? t('Board') : t('New')}</span>
       </span>
-      <span className={s.thumbCaption}>
+      <span className={s.thumbCaption} style={size === undefined ? undefined : { width: size }}>
         <Icon name="edit" size={14} style={{ color: 'var(--color-text-secondary)' }} />
         <span className={s.thumbName}>{t('Analysis board')}</span>
       </span>
@@ -355,7 +417,7 @@ function AnalysisThumb({ line }: { line: GameSnapshot | undefined }) {
   )
 }
 
-export function GameThumb({ game }: { game: ProfileGame }) {
+export function GameThumb({ game, size }: { game: ProfileGame; size?: number }) {
   const result =
     game.outcome === 'win' ? { text: t('Won'), accent: true } : game.outcome === 'loss' ? { text: t('Lost'), accent: false } : game.outcome === 'draw' ? { text: t('Drawn'), accent: false } : { text: t('Unfinished'), accent: false }
   const acc = game.accuracy !== undefined ? Math.round(game.accuracy) : undefined
@@ -378,13 +440,13 @@ export function GameThumb({ game }: { game: ProfileGame }) {
             : t('Unfinished against %@', bot)
   return (
     <span aria-label={label} className={s.thumbInner}>
-      <span className={s.thumbBoard}>
-        <MiniBoard fen={finalFen(game.snapshot)} size={THUMB} orientation={game.snapshot.userColor} />
+      <span className={s.thumbBoard} style={sized(size)}>
+        <MiniBoard fen={finalFen(game.snapshot)} size={size ?? THUMB} orientation={game.snapshot.userColor} />
         <span className={s.tag} style={{ color: result.accent ? 'var(--color-accent)' : 'var(--color-text-secondary)' }}>
           {result.text}
         </span>
       </span>
-      <span className={s.thumbCaption}>
+      <span className={s.thumbCaption} style={size === undefined ? undefined : { width: size }}>
         {game.bot && <img src={botAvatar(game.bot)} alt="" width={20} height={20} className={s.thumbAvatar} />}
         <span className={s.thumbName}>{game.botName}</span>
         {acc !== undefined && <span className={s.thumbAcc}>{acc}%</span>}

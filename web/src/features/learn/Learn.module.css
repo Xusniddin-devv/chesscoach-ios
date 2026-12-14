@@ -271,3 +271,53 @@
     transform: scale(0.95);
   }
 }
+
+/* Desktop (≥ 900 px): the path in the main column, the unit card and Pro in the rail. */
+.deskPath {
+  position: relative;
+}
+.deskPath > section:first-child > div:first-child {
+  margin-top: 0 !important;
+}
+.deskBar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-surface2);
+  overflow: hidden;
+}
+.deskBar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--color-accent);
+}
+.deskNext {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.deskNextToken {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 0 var(--color-accent-pressed);
+}
+.deskNextText,
+.deskProText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.deskPro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}

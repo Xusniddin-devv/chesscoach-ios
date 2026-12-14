@@ -1,8 +1,8 @@
 // Port of App/Features/Settings/SettingsView.swift: your games (linked account, change, unlink),
 // play defaults, the board look, feedback, Coach Pro, about (language, licenses, source,
 // version, support ID) and reset. Pushed from the You tab's gear.
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import pkg from '../../../package.json'
 import { APP_STORE_URL, LEGAL } from '../../purchases/config'
 import { promptInstall, useInstallOffer } from '../../app/install'
@@ -13,9 +13,11 @@ import { useIsPro } from '../../data/player'
 import { notifyDataChanged } from '../../data/training'
 import { getLanguage, LANGUAGE_NAMES, LANGUAGES, setLanguage, t, type Language } from '../../i18n'
 import { Icon, Segmented } from '../../ui/components'
-import { useLanguage } from '../../ui/observable'
+import { DeskPage } from '../../ui/desk/Desk'
+import { useIsDesktop, useLanguage } from '../../ui/observable'
 import { useUpgrade } from '../../ui/ProGate'
 import { BoardLookPicker } from './BoardLookPicker'
+import { LicensesList } from './LicensesScreen'
 import { NavHeader, SettingsGroup, SettingsLink, SettingsRow, SettingsToggle } from './SettingsRows'
 import { LostAccessRow, SupportIdRow } from './SupportRows'
 import p from '../../ui/page.module.css'
@@ -28,9 +30,13 @@ function platformTitle(platform: string): string {
   return platform === 'lichess' ? 'Lichess' : 'chess.com'
 }
 
+type DeskSection = 'account' | 'play' | 'look' | 'feedback' | 'language' | 'pro' | 'about' | 'licenses'
+
 export function SettingsScreen() {
   useLanguage()
   const navigate = useNavigate()
+  const desktop = useIsDesktop()
+  const [params, setParams] = useSearchParams()
   const isPro = useIsPro()
   const upgrade = useUpgrade()
   const sound = usePref('pref.sound')
@@ -74,89 +80,93 @@ export function SettingsScreen() {
   const importTitle = linked ? t('Change account') : t('Import games')
   const gamesFooter = linked ? t('Change account reads the latest 20 games of another chess.com or Lichess account.') : t('Reads your latest 20 chess.com or Lichess games and builds a new week of training.')
 
-  return (
-    <div className={p.page} data-testid="settings">
-      <NavHeader title={t('Settings')} back="/you" />
-      <div className={s.groups}>
-        <SettingsGroup title={t('Your games')} footer={gamesFooter}>
-          {linked && <SettingsRow title={t('Linked account')} detail={`${platformTitle(linked.platform)} · ${linked.username}`} />}
-          {isPro ? (
-            <SettingsLink title={importTitle} onClick={() => navigate('/onboarding?reimport=1')} testId="reimport" />
-          ) : (
-            <SettingsLink title={importTitle} value={t('Pro')} onClick={() => upgrade()} />
-          )}
-          {linked && <SettingsLink title={t('Unlink account')} kind="action" color="var(--color-text-secondary)" onClick={() => setConfirm('unlink')} testId="unlink" />}
-        </SettingsGroup>
-
-        <SettingsGroup title={t('Play')}>
-          <SettingsRow title={t('Default mode')}>
-            <div className={s.segment}>
-              <Segmented
-                label={t('Default mode')}
-                value={defaultMode}
-                options={[
-                  { value: 'training', title: t('Training') },
-                  { value: 'silent', title: t('Silent') },
-                ]}
-                onChange={(v) => void writePref('pref.defaultMode', v)}
-              />
-            </div>
-          </SettingsRow>
-          <SettingsRow title={t('Show moves as')}>
-            <div className={s.segment}>
-              <Segmented
-                label={t('Show moves as')}
-                value={wording}
-                options={[
-                  { value: 'words', title: t('Words') },
-                  { value: 'notation', title: t('Notation') },
-                ]}
-                onChange={(v) => void writePref('pref.moveWording', v)}
-              />
-            </div>
-          </SettingsRow>
-        </SettingsGroup>
-
-        <SettingsGroup title={t('Look')}>
-          <BoardLookPicker />
-          <SettingsToggle title={t('Character pieces')} on={characters} onChange={(v) => void writePref('pref.characterPieces', v)} />
-          <SettingsToggle title={t('Board coordinates')} on={coordinates} onChange={(v) => void writePref('pref.boardCoordinates', v)} />
-        </SettingsGroup>
-
-        <SettingsGroup title={t('Feedback')}>
-          <SettingsToggle title={t('Sounds')} on={sound} onChange={(v) => void writePref('pref.sound', v)} testId="sound" />
-          <SettingsToggle title={t('Haptics')} on={haptics} onChange={(v) => void writePref('pref.haptics', v)} />
-        </SettingsGroup>
-
-        <SettingsGroup title={t('Coach Pro')}>
-          {isPro ? (
-            <SettingsLink title={t('Coach Pro')} value={t('Active')} onClick={() => navigate('/you/settings/pro')} testId="pro-row" />
-          ) : (
-            <SettingsLink title={t('Get Coach Pro')} color="var(--color-accent)" onClick={() => upgrade()} testId="get-pro" />
-          )}
-        </SettingsGroup>
-
-        <SettingsGroup title={t('About')} footer={`${t('Support uses your Support ID to restore Coach Pro in a new browser.')} ${t('Chess Coach is free software (GPLv3). Powered by Stockfish.')}`}>
-          <SettingsLink title={t('Language')} value={LANGUAGE_NAMES[getLanguage()]} onClick={() => navigate('/you/settings/language')} testId="language" />
-          {install === 'prompt' && <SettingsLink title={t('Install app')} kind="action" color="var(--color-accent)" onClick={() => void promptInstall()} testId="install-app" />}
-          {install === 'appStore' && <SettingsLink title={t('Get the iPhone app')} kind="external" href={APP_STORE_URL} testId="install-appstore" />}
-          <SettingsLink title={t('Licenses')} onClick={() => navigate('/you/settings/licenses')} testId="licenses" />
-          <SettingsLink title={t('Source code')} kind="external" href={SOURCE_URL} />
-          <SettingsLink title={t('Terms')} kind="external" href={LEGAL.terms} testId="terms" />
-          <SettingsLink title={t('Privacy')} kind="external" href={LEGAL.privacy} />
-          <SettingsLink title={t('Refunds')} kind="external" href={LEGAL.refunds} />
-          <SettingsRow title={t('Version')}>
-            <span className={`${s.value} ${s.mono}`}>{APP_VERSION}</span>
-          </SettingsRow>
-          <SupportIdRow />
-          <LostAccessRow />
-        </SettingsGroup>
-
-        <SettingsGroup footer={resetFailed ? t("Couldn't delete everything. Try again.") : undefined}>
-          <SettingsLink title={t('Reset all data')} kind="action" color="var(--color-danger)" onClick={() => setConfirm('reset')} testId="reset" />
-        </SettingsGroup>
-      </div>
-
+  const gamesGroup = (
+    <SettingsGroup title={t('Your games')} footer={gamesFooter}>
+      {linked && <SettingsRow title={t('Linked account')} detail={`${platformTitle(linked.platform)} · ${linked.username}`} />}
+      {isPro ? (
+        <SettingsLink title={importTitle} onClick={() => navigate('/onboarding?reimport=1')} testId="reimport" />
+      ) : (
+        <SettingsLink title={importTitle} value={t('Pro')} onClick={() => upgrade()} />
+      )}
+      {linked && <SettingsLink title={t('Unlink account')} kind="action" color="var(--color-text-secondary)" onClick={() => setConfirm('unlink')} testId="unlink" />}
+    </SettingsGroup>
+  )
+  const playGroup = (
+    <SettingsGroup title={t('Play')}>
+      <SettingsRow title={t('Default mode')}>
+        <div className={s.segment}>
+          <Segmented
+            label={t('Default mode')}
+            value={defaultMode}
+            options={[
+              { value: 'training', title: t('Training') },
+              { value: 'silent', title: t('Silent') },
+            ]}
+            onChange={(v) => void writePref('pref.defaultMode', v)}
+          />
+        </div>
+      </SettingsRow>
+      <SettingsRow title={t('Show moves as')}>
+        <div className={s.segment}>
+          <Segmented
+            label={t('Show moves as')}
+            value={wording}
+            options={[
+              { value: 'words', title: t('Words') },
+              { value: 'notation', title: t('Notation') },
+            ]}
+            onChange={(v) => void writePref('pref.moveWording', v)}
+          />
+        </div>
+      </SettingsRow>
+    </SettingsGroup>
+  )
+  const lookGroup = (
+    <SettingsGroup title={t('Look')}>
+      <BoardLookPicker />
+      <SettingsToggle title={t('Character pieces')} on={characters} onChange={(v) => void writePref('pref.characterPieces', v)} />
+      <SettingsToggle title={t('Board coordinates')} on={coordinates} onChange={(v) => void writePref('pref.boardCoordinates', v)} />
+    </SettingsGroup>
+  )
+  const feedbackGroup = (
+    <SettingsGroup title={t('Feedback')}>
+      <SettingsToggle title={t('Sounds')} on={sound} onChange={(v) => void writePref('pref.sound', v)} testId="sound" />
+      <SettingsToggle title={t('Haptics')} on={haptics} onChange={(v) => void writePref('pref.haptics', v)} />
+    </SettingsGroup>
+  )
+  const proGroup = (
+    <SettingsGroup title={t('Coach Pro')}>
+      {isPro ? (
+        <SettingsLink title={t('Coach Pro')} value={t('Active')} onClick={() => navigate('/you/settings/pro')} testId="pro-row" />
+      ) : (
+        <SettingsLink title={t('Get Coach Pro')} color="var(--color-accent)" onClick={() => upgrade()} testId="get-pro" />
+      )}
+    </SettingsGroup>
+  )
+  const aboutGroup = (withLanguage: boolean) => (
+    <SettingsGroup title={t('About')} footer={`${t('Support uses your Support ID to restore Coach Pro in a new browser.')} ${t('Chess Coach is free software (GPLv3). Powered by Stockfish.')}`}>
+      {withLanguage && <SettingsLink title={t('Language')} value={LANGUAGE_NAMES[getLanguage()]} onClick={() => navigate('/you/settings/language')} testId="language" />}
+      {install === 'prompt' && <SettingsLink title={t('Install app')} kind="action" color="var(--color-accent)" onClick={() => void promptInstall()} testId="install-app" />}
+      {install === 'appStore' && <SettingsLink title={t('Get the iPhone app')} kind="external" href={APP_STORE_URL} testId="install-appstore" />}
+      {withLanguage && <SettingsLink title={t('Licenses')} onClick={() => navigate('/you/settings/licenses')} testId="licenses" />}
+      <SettingsLink title={t('Source code')} kind="external" href={SOURCE_URL} />
+      <SettingsLink title={t('Terms')} kind="external" href={LEGAL.terms} testId="terms" />
+      <SettingsLink title={t('Privacy')} kind="external" href={LEGAL.privacy} />
+      <SettingsLink title={t('Refunds')} kind="external" href={LEGAL.refunds} />
+      <SettingsRow title={t('Version')}>
+        <span className={`${s.value} ${s.mono}`}>{APP_VERSION}</span>
+      </SettingsRow>
+      <SupportIdRow />
+      <LostAccessRow />
+    </SettingsGroup>
+  )
+  const resetGroup = (
+    <SettingsGroup footer={resetFailed ? t("Couldn't delete everything. Try again.") : undefined}>
+      <SettingsLink title={t('Reset all data')} kind="action" color="var(--color-danger)" onClick={() => setConfirm('reset')} testId="reset" />
+    </SettingsGroup>
+  )
+  const sheets = (
+    <>
       {confirm === 'unlink' && linked && (
         <ConfirmSheet
           title={t('Unlink %@ on %@?', linked.username, platformTitle(linked.platform))}
@@ -181,6 +191,62 @@ export function SettingsScreen() {
           onCancel={() => setConfirm(undefined)}
         />
       )}
+    </>
+  )
+
+  if (desktop) {
+    const sections: { key: DeskSection; title: string; content: ReactNode }[] = [
+      { key: 'account', title: t('Account'), content: <>{gamesGroup}{resetGroup}</> },
+      { key: 'play', title: t('Play'), content: playGroup },
+      { key: 'look', title: t('Look'), content: lookGroup },
+      { key: 'feedback', title: t('Feedback'), content: feedbackGroup },
+      { key: 'language', title: t('Language'), content: <LanguageGroup /> },
+      { key: 'pro', title: t('Coach Pro'), content: proGroup },
+      { key: 'about', title: t('About'), content: aboutGroup(false) },
+      { key: 'licenses', title: t('Licenses'), content: <LicensesList /> },
+    ]
+    const key = (params.get('section') as DeskSection | null) ?? 'account'
+    const current = sections.find((x) => x.key === key) ?? sections[0]
+    return (
+      <DeskPage title={t('Settings')} testId="settings">
+        <div className={s.deskSplit}>
+          <nav className={s.deskSections} aria-label={t('Settings')}>
+            {sections.map((x) => (
+              <button
+                key={x.key}
+                type="button"
+                className={`${s.deskSection} ${x.key === current.key ? s.deskSectionOn : ''}`}
+                aria-current={x.key === current.key ? 'page' : undefined}
+                onClick={() => setParams({ section: x.key }, { replace: true })}
+                data-testid={`settings-section-${x.key}`}
+              >
+                {x.title}
+              </button>
+            ))}
+          </nav>
+          <div className={`${s.deskPane} ${['account', 'licenses'].includes(current.key) ? '' : s.deskPaneSingle}`} data-testid={`settings-pane-${current.key}`}>
+            <h2 className={s.deskPaneTitle}>{current.title}</h2>
+            <div className={s.groups}>{current.content}</div>
+          </div>
+        </div>
+        {sheets}
+      </DeskPage>
+    )
+  }
+
+  return (
+    <div className={p.page} data-testid="settings">
+      <NavHeader title={t('Settings')} back="/you" />
+      <div className={s.groups}>
+        {gamesGroup}
+        {playGroup}
+        {lookGroup}
+        {feedbackGroup}
+        {proGroup}
+        {aboutGroup(true)}
+        {resetGroup}
+      </div>
+      {sheets}
     </div>
   )
 }
@@ -215,20 +281,27 @@ function ConfirmSheet({ title, message, action, onConfirm, onCancel }: { title: 
 /** Settings › Language: the five languages, each named in itself. */
 export function LanguageScreen() {
   useLanguage()
-  const current = getLanguage()
   return (
     <div className={p.page} data-testid="language-screen">
       <NavHeader title={t('Language')} back="/you/settings" />
       <div className={s.groups}>
-        <SettingsGroup>
-          {LANGUAGES.map((lang: Language) => (
-            <button key={lang} type="button" className={`${s.row} ${s.link}`} onClick={() => void setLanguage(lang)} aria-pressed={lang === current} data-testid={`lang-${lang}`}>
-              <span className={s.rowText}>{LANGUAGE_NAMES[lang]}</span>
-              {lang === current && <Icon name="check" size={18} className={s.check} />}
-            </button>
-          ))}
-        </SettingsGroup>
+        <LanguageGroup />
       </div>
     </div>
+  )
+}
+
+/** The five languages, each named in itself. */
+function LanguageGroup() {
+  const current = getLanguage()
+  return (
+    <SettingsGroup>
+      {LANGUAGES.map((lang: Language) => (
+        <button key={lang} type="button" className={`${s.row} ${s.link}`} onClick={() => void setLanguage(lang)} aria-pressed={lang === current} data-testid={`lang-${lang}`}>
+          <span className={s.rowText}>{LANGUAGE_NAMES[lang]}</span>
+          {lang === current && <Icon name="check" size={18} className={s.check} />}
+        </button>
+      ))}
+    </SettingsGroup>
   )
 }

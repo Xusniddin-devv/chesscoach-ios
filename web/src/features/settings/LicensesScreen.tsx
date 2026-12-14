@@ -64,6 +64,18 @@ const ALL = [...SOFTWARE, ...DATA, ...ART]
 
 export function LicensesScreen() {
   useLanguage()
+  return (
+    <div className={p.page} data-testid="licenses">
+      <NavHeader title={t('Licenses')} back="/you/settings" />
+      <div className={s.groups}>
+        <LicensesList />
+      </div>
+    </div>
+  )
+}
+
+/** The GPL notice, then every licence by group (Settings › Licenses; inline on desktop). */
+export function LicensesList() {
   const navigate = useNavigate()
   const group = (title: string, entries: Entry[], withValue: boolean) => (
     <SettingsGroup title={title}>
@@ -73,9 +85,7 @@ export function LicensesScreen() {
     </SettingsGroup>
   )
   return (
-    <div className={p.page} data-testid="licenses">
-      <NavHeader title={t('Licenses')} back="/you/settings" />
-      <div className={s.groups}>
+    <>
         <div className={s.notice}>
           <strong>{t('Powered by Stockfish')}</strong>
           <span>{t('Chess Coach is free software: you can redistribute and modify it under the terms of the GNU General Public License, version 3. It comes with no warranty. The complete source code is public.')}</span>
@@ -86,8 +96,7 @@ export function LicensesScreen() {
         {group(t('Software'), SOFTWARE, true)}
         {group(t('Data'), DATA, true)}
         {group(t('Art'), ART, false)}
-      </div>
-    </div>
+    </>
   )
 }
 

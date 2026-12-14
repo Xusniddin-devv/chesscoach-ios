@@ -197,3 +197,108 @@
   gap: var(--space-s);
   padding: var(--space-l) 0;
 }
+
+/* Desktop (≥ 900 px) */
+.deskDaily {
+  display: flex;
+  gap: 28px;
+  padding: 20px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.deskDailyBoard {
+  flex: none;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.deskDailyText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.deskDailyGap {
+  height: 16px;
+}
+.deskDailyTitle {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.1;
+}
+.deskSolve {
+  width: auto;
+  align-self: flex-start;
+  min-width: 180px;
+}
+@container main (max-width: 620px) {
+  .deskDaily {
+    flex-direction: column;
+  }
+}
+.deskMistakes {
+  display: grid;
+  gap: 12px;
+}
+.deskMistakes .film {
+  border-radius: 6px;
+  overflow: hidden;
+}
+.deskPractice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: -12px;
+}
+.deskThemes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-xl);
+  margin-top: -8px;
+}
+.deskThemes .themeRow {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-surface2);
+}
+@media (hover: hover) {
+  .deskThemes .themeRow:hover .themeTitle {
+    color: var(--color-accent);
+  }
+}
+@container main (max-width: 620px) {
+  .deskThemes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.deskRating {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+.deskRatingValue {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.deskCoach [data-testid='coach-says'] > div,
+.deskCoach [data-testid='coach-says'] > div::before {
+  background: var(--color-surface2);
+}
+.deskCoach [data-testid='coach-says'] > div > span {
+  font-size: 15px;
+}
+.allowance {
+  display: flex;
+  gap: 6px;
+}
+.allowance span {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-surface2);
+}
