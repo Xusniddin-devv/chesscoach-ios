@@ -1,9 +1,13 @@
-// Port of App/Features/Settings/SettingsView.swift: your games (linked account, change, unlink),
+// Port of App/Features/Settings/SettingsView.swift: the web's sign-in account (Google / Apple,
+// when configured), your games (linked account, change, unlink),
 // play defaults, the board look, feedback, Coach Pro, about (language, licenses, source,
 // version, support ID) and reset. Pushed from the You tab's gear.
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import pkg from '../../../package.json'
+import { useAccount } from '../../auth/account'
+import { authEnabled, PROVIDER_NAMES } from '../../auth/config'
+import { SignInButtons } from '../../auth/SignInButtons'
 import { APP_STORE_URL, LEGAL } from '../../purchases/config'
 import { promptInstall, useInstallOffer } from '../../app/install'
 import { backgroundAnalysis } from '../../data/backgroundAnalysis'
@@ -49,6 +53,8 @@ export function SettingsScreen() {
   const [confirm, setConfirm] = useState<'unlink' | 'reset'>()
   const [resetFailed, setResetFailed] = useState(false)
   const install = useInstallOffer()
+  const accountStore = useAccount()
+  const account = accountStore.account
 
   useEffect(() => {
     void getProfile().then(setProfile)
@@ -79,6 +85,22 @@ export function SettingsScreen() {
 
   const importTitle = linked ? t('Change account') : t('Import games')
   const gamesFooter = linked ? t('Change account reads the latest 20 games of another chess.com or Lichess account.') : t('Reads your latest 20 chess.com or Lichess games and builds a new week of training.')
+
+  // Sign-in (Coach Pro on every device). On desktop the pane is already titled Account.
+  const accountGroup = authEnabled() ? (
+    <SettingsGroup title={desktop ? undefined : t('Account')} footer={account ? undefined : t('Sign in so Pro works on every device.')} testId="account-group">
+      {account ? (
+        <>
+          <SettingsRow title={t('Signed in with %@', PROVIDER_NAMES[account.provider])} detail={account.email ?? account.name} />
+          <SettingsLink title={t('Sign out')} kind="action" color="var(--color-text-secondary)" onClick={() => void accountStore.signOut()} testId="sign-out" />
+        </>
+      ) : (
+        <div className={s.signIn}>
+          <SignInButtons />
+        </div>
+      )}
+    </SettingsGroup>
+  ) : null
 
   const gamesGroup = (
     <SettingsGroup title={t('Your games')} footer={gamesFooter}>
@@ -196,7 +218,7 @@ export function SettingsScreen() {
 
   if (desktop) {
     const sections: { key: DeskSection; title: string; content: ReactNode }[] = [
-      { key: 'account', title: t('Account'), content: <>{gamesGroup}{resetGroup}</> },
+      { key: 'account', title: t('Account'), content: <>{accountGroup}{gamesGroup}{resetGroup}</> },
       { key: 'play', title: t('Play'), content: playGroup },
       { key: 'look', title: t('Look'), content: lookGroup },
       { key: 'feedback', title: t('Feedback'), content: feedbackGroup },
@@ -238,6 +260,7 @@ export function SettingsScreen() {
     <div className={p.page} data-testid="settings">
       <NavHeader title={t('Settings')} back="/you" />
       <div className={s.groups}>
+        {accountGroup}
         {gamesGroup}
         {playGroup}
         {lookGroup}

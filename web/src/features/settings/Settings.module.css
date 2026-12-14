@@ -414,3 +414,8 @@
     gap: 28px;
   }
 }
+
+/* Account: the sign-in buttons inside a group's surface. */
+.signIn {
+  padding: var(--space-m);
+}
