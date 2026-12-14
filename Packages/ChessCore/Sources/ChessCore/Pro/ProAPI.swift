@@ -96,7 +96,7 @@ public final class ProMemoryCache: ProCacheStore, @unchecked Sendable {
 }
 
 public struct ProAPI: Sendable {
-    public static let base = URL(string: "https://chessc.kalandarov.uz/api/pro/")!
+    public static let base = URL(string: "https://chessc.uz/api/pro/")!
 
     public let http: any HTTPClient
     public let cache: any ProCacheStore

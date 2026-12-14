@@ -1,7 +1,7 @@
 import Foundation
 
 // Lichess broadcast, streamer and FIDE answers (through the ChessC worker's cached proxy,
-// https://chessc.kalandarov.uz/api/pro/*) → the few fields Pro games shows. Lenient like the
+// https://chessc.uz/api/pro/*) → the few fields Pro games shows. Lenient like the
 // platform importers: an entry missing what it needs is dropped, never the whole list.
 
 /// One player of a pro game.
