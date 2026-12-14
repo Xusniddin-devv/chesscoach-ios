@@ -16,6 +16,7 @@ struct ProfileView: View {
     @State private var scroll = ScrollPosition(edge: .top)
     @State private var fixSession: PuzzleSessionSetup?
     @State private var paywall = false
+    @State private var ratingPoints: [RatingPoint] = []
 
     /// Puzzles in a "Fix it" session.
     static let fixCount = 5
@@ -28,6 +29,8 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PieceHero(model: model, goal: goal(model))
+                    sectionTitle("Your rating")
+                    RatingChartView(points: ratingPoints)
                     lastGames(model)
                     if let accuracy = model.recentAccuracy {
                         howYouMove(model, accuracy: accuracy)
@@ -78,6 +81,10 @@ struct ProfileView: View {
         }
         .fullScreenCover(item: $fixSession) { PuzzleSessionView(setup: $0) }
         .paywall(isPresented: $paywall, feature: .unlimitedPuzzles)
+        .task(id: "\(GameRecord.fingerprint(records))|\(profiles.first?.platformRating ?? 0)") {
+            let platform = profiles.first?.platformRating
+            ratingPoints = ProfileRatingHistory.points(model: ProfileModel(records: records, platformRating: platform), platformRating: platform)
+        }
         #if DEBUG
         .task { if ["settings", "paywall", "licenses", "pro"].contains(UserDefaults.standard.string(forKey: "debugOpen")) { path = [.settings] } }
         .task {
