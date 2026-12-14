@@ -3,7 +3,7 @@
 // they play (named by the opening book), where they leave the book, and the weak spots: the
 // position where their first big mistake of the opening / middlegame happened (stored review
 // verdicts: mistake, miss or blunder, i.e. a drop of 10+ points of win chance), or, for lost
-// games nobody has reviewed yet, the move where they left the book.
+// games nobody has reviewed yet, the move where they left the book (when that keeps happening).
 import type { Verdict } from '../analysis/Classifier'
 import type { MoveClass } from '../analysis/MoveClass'
 import type { Opening } from '../analysis/OpeningBook'
@@ -12,8 +12,13 @@ import { Rules, START_FEN, type Color } from '../rules/Rules'
 
 /** Plies the move tree keeps (ten moves each side). */
 export const TREE_PLIES = 20
-/** Weak spots are looked for in the first twenty moves. */
+/** A big mistake counts as "the first" within the first twenty moves (Review's masters card). */
 export const WEAK_MAX_PLY = 40
+/**
+ * The repertoire's lines to fix stop at move 12: past that a position is a one-off of one game,
+ * not part of a line the player keeps playing (and a drill from move 1 would be too long).
+ */
+export const SPOT_MAX_PLY = 24
 /** "Big" mistakes, the existing classification (win chance down by 10 points or more). */
 export const BIG_MISTAKES: readonly MoveClass[] = ['mistake', 'miss', 'blunder']
 /** An opening needs this many games before an insight names it. */
@@ -229,9 +234,9 @@ export function buildRepertoire(games: readonly GameSnapshot[], color: Color, bo
     let verdict: Verdict | undefined
     if (reviewed(s) || verdictsOf(s).length > 0) {
       verdict = firstBigMistake(s)
-      if (verdict && verdict.ply - 1 < s.moves.length) at = verdict.ply - 1
+      if (verdict && verdict.ply - 1 < s.moves.length && verdict.ply <= SPOT_MAX_PLY) at = verdict.ply - 1
     }
-    if (!reviewed(s) && at === undefined && outcome === 'loss' && leftByPlayer && inBook < WEAK_MAX_PLY) {
+    if (!reviewed(s) && at === undefined && outcome === 'loss' && leftByPlayer && inBook < SPOT_MAX_PLY) {
       at = inBook
       kind = 'book'
     }
@@ -284,6 +289,8 @@ export function buildRepertoire(games: readonly GameSnapshot[], color: Color, bo
   sortTree(root)
 
   const weakSpots = [...spots.values()]
+    // One lost game that left the book is noise (the book names positions, not every sound move).
+    .filter(({ spot }) => spot.kind === 'mistake' || spot.games >= 2)
     .map(({ spot, played, drops }) => {
       const top = [...played.values()].sort((a, b) => b.n - a.n)[0]
       spot.played = { uci: top.uci, san: top.san }
@@ -291,7 +298,7 @@ export function buildRepertoire(games: readonly GameSnapshot[], color: Color, bo
       if (spot.fix && spot.fix.uci === spot.played.uci) spot.fix = undefined
       return spot
     })
-    .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'mistake' ? -1 : 1) || b.games - a.games || b.losses - a.losses || (b.drop ?? 0) - (a.drop ?? 0) || a.path.length - b.path.length)
+    .sort((a, b) => b.games - a.games || b.losses - a.losses || (a.kind === b.kind ? 0 : a.kind === 'mistake' ? -1 : 1) || (b.drop ?? 0) - (a.drop ?? 0) || a.path.length - b.path.length)
 
   const openings = [...families.values()].sort((a, b) => b.games - a.games || scoreOf(b) - scoreOf(a) || a.name.localeCompare(b.name))
   return { color, tally, root, openings, weakSpots, bookExit: median(exits) }

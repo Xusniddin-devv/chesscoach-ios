@@ -141,8 +141,17 @@ describe('repertoire tree', () => {
     expect(second).toMatchObject({ kind: 'book', games: 2, losses: 2, moveNumber: 2, played: { uci: 'h2h3', san: 'h3' } })
     expect(second.fix).toBeUndefined()
     expect(r.weakSpots).toHaveLength(2)
+    // One such loss alone is no pattern.
+    expect(buildRepertoire([GAMES[4]], 'w', OpeningBook).weakSpots).toEqual([])
     // Black: only an inaccuracy (not big) in a reviewed game, and unreviewed losses never left the book first.
     expect(buildRepertoire(GAMES, 'b', OpeningBook).weakSpots).toEqual([])
+  })
+
+  test('a big mistake after move 12 is no line to fix', () => {
+    const long = 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O a4 a6 Re1 Ba7 h3 h6 Nbd2 Re8 Nf1 Be6 Bxe6 Rxe6 Ng3 d5'
+    const g = game('w8', 'w', long, '0-1', { review: [{ ply: 25, cls: 'blunder', best: 'd1b3' }] })
+    expect(firstBigMistake(g)?.ply).toBe(25)
+    expect(buildRepertoire([g], 'w', OpeningBook).weakSpots).toEqual([])
   })
 
   test('first big mistake ignores the opponent, small mistakes and moves after move 20', () => {
