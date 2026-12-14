@@ -88,7 +88,7 @@ function LessonPlayerView({ lesson }: { lesson: Lesson }) {
       lines.push(t('%@ Try it again.', marked(status.reason)))
       break
     case 'autoTurn':
-      lines.push(white ? t('Black answers…') : t('White answers…'))
+      if (!model.held) lines.push(white ? t('Black answers…') : t('White answers…'))
       break
     case 'opponentTurn':
       lines.push(t('My move. Let me think.'))
