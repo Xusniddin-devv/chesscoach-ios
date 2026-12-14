@@ -16,7 +16,7 @@ export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url)
     if (pathname.startsWith('/api/')) {
-      if (pathname === '/api/session') return handleSession(request, env)
+      if (pathname === '/api/session') return handleSession(request, env, { waitUntil: (p) => ctx.waitUntil(p) })
       if (pathname.startsWith('/api/pro/')) return handlePro(request, ctx)
       if (pathname === '/api/email' || pathname.startsWith('/api/email/')) return handleEmail(request, env)
       return new Response(JSON.stringify({ error: 'not_found' }), {

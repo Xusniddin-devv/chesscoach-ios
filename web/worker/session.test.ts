@@ -1,6 +1,7 @@
 // The sign-in endpoint against a locally made RSA key standing in for Google's and Apple's.
 import { beforeEach, describe, expect, test } from 'vitest'
 import { accountUserId, base64urlEncode, clearKeyCache, handleSession, verifyIdToken } from './session.js'
+import { fakeD1, type FakeD1 } from './testing/fakeD1'
 import { SESSION_TTL_S, verifySessionToken } from './token.js'
 
 const NOW = Date.UTC(2026, 11, 14, 12, 0, 0)
@@ -120,6 +121,31 @@ describe('accountUserId', () => {
     expect(await accountUserId('s', 'google', '1')).toBe(a)
     expect(await accountUserId('s', 'apple', '1')).not.toBe(a)
     expect(await accountUserId('s2', 'google', '1')).not.toBe(a)
+  })
+})
+
+describe('account record', () => {
+  const post = (body: unknown) =>
+    new Request('https://chessc.uz/api/session', { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } })
+  const accounts = (d1: FakeD1) => d1.sqlite.prepare('SELECT * FROM account').all() as Record<string, unknown>[]
+
+  test('each sign-in records the account id, provider and checked email; later ones only move lastSeenAt', async () => {
+    const d1 = fakeD1()
+    const withDb = { ...env, DB: d1 }
+    await handleSession(post({ provider: 'google', idToken: await sign(google({ email_verified: true })) }), withDb, opts())
+    await handleSession(post({ provider: 'google', idToken: await sign(google({ email_verified: true })) }), withDb, { fetch: fakeFetch, now: NOW + 1000 })
+    const userId = await accountUserId('test-secret', 'google', '1234567890')
+    expect(accounts(d1)).toEqual([{ userId, provider: 'google', email: 'player@example.com', firstSeenAt: NOW, lastSeenAt: NOW + 1000 }])
+  })
+  test("an unchecked address isn't stored", async () => {
+    const d1 = fakeD1()
+    await handleSession(post({ provider: 'apple', idToken: await sign(apple({ email_verified: 'false' })) }), { ...env, DB: d1 }, opts())
+    expect(accounts(d1)[0].email).toBeNull()
+  })
+  test('a failing database never blocks sign-in', async () => {
+    const broken = { prepare: () => { throw new Error('down') } }
+    const res = await handleSession(post({ provider: 'google', idToken: await sign(google({ email_verified: true })) }), { ...env, DB: broken }, opts())
+    expect(res.status).toBe(200)
   })
 })
 

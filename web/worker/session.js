@@ -6,7 +6,7 @@
 import { signSessionToken } from './token.js'
 
 /** @typedef {'google' | 'apple'} Provider */
-/** @typedef {{ GOOGLE_CLIENT_ID?: string, APPLE_SERVICES_ID?: string, AUTH_SECRET?: string }} AuthEnv */
+/** @typedef {{ GOOGLE_CLIENT_ID?: string, APPLE_SERVICES_ID?: string, AUTH_SECRET?: string, DB?: any }} AuthEnv */
 
 export const PROVIDERS = {
   google: {
@@ -169,8 +169,28 @@ function json(body, status) {
 }
 
 /**
+ * Remembers who signed in (account id, provider, checked email, first and last sign-in) so
+ * support can look an account up by email. Never blocks or fails a sign-in.
+ * @param {any} db @param {string} userId @param {string} provider @param {string | undefined} email @param {number} now
+ */
+export async function recordAccount(db, userId, provider, email, now) {
+  if (!db) return
+  try {
+    await db
+      .prepare(
+        `INSERT INTO account (userId, provider, email, firstSeenAt, lastSeenAt) VALUES (?1, ?2, ?3, ?4, ?4)
+         ON CONFLICT(userId) DO UPDATE SET email = COALESCE(?3, account.email), lastSeenAt = ?4`,
+      )
+      .bind(userId, provider, email ?? null, now)
+      .run()
+  } catch (e) {
+    console.warn('[session] account not recorded', e)
+  }
+}
+
+/**
  * The /api/session route.
- * @param {Request} request @param {AuthEnv} env @param {{ fetch?: typeof fetch, now?: number }} [opts]
+ * @param {Request} request @param {AuthEnv} env @param {{ fetch?: typeof fetch, now?: number, waitUntil?: (p: Promise<unknown>) => void }} [opts]
  */
 export async function handleSession(request, env, opts = {}) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -200,6 +220,9 @@ export async function handleSession(request, env, opts = {}) {
     const session = await signSessionToken(secret, { uid: userId, email: verified ? result.email : undefined }, opts)
     result.token = session.token
     result.tokenExp = session.exp
+    const saved = recordAccount(env.DB, userId, provider, verified ? result.email : undefined, opts.now ?? Date.now())
+    if (opts.waitUntil) opts.waitUntil(saved)
+    else await saved
     return json(result, 200)
   } catch (e) {
     if (e instanceof AuthError) return json({ error: e.code }, e.status)
