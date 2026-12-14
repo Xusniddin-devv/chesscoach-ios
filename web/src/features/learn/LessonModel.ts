@@ -62,6 +62,9 @@ export class LessonModel extends Observable {
     return []
   }
 
+  /** A correct move is on the board and its reply waits for Continue. */
+  held = false
+
   start(): void {
     this.hold ??= backgroundAnalysis.hold()
     this.advance()
@@ -73,7 +76,12 @@ export class LessonModel extends Observable {
     this.hold = undefined
   }
 
-  move = (uci: string): boolean => {
+  /**
+   * Plays the user's move. With `hold`, a scripted reply waits for `resume()`: in a line lesson the
+   * "Correct" band and the move's note stay on the board until the user taps Continue, so they
+   * see why the move was right before the line goes on.
+   */
+  move = (uci: string, options: { hold?: boolean } = {}): boolean => {
     const before = this.player.fen
     const outcome = this.player.submit(uci)
     if (outcome === 'illegal') return false
@@ -86,8 +94,16 @@ export class LessonModel extends Observable {
     this.engineHint = undefined
     this.tracker = this.tracker.apply(uci, before)
     this.changed()
-    this.advance()
+    if (options.hold && this.player.status.kind !== 'completed') this.held = true
+    else this.advance()
     return true
+  }
+
+  /** Lets a held line go on (the reply plays). */
+  resume(): void {
+    if (!this.held) return
+    this.held = false
+    this.advance()
   }
 
   hint(): void {
@@ -101,6 +117,7 @@ export class LessonModel extends Observable {
 
   restart(): void {
     this.generation += 1
+    this.held = false
     this.player.restart()
     this.tracker = PieceTracker.fromFen(this.lesson.startFen)
     this.wrongMove = false

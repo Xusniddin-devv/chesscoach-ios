@@ -102,6 +102,30 @@ function ReviewView({ model }: { model: ReviewModel }) {
   const [showingMoves, setShowingMoves] = useState(false)
   const [showingMasters, setShowingMasters] = useState(false)
   const snapshot = model.snapshot
+
+  // Keyboard: ← → step through the moves, Home / End jump to the start and the last move.
+  // Ignored while typing or while a sheet is open, and with a modifier held (browser shortcuts).
+  const sheetOpen = showingMoves || showingMasters
+  useEffect(() => {
+    if (sheetOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+      const target = e.target as HTMLElement | null
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
+      const steps: Record<string, () => void> = {
+        ArrowLeft: () => model.step(-1),
+        ArrowRight: () => model.step(1),
+        Home: () => model.select(0),
+        End: () => model.select(model.currentLine.length),
+      }
+      const run = steps[e.key]
+      if (!run) return
+      e.preventDefault()
+      run()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [model, sheetOpen])
   const user = snapshot.userColor
   const other = user === 'w' ? 'b' : 'w'
 

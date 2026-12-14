@@ -55,7 +55,7 @@ function LessonPlayerView({ lesson }: { lesson: Lesson }) {
   const submit = (uci: string): boolean => {
     const q = nextQuestion(player)
     const step = player.userMovesDone
-    const accepted = model.move(uci)
+    const accepted = model.move(uci, { hold: player.isScripted && q !== undefined })
     if (!player.isScripted || player.status.kind === 'completed') return accepted
     if (accepted && q) setFeedback({ kind: 'correct', note: q.note, step })
     else if (!accepted && model.wrongMove && q) setFeedback({ kind: 'wrong', answer: q.correct.san, step })
@@ -130,7 +130,16 @@ function LessonPlayerView({ lesson }: { lesson: Lesson }) {
   } else if (status.kind === 'failed') {
     band = { id: 'failed', kind: 'failure', title: t('Not this time'), primary: t('Try again'), onPrimary: () => model.restart() }
   } else if (feedback?.kind === 'correct') {
-    band = { id: `correct-${feedback.step}`, kind: 'success', title: t('Correct'), primary: t('Continue'), onPrimary: () => setFeedback(undefined) }
+    band = {
+      id: `correct-${feedback.step}`,
+      kind: 'success',
+      title: t('Correct'),
+      primary: t('Continue'),
+      onPrimary: () => {
+        setFeedback(undefined)
+        model.resume()
+      },
+    }
   } else if (feedback?.kind === 'wrong') {
     band = { id: `wrong-${feedback.step}`, kind: 'failure', title: t('Not this one'), detail: t('[%@] is the move here.', feedback.answer), primary: t('Try again'), onPrimary: () => setFeedback(undefined) }
   }
