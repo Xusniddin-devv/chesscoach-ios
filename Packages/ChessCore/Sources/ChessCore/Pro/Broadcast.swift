@@ -97,7 +97,8 @@ public struct ProRound: Codable, Sendable, Hashable {
 }
 
 /// A broadcast with one of its rounds (the current one in lists).
-public struct BroadcastEntry: Codable, Sendable, Hashable {
+public struct BroadcastEntry: Codable, Sendable, Hashable, Identifiable {
+    public var id: String { round.id }
     public var tour: ProTour
     public var round: ProRound
     public var group: String?

@@ -310,6 +310,19 @@ extension ProAPI {
         }
     }
 
+    /// Today's game from the events kept on this device (instant, offline).
+    public func keptDaily(on date: Date, calendar: Calendar = .current) -> ProAnswer<DailyGuess>? {
+        let day = DailyGuessPicker.dayNumber(date, calendar: calendar)
+        for tourId in DailyGuessPicker.tourOrder(day: day) {
+            if let games = keptTourPgn(tourId), let pick = DailyGuessPicker.pick(games.data, day: day) {
+                let guess = DailyGuess(game: pick.game, tourId: tourId, side: pick.side,
+                                       fen: ProPGN.fen(after: DailyGuessPicker.cardPlies, pgn: pick.game.pgn))
+                return ProAnswer(data: guess, fetched: games.fetched, stale: false)
+            }
+        }
+        return nil
+    }
+
     /// Today's game; tries the next event when one can't be read.
     public func daily(on date: Date, calendar: Calendar = .current) async -> DailyGuess? {
         let day = DailyGuessPicker.dayNumber(date, calendar: calendar)
