@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, test } from 'vitest'
-import { cacheKey, handlePro, proRoute, USER_AGENT } from './pro.js'
+import { cacheKey, explorerFen, handlePro, proRoute, USER_AGENT } from './pro.js'
 
 const fixture = (name: string) => readFileSync(join(__dirname, '../src/pro/__fixtures__', name), 'utf8')
 
@@ -118,5 +118,59 @@ describe('handlePro', () => {
     const post = await handlePro(new Request('https://chessc.test/api/pro/top', { method: 'POST' }), undefined, { fetch: fakeFetch, cache })
     expect(post.status).toBe(405)
     expect(calls).toHaveLength(0)
+  })
+})
+
+describe('masters explorer', () => {
+  const ITALIAN = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'
+  const route = (path: string) => proRoute(new URL(`https://chessc.test${path}`))
+
+  test('a position of the opening goes to explorer.lichess.org, kept a week', () => {
+    const r = route(`/api/pro/masters?fen=${encodeURIComponent(ITALIAN)}`)!
+    expect(r.origin).toBe('https://explorer.lichess.org')
+    expect(r.upstream).toBe(`/masters?fen=${encodeURIComponent(ITALIAN)}&moves=10&topGames=4`)
+    expect(r.ttl('{}')).toBe(7 * 24 * 3600)
+    expect(r.timeout).toBe(4000)
+    const game = route('/api/pro/masters/pgn/9fWPVa8k')!
+    expect(game.upstream).toBe('/masters/pgn/9fWPVa8k')
+    expect(game.accept).toBe('application/x-chess-pgn')
+  })
+
+  test('only well-formed FENs within the first 30 moves', () => {
+    expect(explorerFen(`  ${ITALIAN.replace(/ /g, '   ')} `)).toBe(ITALIAN)
+    expect(explorerFen(null)).toBeUndefined()
+    expect(explorerFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 31')).toBeUndefined()
+    expect(explorerFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP w KQkq - 0 1')).toBeUndefined()
+    expect(explorerFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNX w KQkq - 0 1')).toBeUndefined()
+    expect(explorerFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR x KQkq - 0 1')).toBeUndefined()
+    expect(explorerFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq e4 0 1')).toBeUndefined()
+    expect(route('/api/pro/masters?fen=x')).toBeUndefined()
+    expect(route('/api/pro/masters/pgn/../../x')).toBeUndefined()
+    expect(route('/api/pro/masters/pgn/short')).toBeUndefined()
+  })
+
+  test('fetches the explorer once, then answers from the cache', async () => {
+    const cache = new FakeCache()
+    reply = () => new Response(fixture('masters-italian.json'), { status: 200 })
+    const path = `/api/pro/masters?fen=${encodeURIComponent(ITALIAN)}`
+    const first = await get(path, cache)
+    expect(first.status).toBe(200)
+    expect(calls[0].url.startsWith('https://explorer.lichess.org/masters?fen=')).toBe(true)
+    expect(first.headers.get('cache-control')).toBe('public, max-age=604800')
+    expect((await first.json()).moves[0].san).toBe('Bc5')
+    const second = await get(path, cache)
+    expect(second.headers.get('x-pro-cache')).toBe('hit')
+    expect(calls).toHaveLength(1)
+  })
+
+  test('a slow or rate-limited explorer is an error the card hides on', async () => {
+    reply = () => {
+      throw new DOMException('timeout', 'TimeoutError')
+    }
+    const path = `/api/pro/masters?fen=${encodeURIComponent(ITALIAN)}`
+    expect((await get(path, new FakeCache())).status).toBe(502)
+    reply = () => new Response('', { status: 429 })
+    expect((await get(path, new FakeCache())).status).toBe(503)
+    expect(calls.every((c) => c.init?.signal instanceof AbortSignal)).toBe(true)
   })
 })

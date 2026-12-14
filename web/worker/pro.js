@@ -13,8 +13,16 @@
 //   /api/pro/round/{id}.pgn     one round's games as PGN
 //   /api/pro/streamers          Lichess streamers live now
 //   /api/pro/fide?q=            FIDE player search
+//   /api/pro/masters?fen=       Lichess masters opening explorer for one position (first 30 moves)
+//   /api/pro/masters/pgn/{id}   one master game's PGN
+//
+// The masters explorer (explorer.lichess.org) is open to anonymous requests again since
+// 2026-11-19 (it needed an OAuth token from March to November 2026); Lichess asks for one
+// request at a time and about 20 a minute, so its answers are kept for days and a slow answer
+// gives up after a few seconds (Review hides the card).
 
 export const UPSTREAM = 'https://lichess.org'
+export const EXPLORER = 'https://explorer.lichess.org'
 /** Identifies the app to Lichess; no personal data. */
 export const USER_AGENT = 'ChessC/1.0 (+https://chessc.kalandarov.uz)'
 /** The last good copy of every answer, for when Lichess fails. */
@@ -22,6 +30,8 @@ export const STALE_S = 7 * 24 * 3600
 /** JSON answers are small; a whole event's PGN can take a while to stream. */
 const TIMEOUT_MS = 8000
 const PGN_TIMEOUT_MS = 25000
+/** The explorer is asked while Review is open: a short wait, then the card stays hidden. */
+const EXPLORER_TIMEOUT_MS = 4000
 const CACHE_ORIGIN = 'https://pro-cache.chessc.invalid'
 
 const ID = /^[A-Za-z0-9]{8}$/
@@ -30,6 +40,32 @@ const PGN_TYPE = 'application/x-chess-pgn'
 
 const MIN = 60
 const HOUR = 3600
+const DAY = 24 * HOUR
+
+/** Positions within the first 30 moves only (the explorer is about openings). */
+const MAX_EXPLORER_MOVE = 30
+
+/**
+ * The FEN of a `masters?fen=` request, normalised (single spaces), or undefined when it isn't a
+ * well-formed FEN of the opening.
+ * @param {string | null} raw
+ */
+export function explorerFen(raw) {
+  if (!raw) return undefined
+  const fen = raw.trim().replace(/\s+/g, ' ')
+  if (fen.length > 100) return undefined
+  const parts = fen.split(' ')
+  if (parts.length !== 6) return undefined
+  const [placement, side, castling, ep, half, full] = parts
+  const rows = placement.split('/')
+  if (rows.length !== 8 || !rows.every((r) => /^[pnbrqkPNBRQK1-8]{1,8}$/.test(r))) return undefined
+  if (side !== 'w' && side !== 'b') return undefined
+  if (!/^(-|K?Q?k?q?)$/.test(castling) || castling === '') return undefined
+  if (ep !== '-' && !/^[a-h][36]$/.test(ep)) return undefined
+  if (!/^\d{1,3}$/.test(half) || !/^\d{1,3}$/.test(full)) return undefined
+  if (Number(full) < 1 || Number(full) > MAX_EXPLORER_MOVE) return undefined
+  return fen
+}
 
 const livePgn = (/** @type {string} */ body) => body.includes('[Result "*"]')
 
@@ -46,7 +82,7 @@ function roundTtl(body) {
 }
 
 /**
- * @typedef {{ upstream: string, accept: string, ttl: (body: string) => number }} ProRoute
+ * @typedef {{ upstream: string, accept: string, ttl: (body: string) => number, origin?: string, timeout?: number }} ProRoute
  * @param {URL} url
  * @returns {ProRoute | undefined}
  */
@@ -73,6 +109,16 @@ export function proRoute(url) {
     const term = query()
     if (!term) return undefined
     return { upstream: `/api/fide/player?q=${encodeURIComponent(term)}`, accept: JSON_TYPE, ttl: () => 24 * HOUR }
+  }
+  if (path === 'masters') {
+    const fen = explorerFen(q.get('fen'))
+    if (!fen) return undefined
+    return { origin: EXPLORER, upstream: `/masters?fen=${encodeURIComponent(fen)}&moves=10&topGames=4`, accept: JSON_TYPE, ttl: () => 7 * DAY, timeout: EXPLORER_TIMEOUT_MS }
+  }
+  const game = /^masters\/pgn\/([A-Za-z0-9]+)$/.exec(path)
+  if (game) {
+    if (!ID.test(game[1])) return undefined
+    return { origin: EXPLORER, upstream: `/masters/pgn/${game[1]}`, accept: PGN_TYPE, ttl: () => 30 * DAY, timeout: EXPLORER_TIMEOUT_MS }
   }
   const m = /^(tour|round)\/([A-Za-z0-9]+)(\.pgn)?$/.exec(path)
   if (!m || !ID.test(m[2])) return undefined
@@ -132,9 +178,9 @@ export async function handlePro(request, ctx, deps = {}) {
 
   let upstream
   try {
-    upstream = await doFetch(UPSTREAM + route.upstream, {
+    upstream = await doFetch((route.origin ?? UPSTREAM) + route.upstream, {
       headers: { 'user-agent': USER_AGENT, accept: route.accept },
-      signal: AbortSignal.timeout(route.accept === PGN_TYPE ? PGN_TIMEOUT_MS : TIMEOUT_MS),
+      signal: AbortSignal.timeout(route.timeout ?? (route.accept === PGN_TYPE ? PGN_TIMEOUT_MS : TIMEOUT_MS)),
     })
   } catch {
     upstream = undefined
