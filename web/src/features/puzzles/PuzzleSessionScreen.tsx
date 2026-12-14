@@ -1,15 +1,19 @@
 // Port of App/Features/Puzzles/PuzzleSessionView.swift: the puzzle solver on the shared
 // TrainingFrame. X + one progress segment per puzzle + the puzzle rating in mono; the coach says
 // what to find; the verdict slides up as a full-width band.
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import { PuzzleBank } from '../../core/puzzles/PuzzleBank'
 import { PuzzleExplainer } from '../../core/puzzles/PuzzleExplainer'
 import { Rules } from '../../core/rules/Rules'
+import { currentStreak } from '../../data/training'
 import { t } from '../../i18n'
 import { Board } from '../../ui/board/Board'
 import type { CoachPose } from '../../ui/Coach'
-import { useLanguage, useObserved } from '../../ui/observable'
+import { useIsBoardWide, useLanguage, useObserved } from '../../ui/observable'
 import { TrainingFrame, type ProgressSegment, type TrainingBand } from '../../ui/training/TrainingFrame'
+import { InfoCard } from '../shared/InfoCard'
+import { glyphForTheme } from './PuzzlesScreen'
 import { isPuzzleSessionSetup, PuzzleSessionModel, type PuzzleSessionSetup } from './PuzzleSessionModel'
 
 export function PuzzleSessionScreen() {
@@ -62,6 +66,17 @@ function PuzzleSession({ setup }: { setup: PuzzleSessionSetup }) {
   const navigate = useNavigate()
   const model = useMemo(() => new PuzzleSessionModel(setup), [setup])
   useObserved(model)
+  // Wide desktop: the streak for the left column's card, again after each solve.
+  const wide = useIsBoardWide()
+  const [streak, setStreak] = useState<number>()
+  useEffect(() => {
+    if (!wide) return
+    let live = true
+    void currentStreak().then((s) => live && setStreak(s.count))
+    return () => {
+      live = false
+    }
+  }, [wide, model.solvedCount])
   useEffect(() => {
     model.start()
     return () => model.dispose()
@@ -155,6 +170,19 @@ function PuzzleSession({ setup }: { setup: PuzzleSessionSetup }) {
       segments={segments}
       figure={model.isOwnMistake ? undefined : String(puzzle.rating)}
       figureLabel={t('Puzzle rating %lld', puzzle.rating)}
+      info={
+        wide && (
+          <InfoCard
+            art={{ icon: model.theme ? glyphForTheme(model.theme) : 'tab-puzzle', accent: true }}
+            label={setup.title}
+            title={model.isOwnMistake ? t('From your games') : model.theme ? PuzzleBank.title(model.theme) : t('Mixed')}
+            rating={model.isOwnMistake ? undefined : t('Rated %@', String(puzzle.rating))}
+            meta={streak === undefined ? undefined : streak > 0 ? t('%@ day streak', String(streak)) : t('No streak yet')}
+            progress={setup.puzzles.length > 1 ? { done: model.index, total: setup.puzzles.length } : undefined}
+            testId="puzzle-info"
+          />
+        )
+      }
       pose={pose}
       lines={lines}
       band={band}

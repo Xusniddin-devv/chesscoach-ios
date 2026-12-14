@@ -10,10 +10,11 @@ import { t } from '../../i18n'
 import { Board } from '../../ui/board/Board'
 import { EvalBar, EVAL_BAR_WIDTH } from '../../ui/board/EvalBar'
 import { NavHeader } from '../../ui/NavHeader'
-import { useObserved } from '../../ui/observable'
+import { useIsBoardWide, useObserved } from '../../ui/observable'
 import { playSound, soundForSan } from '../../ui/sound'
 import { GameAction } from '../shared/GameParts'
 import { GameBoardScaffold } from '../shared/GameBoardScaffold'
+import { InfoCard } from '../shared/InfoCard'
 import { FreeplayModel } from './FreeplayModel'
 import { PositionEditor } from './PositionEditor'
 import s from './Freeplay.module.css'
@@ -46,9 +47,19 @@ export function FreeplayScreen() {
   return <FreeplayView model={model} />
 }
 
+/** The engine's score for White: +0.4, -1.2, or #3 for mate in three. */
+function evalLabel(whiteCp: number): string {
+  const abs = Math.abs(whiteCp)
+  const sign = whiteCp < 0 ? '-' : '+'
+  if (abs >= 9000) return `${sign}#${Math.max(1, Math.round((10000 - abs) / 10))}`
+  return `${sign}${(abs / 100).toFixed(1)}`
+}
+
 function FreeplayView({ model }: { model: FreeplayModel }) {
   useObserved(model)
   const pro = useIsPro()
+  const wide = useIsBoardWide()
+  const toMove = model.displayedFen.split(' ')[1] === 'w' ? t('White to move') : t('Black to move')
   const [editing, setEditing] = useState(false)
   const marks = model.marks
 
@@ -64,7 +75,7 @@ function FreeplayView({ model }: { model: FreeplayModel }) {
         header={
           <NavHeader
             title={t('Analysis board')}
-            subtitle={model.subtitle}
+            subtitle={wide ? undefined : model.subtitle}
             trailing={
               <button
                 type="button"
@@ -87,6 +98,15 @@ function FreeplayView({ model }: { model: FreeplayModel }) {
         onSelectPly={(ply) => model.select(ply ?? model.moves.length)}
         top={model.bar(model.orientation === 'w' ? 'b' : 'w')}
         bottom={model.bar(model.orientation)}
+        info={
+          <InfoCard
+            label={t('Evaluation')}
+            title={model.isOver ? model.statusText : evalLabel(model.whiteCp)}
+            meta={model.isOver ? undefined : toMove}
+            rows={[{ label: t('Opening'), value: model.subtitle }]}
+            testId="analysis-info"
+          />
+        }
         status={model.statusText}
         statusAccessory={model.grader.hasError ? { kind: 'action', title: t('Retry'), run: () => model.grader.retry() } : undefined}
         board={(side) => (

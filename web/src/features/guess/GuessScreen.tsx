@@ -19,6 +19,7 @@ import { NavHeader } from '../../ui/NavHeader'
 import { useObserved } from '../../ui/observable'
 import { GameAction } from '../shared/GameParts'
 import { GameBoardScaffold } from '../shared/GameBoardScaffold'
+import { InfoCard } from '../shared/InfoCard'
 import { GuessModel } from './GuessModel'
 import s from './Guess.module.css'
 
@@ -92,6 +93,17 @@ function GuessView({ model, onDone }: { model: GuessModel; onDone: () => void })
       onSelectPly={() => {}}
       top={model.bar(other)}
       bottom={model.bar(model.orientation)}
+      info={
+        <InfoCard
+          art={{ src: model.opponentAvatar ?? tierAvatar('pawn') }}
+          label={t('Guess the move')}
+          title={model.opponentName}
+          meta={model.snapshot.openingName}
+          progress={{ done, total }}
+          rows={[{ label: t('Your score'), value: `${model.total.points} / ${model.total.max}` }]}
+          testId="guess-info"
+        />
+      }
       status={model.statusText}
       statusAccessory={phase.kind === 'failed' ? { kind: 'action', title: t('Retry'), run: () => model.retry() } : undefined}
       board={(side) => (

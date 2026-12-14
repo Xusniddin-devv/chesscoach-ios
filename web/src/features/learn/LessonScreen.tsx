@@ -4,7 +4,7 @@
 // accepts the move too). The verdict is the same sliding band.
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
-import { LessonLibrary, type Lesson } from '../../core/lessons/Lesson'
+import { ALL_LESSON_TRACKS, LessonLibrary, lessonTrackTitle, type Lesson } from '../../core/lessons/Lesson'
 import { useIsPro } from '../../data/player'
 import { LessonAllowance } from '../../data/training'
 import { t } from '../../i18n'
@@ -13,6 +13,8 @@ import { marked, type CoachPose } from '../../ui/Coach'
 import { useLanguage, useObserved } from '../../ui/observable'
 import { useUpgrade } from '../../ui/ProGate'
 import { AnswerPills, TrainingFrame, type ProgressSegment, type TrainingBand } from '../../ui/training/TrainingFrame'
+import { InfoCard } from '../shared/InfoCard'
+import { lessonGlyph } from './LearnScreen'
 import { LessonModel, nextQuestion } from './LessonModel'
 
 type Feedback = { kind: 'correct'; note: string; step: number } | { kind: 'wrong'; answer: string; step: number }
@@ -136,6 +138,16 @@ function LessonPlayerView({ lesson }: { lesson: Lesson }) {
   return (
     <TrainingFrame
       segments={segments}
+      info={
+        <InfoCard
+          art={{ icon: lessonGlyph(lesson), accent: true }}
+          label={t('Unit %lld · %@', ALL_LESSON_TRACKS.indexOf(lesson.track) + 1, lessonTrackTitle(lesson.track))}
+          title={lesson.title}
+          meta={index >= 0 ? `${t('Lesson')} · ${t('%lld of %lld', index + 1, track.length)}` : undefined}
+          progress={lesson.goal === 'line' ? { done: player.userMovesDone, total: player.userMovesTotal } : undefined}
+          testId="lesson-info"
+        />
+      }
       pose={pose}
       lines={lines}
       band={band}

@@ -6,19 +6,20 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import type { Verdict } from '../../core/analysis/Classifier'
 import { getGame } from '../../data/db'
-import { loadPlayerContext, useIsPro, wordingFor } from '../../data/player'
+import { loadPlayerContext, outcomeOf, useIsPro, wordingFor } from '../../data/player'
 import { getEngine } from '../../engine/StockfishEngine'
 import { getLanguage, t } from '../../i18n'
 import { Board } from '../../ui/board/Board'
 import { EvalBar, EVAL_BAR_WIDTH } from '../../ui/board/EvalBar'
 import { CoachAvatar, CoachText, marked, poseFor } from '../../ui/Coach'
 import { ClassPill, tierAvatar } from '../../ui/components'
-import { oneDecimal } from '../../ui/format'
+import { integer, oneDecimal } from '../../ui/format'
 import { NavHeader } from '../../ui/NavHeader'
-import { useObserved } from '../../ui/observable'
+import { useIsBoardWide, useObserved } from '../../ui/observable'
 import { playSound, soundForSan } from '../../ui/sound'
 import { GameAction, type StatusAccessory } from '../shared/GameParts'
 import { GameBoardScaffold } from '../shared/GameBoardScaffold'
+import { InfoCard, type InfoRow } from '../shared/InfoCard'
 import { ReviewModel } from './ReviewModel'
 import { ReviewMoveList } from './ReviewMoveList'
 import s from './Review.module.css'
@@ -85,6 +86,17 @@ function ReviewView({ model }: { model: ReviewModel }) {
       ? t('You %@ · %@ %@', oneDecimal(mine), model.botName, oneDecimal(theirs))
       : (model.openingName ?? snapshot.date.toLocaleDateString(getLanguage(), { dateStyle: 'medium' }))
 
+  // Wide desktop: the left column's card carries the result, accuracy and opening.
+  const wide = useIsBoardWide()
+  const outcome = outcomeOf(snapshot)
+  const date = snapshot.date.toLocaleDateString(getLanguage(), { dateStyle: 'medium' })
+  const resultWord = outcome === 'win' ? t('Won') : outcome === 'loss' ? t('Lost') : outcome === 'draw' ? t('Drawn') : t('Unfinished')
+  const infoRows: InfoRow[] = model.openingName ? [{ label: t('Opening'), value: model.openingName }] : []
+  const accuracyRows: InfoRow[] = []
+  if (mine !== undefined) accuracyRows.push({ label: t('You'), value: oneDecimal(mine) })
+  if (theirs !== undefined) accuracyRows.push({ label: model.botName, value: oneDecimal(theirs) })
+  const opponent = model.opponentBar
+
   let accessory: StatusAccessory | undefined
   if (model.analysisProgress !== undefined) accessory = { kind: 'progress', fraction: model.analysisProgress }
   else if (model.analysisFailed) accessory = { kind: 'action', title: t('Retry'), run: () => void model.start() }
@@ -98,7 +110,19 @@ function ReviewView({ model }: { model: ReviewModel }) {
   return (
     <>
       <GameBoardScaffold
-        header={<NavHeader title={t('vs %@', model.botName)} subtitle={subtitle} />}
+        header={<NavHeader title={wide ? t('Review') : t('vs %@', model.botName)} subtitle={wide ? undefined : subtitle} />}
+        info={
+          <InfoCard
+            art={{ src: opponent.avatar ?? tierAvatar('pawn') }}
+            title={model.botName}
+            rating={opponent.elo !== undefined ? integer(opponent.elo) : undefined}
+            blurb={model.bot?.blurb}
+            meta={`${resultWord} · ${date}`}
+            rows={infoRows}
+            group={{ title: t('Accuracy'), rows: accuracyRows }}
+            testId="game-info"
+          />
+        }
         moves={strip}
         startFen={snapshot.startFen}
         currentPly={model.selectedPly > 0 ? model.selectedPly : undefined}

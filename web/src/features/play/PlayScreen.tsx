@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { Bot } from '../../core/play/Bots'
-import { tierAvatar } from '../../ui/components'
+import { botAvatar, tierAvatar } from '../../ui/components'
+import { integer } from '../../ui/format'
 import { getEngine } from '../../engine/StockfishEngine'
 import { loadPlayerContext, wordingFor, type PlayerContext } from '../../data/player'
 import { t } from '../../i18n'
@@ -19,6 +20,7 @@ import { Sheet } from '../../ui/Sheet'
 import { playSound, soundForSan } from '../../ui/sound'
 import { GameAction } from '../shared/GameParts'
 import { GameBoardScaffold } from '../shared/GameBoardScaffold'
+import { InfoCard } from '../shared/InfoCard'
 import { CoachCard } from './CoachCard'
 import { GameOverSheet } from './GameOverSheet'
 import { PlayModel } from './PlayModel'
@@ -170,6 +172,16 @@ function PlayView({ model, player, onRematch }: { model: PlayModel; player: Play
         onSelectPly={(ply) => model.select(ply)}
         top={model.opponentBar}
         bottom={model.userBar}
+        info={
+          <InfoCard
+            art={{ src: botAvatar(session.bot) }}
+            title={session.bot.name}
+            rating={integer(session.bot.elo)}
+            blurb={session.bot.blurb}
+            meta={`${session.mode === 'training' ? t('Training') : t('Silent')} · ${session.userColor === 'w' ? t('White') : t('Black')}`}
+            testId="bot-info"
+          />
+        }
         status={engineStopped ? t('The engine stopped.') : model.statusText}
         statusAccessory={accessory}
         board={(side) => (

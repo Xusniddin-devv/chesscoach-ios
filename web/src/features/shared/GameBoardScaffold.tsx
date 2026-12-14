@@ -13,8 +13,6 @@
 // (coach card, explanation) on the left, the board in the middle, moves, status and the action
 // bar on the right.
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { AvatarImage, tierAvatar } from '../../ui/components'
-import { integer } from '../../ui/format'
 import { useIsBoardWide, useIsDesktop } from '../../ui/observable'
 import { boardStackGeometry } from './BoardStackGeometry'
 import { GameActionBar, MoveStrip, PlayerBar, StatusLine, type MoveStripItem, type PlayerBarModel, type StatusAccessory } from './GameParts'
@@ -39,7 +37,7 @@ export interface GameBoardScaffoldProps {
   cardPlacement?: CardPlacement
   /** A navigation header (back button, title) above the stack. */
   header?: ReactNode
-  /** Desktop's left column: what to show under the header (default: both players). */
+  /** Wide desktop's left column under the header: what this board is about (InfoCard). */
   info?: ReactNode
 }
 
@@ -173,7 +171,7 @@ function WideScaffold(p: GameBoardScaffoldProps) {
     <div className={s.wide}>
       <aside className={s.info}>
         {p.header}
-        {p.info ?? <Players top={p.top} bottom={p.bottom} />}
+        {p.info}
         {p.card != null && <div className={s.infoCard}>{p.card}</div>}
       </aside>
       <div ref={colRef} className={s.boardColumn}>
@@ -198,23 +196,6 @@ function WideScaffold(p: GameBoardScaffoldProps) {
           </div>
         )}
       </aside>
-    </div>
-  )
-}
-
-/** The left column's game card: both players, the opponent first. */
-function Players({ top, bottom }: { top: PlayerBarModel; bottom: PlayerBarModel }) {
-  return (
-    <div className={s.players} data-testid="players-card">
-      {[top, bottom].map((m, i) => (
-        <div key={i} className={s.player}>
-          <AvatarImage src={m.avatar ?? tierAvatar('pawn')} size={i === 0 ? 64 : 44} />
-          <span className={s.playerText}>
-            <span className={i === 0 ? s.playerNameBig : s.playerName}>{m.name}</span>
-            {m.elo !== undefined && <span className={s.playerElo}>{integer(m.elo)}</span>}
-          </span>
-        </div>
-      ))}
     </div>
   )
 }

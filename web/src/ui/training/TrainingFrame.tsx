@@ -45,6 +45,8 @@ export interface TrainingFrameProps {
   onBottom: () => void
   board: (side: number) => ReactNode
   answers?: ReactNode
+  /** Wide desktop's left column, above the coach: what this is (puzzle theme, lesson). */
+  info?: ReactNode
 }
 
 function useSize<T extends HTMLElement>(): [RefObject<T | null>, { width: number; height: number }] {
@@ -86,6 +88,7 @@ function WideFrame(p: TrainingFrameProps) {
         <button type="button" className={s.close} onClick={p.onClose} aria-label={t('Close')} data-testid="frame-close">
           <Icon name="close" size={20} />
         </button>
+        {p.info}
         <Narration pose={p.pose} lines={p.lines} tall />
       </aside>
       <div ref={colRef} className={s.boardColumn}>
