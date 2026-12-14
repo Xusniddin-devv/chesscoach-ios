@@ -8,7 +8,24 @@ import ChessCore
 /// (back to the game inside a branch) · Guess the move · best move · ‹ › · flip. Moves played on the board
 /// try a line (a branch), graded live.
 struct ReviewView: View {
-    let record: GameRecord
+    /// A saved game of the user's, or a pro broadcast game (kept in the Pro cache only).
+    enum Subject {
+        case record(GameRecord)
+        case pro(ProGame)
+    }
+
+    let subject: Subject
+    /// Guess the GM's move: Guess opens as soon as the game is analysed.
+    var guessFirst = false
+
+    init(record: GameRecord) {
+        subject = .record(record)
+    }
+
+    init(pro game: ProGame, guessFirst: Bool = false) {
+        subject = .pro(game)
+        self.guessFirst = guessFirst
+    }
 
     @Environment(EngineHub.self) private var hub
     @Environment(Entitlements.self) private var entitlements
@@ -16,6 +33,7 @@ struct ReviewView: View {
     @State private var showingMoves = false
     @State private var guessing = false
     @State private var paywall: ProFeature?
+    @State private var guessedFirst = false
 
     /// Full review is Pro: the move classes on the board and in the strip, the coach's
     /// comments, the best move and tried lines. The analysis itself always runs and is saved.
@@ -32,8 +50,17 @@ struct ReviewView: View {
         .toolbar(.hidden, for: .tabBar)
         .tint(DS.Color.text)
         .task {
-            if model == nil { model = hub.makeReview(record: record, wording: hub.wording) }
+            if model == nil {
+                switch subject {
+                case .record(let record): model = hub.makeReview(record: record, wording: hub.wording)
+                case .pro(let game): model = hub.makeReview(pro: game, wording: hub.wording)
+                }
+            }
             await model?.start()
+            if guessFirst, !guessedFirst, let model, model.analysis != nil {
+                guessedFirst = true
+                requestGuess(model)
+            }
             #if DEBUG
             if let model { await DebugReview.apply(to: model) }
             if UserDefaults.standard.string(forKey: "debugReviewList") != nil { showingMoves = true }
@@ -46,6 +73,9 @@ struct ReviewView: View {
 
     private var title: String {
         guard let model else { return String(localized: "Review", comment: "Screen title: game review") }
+        if let pro = model.pro {
+            return String(localized: "\(pro.white.shortName) vs \(pro.black.shortName)", comment: "Two players: White's surname vs Black's")
+        }
         return String(localized: "vs \(model.botName)", comment: "Review title: the opponent's name")
     }
 
@@ -54,8 +84,15 @@ struct ReviewView: View {
     private var subtitle: String {
         guard let model, model.isReadable else { return "" }
         let user = model.snapshot.userColor
+        let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
+        if let pro = model.pro {
+            if let white = model.accuracy(for: .white), let black = model.accuracy(for: .black) {
+                return String(localized: "\(pro.white.shortName) \(white.formatted(format)) · \(pro.black.shortName) \(black.formatted(format))",
+                              comment: "Accuracy of both players of a pro game")
+            }
+            return [pro.event, pro.round].compactMap { $0 }.joined(separator: " · ")
+        }
         if let mine = model.accuracy(for: user), let theirs = model.accuracy(for: user.opposite) {
-            let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
             return String(localized: "You \(mine.formatted(format)) · \(model.botName) \(theirs.formatted(format))",
                           comment: "Accuracy of both players")
         }
@@ -90,9 +127,7 @@ struct ReviewView: View {
         .animation(.snappy(duration: 0.25), value: model.explanation)
         .navigationDestination(isPresented: $guessing) {
             if let analysis = model.analysis {
-                GuessView(model: GuessModel(
-                    snapshot: model.snapshot, analysis: analysis, opponentName: model.botName,
-                    userAvatar: model.userAvatar, opponentAvatar: model.bot?.avatarAsset, engine: hub.engine)) {
+                GuessView(model: guessModel(model, analysis: analysis)) {
                     guessing = false
                 }
             }
@@ -141,6 +176,27 @@ struct ReviewView: View {
         return nil
     }
 
+    // MARK: Guess
+
+    /// Guess the move is Pro; a free player may guess one pro game a day (Guess the GM's move).
+    private func requestGuess(_ model: ReviewModel) {
+        if full || model.pro.map({ ProService.shared.canGuess(gameId: $0.gameId, isPro: false) }) == true {
+            guessing = true
+        } else {
+            paywall = .guessTheMove
+        }
+    }
+
+    private func guessModel(_ model: ReviewModel, analysis: GameAnalysis) -> GuessModel {
+        let guess = GuessModel(snapshot: model.snapshot, analysis: analysis, opponentName: model.botName,
+                               userAvatar: model.userAvatar, opponentAvatar: model.bot?.avatarAsset, engine: hub.engine,
+                               pro: model.pro)
+        if let pro = model.pro, !full {
+            guess.onStart = { ProService.shared.recordGuess(gameId: pro.gameId) }
+        }
+        return guess
+    }
+
     // MARK: Action bar
 
     private func actionBar(_ model: ReviewModel) -> some View {
@@ -154,7 +210,7 @@ struct ReviewView: View {
                     .disabled(model.snapshot.moves.isEmpty)
             }
             // Guessing scores against the saved analysis: there once the game is analysed.
-            GameAction(title: String(localized: "Guess", comment: "Guess the move mode"), icon: "guess") { if full { guessing = true } else { paywall = .guessTheMove } }
+            GameAction(title: String(localized: "Guess", comment: "Guess the move mode"), icon: "guess") { requestGuess(model) }
                 .disabled(model.analysis == nil || model.snapshot.moves.isEmpty)
                 .accessibilityLabel("Guess the move")
             GameAction(title: String(localized: "Best", comment: "Show the best move"), icon: "hint", isOn: full && model.showsBest && model.canShowBest) {

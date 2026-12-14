@@ -343,4 +343,38 @@ struct ReviewModelTests {
         #expect(!model.isReadable)
         #expect(record.snapshotData == Data("{}".utf8))
     }
+
+    // MARK: Pro games
+
+    @Test func proGameNamesBothPlayersAndKeepsItsAnalysisOutOfTheStore() async throws {
+        let pgn = """
+        [Event "FIDE World Chess Championship 2026"]
+        [Round "13"]
+        [White "Sindarov, Javokhir"]
+        [Black "Gukesh D"]
+        [WhiteElo "2782"]
+        [BlackElo "2710"]
+        [Result "1/2-1/2"]
+        [GameURL "https://lichess.org/broadcast/-/-/qfkdt8mn/AbCdEfGh"]
+
+        1. e4 e5 2. Nf3 Nc6 1/2-1/2
+        """
+        let parsed = try #require(ProPGN.parse(pgn).first)
+        let game = try #require(ProPGN.game(parsed, side: .black, tourId: "qfkdt8mn", roundName: "Game 13"))
+        #expect(game.snapshot.isProGame)
+
+        var saved: [ProGame] = []
+        let engine = FakeEngine(botMoves: [])
+        let model = ReviewModel(pro: game, engine: engine) { saved.append($0) }
+        // Guessing the black side: the "opponent" is White, and every move names its own player.
+        #expect(model.botName == "Sindarov")
+        #expect(model.name(of: .white) == "Sindarov")
+        #expect(model.name(of: .black) == "Gukesh")
+        await model.start()
+        #expect(model.analysis != nil)
+        // Analysis goes to the pro cache through the closure, never into SwiftData.
+        #expect(saved.count == 1)
+        #expect(saved.first?.snapshot.analysis == model.analysis)
+        #expect(saved.first?.info == game.info)
+    }
 }

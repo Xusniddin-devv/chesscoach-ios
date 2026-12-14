@@ -33,12 +33,15 @@ struct GuessView: View {
     private var subtitle: String {
         switch model.phase {
         case .choosing, .finished:
+            if let pro = model.pro {
+                return String(localized: "\(pro.white.shortName) vs \(pro.black.shortName)", comment: "Two players: White's surname vs Black's")
+            }
             return String(localized: "vs \(model.opponentName)", comment: "Review title: the opponent's name")
         default:
             let (done, total) = model.progress
-            let name = model.opponentName
+            let name = model.name(of: model.side)
             // Whole phrases per side and colour, so "You as White" can be worded per language.
-            switch (model.side == model.snapshot.userColor, model.side) {
+            switch (model.guessesOwnMoves, model.side) {
             case (true, .white): return String(localized: "You as White · \(done) / \(total)")
             case (true, .black): return String(localized: "You as Black · \(done) / \(total)")
             case (false, .white): return String(localized: "\(name) as White · \(done) / \(total)")
@@ -86,9 +89,9 @@ struct GuessView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else if let result = model.revealed {
                     GuessRevealCard(result: result,
-                                    playedLabel: model.side == model.snapshot.userColor
+                                    playedLabel: model.guessesOwnMoves
                                         ? String(localized: "You played")
-                                        : String(localized: "\(model.opponentName) played"),
+                                        : String(localized: "\(model.name(of: model.side)) played"),
                                     isLast: model.guessPlies.last == result.ply) {
                         withAnimation(.snappy) { model.next() }
                     }
@@ -148,7 +151,11 @@ private struct GuessIntroCard: View {
             withAnimation(.snappy(duration: 0.2)) { model.side = color; model.orientation = color }
         } label: {
             HStack(spacing: DS.Spacing.s) {
-                AvatarImage(asset: (isUser ? model.userAvatar : model.opponentAvatar) ?? RatingTier.pawn.avatarAsset, size: 36)
+                if let side = model.pro?.side(color) {
+                    PlayerPhoto(url: side.photo.flatMap(URL.init(string:)), size: 36)
+                } else {
+                    AvatarImage(asset: (isUser ? model.userAvatar : model.opponentAvatar) ?? RatingTier.pawn.avatarAsset, size: 36)
+                }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(model.name(of: color))
                         .font(DS.Font.headline)
@@ -285,9 +292,9 @@ struct GuessScoreView: View {
         default: String(localized: "You found the best move \(best) times.")
         }
         let total = model.gameTotal
-        let scored = model.side == model.snapshot.userColor
+        let scored = model.guessesOwnMoves
             ? String(localized: "Your moves in the game would have scored \(total).")
-            : String(localized: "\(model.opponentName)'s moves would have scored \(total).")
+            : String(localized: "\(model.name(of: model.side))'s moves would have scored \(total).")
         return "\(found) \(scored)"
     }
 

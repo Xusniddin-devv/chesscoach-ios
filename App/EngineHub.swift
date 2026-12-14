@@ -50,4 +50,11 @@ final class EngineHub {
         review.userAvatar = playerTier.avatarAsset
         return review
     }
+
+    /// A pro game in Review: its analysis is kept in the Pro cache with it, never in the store.
+    func makeReview(pro game: ProGame, wording: MoveWording = .words) -> ReviewModel {
+        ReviewModel(pro: game, engine: StockfishEngine.shared, analysisAllowed: !isGameLive, wording: wording) { updated in
+            ProService.shared.api.store(updated)
+        }
+    }
 }

@@ -7,6 +7,8 @@ struct PlayerBarModel: Equatable {
     var name: String
     var elo: Int?
     var avatarAsset: String?
+    /// A pro player's photo (shown instead of an avatar).
+    var photo: URL? = nil
     var captured: [String]
     var materialLead: Int
 }
@@ -41,7 +43,9 @@ struct PlayerBar: View {
     }
 
     @ViewBuilder private var avatar: some View {
-        if let asset = model.avatarAsset {
+        if let photo = model.photo {
+            PlayerPhoto(url: photo, size: 32)
+        } else if let asset = model.avatarAsset {
             AvatarImage(asset: asset, size: 32)
         } else {
             PlayerAvatarTile(tier: .pawn, size: 32)

@@ -30,6 +30,10 @@ final class GuessModel {
     let opponentName: String
     let userAvatar: String
     let opponentAvatar: String?
+    /// A pro game: both players are named, neither is "You".
+    let pro: ProInfo?
+    /// Called when guessing starts (the free daily pro guess is counted then).
+    @ObservationIgnored var onStart: (() -> Void)?
 
     private(set) var phase: Phase = .choosing
     /// The side being guessed.
@@ -44,7 +48,8 @@ final class GuessModel {
     private static let log = Logger(subsystem: "uz.xq.chessc", category: "guess")
 
     init(snapshot: GameSnapshot, analysis: GameAnalysis, opponentName: String, userAvatar: String,
-         opponentAvatar: String?, engine: any ChessEngine) {
+         opponentAvatar: String?, engine: any ChessEngine, pro: ProInfo? = nil) {
+        self.pro = pro
         self.snapshot = snapshot
         self.analysis = analysis
         self.opponentName = opponentName
@@ -72,11 +77,18 @@ final class GuessModel {
         return (min(done, plies.count), plies.count)
     }
 
-    func name(of color: Piece.Color) -> String { color == snapshot.userColor ? String(localized: "You") : opponentName }
+    func name(of color: Piece.Color) -> String {
+        if let pro { return pro.side(color).shortName }
+        return color == snapshot.userColor ? String(localized: "You") : opponentName
+    }
+
+    /// Guessing the user's own moves (never in a pro game).
+    var guessesOwnMoves: Bool { pro == nil && side == snapshot.userColor }
 
     // MARK: Flow
 
     func start() {
+        onStart?()
         results = []
         orientation = side
         guard let first = guessPlies.first else { phase = .finished; return }
@@ -215,9 +227,9 @@ final class GuessModel {
         case .choosing: return String(localized: "Pick a side to guess")
         case .guessing:
             let number = (ply + 1) / 2
-            return side == snapshot.userColor
+            return guessesOwnMoves
                 ? String(localized: "Move \(number) · what would you play?")
-                : String(localized: "Move \(number) · what would \(opponentName) play?")
+                : String(localized: "Move \(number) · what would \(name(of: side)) play?")
         case .grading(let san): return String(localized: "Checking \(san)…")
         case .failed: return String(localized: "Couldn't check that move")
         case .revealed(let result): return "\(result.guessSan) · \(result.guessClass.label) \(result.guessClass.glyph)"
@@ -244,6 +256,10 @@ final class GuessModel {
     func bar(for color: Piece.Color) -> PlayerBarModel {
         let tray = BoardMaterial.tray(for: color, fen: displayedFen)
         let isUser = color == snapshot.userColor
+        if let side = pro?.side(color) {
+            return PlayerBarModel(name: side.shortName, elo: side.rating, avatarAsset: nil, photo: side.photo.flatMap(URL.init(string:)),
+                                  captured: tray.captured, materialLead: tray.lead)
+        }
         return PlayerBarModel(name: name(of: color), elo: nil, avatarAsset: isUser ? userAvatar : opponentAvatar,
                               captured: tray.captured, materialLead: tray.lead)
     }
