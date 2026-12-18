@@ -1,18 +1,30 @@
 // Google's own button (drawn by Google Identity Services) and Apple's black "Sign in with Apple"
 // button (Apple's logo and title, per the HIG), each shown only when its id is configured.
-// The account store does the rest; a closed popup is not an error.
+// The account store does the rest; a closed popup is not an error. Every sign-in then syncs the
+// coach's setup with the account (profileSync): sent up from a browser that has one, brought down
+// to one that doesn't.
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 import { useLanguage } from '../ui/observable'
 import { accounts, useAccount } from './account'
+import { profileSync, type AfterSignIn } from './profileSync'
 import { appleEnabled, googleEnabled } from './config'
 import { prepareApple, renderGoogleButton, signInWithApple } from './providers'
 import s from './SignIn.module.css'
 
-export function SignInButtons({ testId, align = 'center' }: { testId?: string; align?: 'center' | 'start' }) {
+export function SignInButtons({ testId, align = 'center', onSignedIn }: { testId?: string; align?: 'center' | 'start'; onSignedIn?: (result: AfterSignIn) => void }) {
   const lang = useLanguage()
   const store = useAccount()
   const googleRef = useRef<HTMLDivElement>(null)
+  const signedIn = useRef(onSignedIn)
+  useEffect(() => {
+    signedIn.current = onSignedIn
+  }, [onSignedIn])
+  const sync = async (ok: boolean) => {
+    if (!ok) return
+    const result = await profileSync.afterSignIn()
+    signedIn.current?.(result)
+  }
   const [googleMissing, setGoogleMissing] = useState(false)
 
   useEffect(() => {
@@ -22,7 +34,7 @@ export function SignInButtons({ testId, align = 'center' }: { testId?: string; a
     renderGoogleButton(el, {
       width: el.clientWidth,
       locale: lang,
-      onCredential: (idToken) => void accounts.signIn('google', idToken),
+      onCredential: (idToken) => void accounts.signIn('google', idToken).then(sync),
     }).catch((e: unknown) => {
       console.warn('[auth] Google sign-in unavailable', e)
       if (alive) setGoogleMissing(true)
@@ -39,7 +51,7 @@ export function SignInButtons({ testId, align = 'center' }: { testId?: string; a
   const apple = async () => {
     try {
       const result = await signInWithApple()
-      if (result.kind === 'token') await accounts.signIn('apple', result.idToken, { name: result.name, email: result.email })
+      if (result.kind === 'token') await sync(await accounts.signIn('apple', result.idToken, { name: result.name, email: result.email }))
     } catch (e) {
       console.warn('[auth] Sign in with Apple failed', e)
       accounts.fail()

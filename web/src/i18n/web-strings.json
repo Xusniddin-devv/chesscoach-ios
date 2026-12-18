@@ -1361,5 +1361,29 @@
     "ru": "Открыть ChessC",
     "es": "Abrir ChessC",
     "hi": "ChessC खोलो"
+  },
+  "Already have an account? Sign in": {
+    "uz": "Hisobing bormi? Kirish",
+    "ru": "Уже есть аккаунт? Войти",
+    "es": "¿Ya tienes cuenta? Inicia sesión",
+    "hi": "पहले से अकाउंट है? साइन इन करो"
+  },
+  "Sign in to bring your coach back.": {
+    "uz": "Murabbiyingni qaytarish uchun kir.",
+    "ru": "Войди, чтобы вернуть своего тренера.",
+    "es": "Inicia sesión para recuperar a tu entrenador.",
+    "hi": "अपना कोच वापस लाने के लिए साइन इन करो।"
+  },
+  "No coach saved for this account yet. Let's set one up.": {
+    "uz": "Bu hisobda hali murabbiy saqlanmagan. Keling, sozlab olamiz.",
+    "ru": "Для этого аккаунта тренер ещё не сохранён. Давай настроим.",
+    "es": "Aún no hay un entrenador guardado en esta cuenta. Vamos a configurarlo.",
+    "hi": "इस अकाउंट में अभी कोई कोच सेव नहीं है। चलो सेट करते हैं।"
+  },
+  "Couldn't load your coach. Try again.": {
+    "uz": "Murabbiyingni yuklab boʻlmadi. Yana urinib koʻr.",
+    "ru": "Не удалось загрузить тренера. Попробуй ещё раз.",
+    "es": "No se pudo cargar tu entrenador. Inténtalo de nuevo.",
+    "hi": "तुम्हारा कोच लोड नहीं हो सका। फिर से कोशिश करो।"
   }
 }

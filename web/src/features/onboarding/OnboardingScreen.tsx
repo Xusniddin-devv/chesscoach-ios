@@ -4,6 +4,7 @@
 // The plan's button saves everything first, then goes on to the paywall (first launch) or Home.
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { profileSync } from '../../auth/profileSync'
 import { PuzzleBank } from '../../core/puzzles/PuzzleBank'
 import { backgroundAnalysis } from '../../data/backgroundAnalysis'
 import { completedLessonIds, getGame, saveGame, savePlan, saveProfile } from '../../data/db'
@@ -12,6 +13,7 @@ import { notifyDataChanged } from '../../data/training'
 import { t } from '../../i18n'
 import { onboardingEndsOnPaywall } from '../../purchases/LaunchRoute'
 import { purchases } from '../../purchases/store'
+import { requestPersistentStorage } from '../../data/persist'
 import { useIsDesktop, useLanguage, useObserved } from '../../ui/observable'
 import { FindStep } from './FindStep'
 import { GoalStep } from './GoalStep'
@@ -74,6 +76,9 @@ export function OnboardingScreen() {
       notifyDataChanged()
       setBusy(false)
     }
+    // Signed in already: the account keeps the setup. Then ask the browser to keep this site's data.
+    void profileSync.push()
+    void requestPersistentStorage()
     const paywall = onboardingEndsOnPaywall({ configured: purchases.hardPaywall, isPro: purchases.isPro, reimport })
     navigate(paywall ? '/paywall?from=onboarding' : '/', { replace: true })
   }

@@ -7,6 +7,8 @@ import { initI18n } from './i18n'
 import { startPurchases } from './purchases/store'
 import { loadAccount } from './auth/account'
 import { weeklyEmail } from './email/weeklyEmail'
+import { profileSync } from './auth/profileSync'
+import { persistOnOpen } from './data/persist'
 import { listenForInstallPrompt } from './app/install'
 import App from './App'
 import { MOVE_PATH, isOldHost } from './app/move'
@@ -38,4 +40,8 @@ void Promise.allSettled([initI18n(), loadPrefs()]).finally(() => {
   )
   // The weekly report (when switched on): this week's numbers, at most once a day, after startup.
   setTimeout(() => void weeklyEmail.postIfDue(), 8000)
+  // A signed-in account keeps the coach's setup (at most once a day), so another browser skips onboarding.
+  setTimeout(() => void profileSync.pushIfDue(), 9000)
+  // Set up here: ask the browser not to clear this site's data under storage pressure.
+  if (readPref('hasOnboarded')) void persistOnOpen()
 })

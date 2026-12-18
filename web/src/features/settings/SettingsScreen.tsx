@@ -7,6 +7,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import pkg from '../../../package.json'
 import { useAccount } from '../../auth/account'
 import { authEnabled, PROVIDER_NAMES } from '../../auth/config'
+import { profileSync } from '../../auth/profileSync'
 import { SignInButtons } from '../../auth/SignInButtons'
 import { useWeeklyEmail, type WeeklyEmailError } from '../../email/weeklyEmail'
 import { APP_STORE_URL, LEGAL } from '../../purchases/config'
@@ -76,12 +77,14 @@ export function SettingsScreen() {
     await saveProfile({ ...rest, platform: '', username: '', avatarURL: undefined })
     setProfile(await getProfile())
     notifyDataChanged()
+    void profileSync.push()
   }
 
   const reset = async () => {
     try {
       // The weekly report goes with the data; when the server can't be told, nothing is deleted.
       await weekly.unsubscribeForReset()
+      await profileSync.forgetForReset()
       backgroundAnalysis.stopAll()
       await resetAll()
       setResetFailed(false)
