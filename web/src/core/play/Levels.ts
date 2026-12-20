@@ -4,13 +4,21 @@ import { toCp } from '../analysis/EvalMath'
 import { clamp, roundHalfAway } from '../util'
 
 export interface HumanlikeStyle {
-  /** Search depth of the full-strength pass that scores the candidate moves. */
+  /**
+   * How far the bot looks: the depth of the search that scores its candidate moves. Shallow on
+   * purpose: Stockfish's quiescence search still sees a hanging piece, a recapture or a mate in
+   * one, but deeper tactics (a fork two moves away, a pin that wins later) go unseen, which is
+   * how people at these ratings actually lose material.
+   */
   depth: number
-  /** Candidate moves scored by that pass. */
+  /** Candidate moves the bot weighs (MultiPV of that search). */
   multiPV: number
-  /** Softmax temperature over the candidates' centipawn loss: higher plays worse moves. */
+  /** Softmax temperature over how much worse each candidate looks: higher plays looser moves. */
   temperatureCp: number
-  /** Chance of a random legal move instead (a hung piece, a missed threat). */
+  /**
+   * Chance of playing another of the candidates instead of weighing them (a careless move it
+   * didn't check). Always a move the search put on its list, never a random legal move.
+   */
   blunderChance: number
 }
 
@@ -20,11 +28,13 @@ export type BotStyle =
   | { kind: 'full'; depth: number }
   /** Stockfish's own calibrated limit (`UCI_LimitStrength` + `UCI_Elo`, CCRL Blitz scale). */
   | { kind: 'limited'; uciElo: number; movetimeMs: number }
-  /** Below Stockfish's lowest `UCI_Elo` (1320): the app picks among the engine's top lines. */
+  /** Below Stockfish's lowest `UCI_Elo` (1320): a shallow search the app picks from. */
   | { kind: 'humanlike'; style: HumanlikeStyle }
 
-export interface BotTuningAnchor {
+export interface BotSightAnchor {
   elo: number
+  /** Search depth (rounded when interpolated). */
+  depth: number
   temperatureCp: number
   blunderChance: number
 }
@@ -42,10 +52,10 @@ export interface BotTuning {
   /** Ratings from this up play at full strength (lesson opponents use 3000). */
   fullFrom: number
   fullDepth: number
-  humanlikeDepth: number
-  humanlikeMultiPV: number
-  /** Temperature and blunder chance by rating, interpolated linearly between anchors. */
-  anchors: BotTuningAnchor[]
+  /** Candidate moves a humanlike bot weighs. */
+  sightMultiPV: number
+  /** Depth, temperature and blunder chance by rating, interpolated linearly between anchors. */
+  sight: BotSightAnchor[]
 }
 
 const builtIn: BotTuning = {
@@ -54,24 +64,25 @@ const builtIn: BotTuning = {
   limitedMovetimeMs: 800,
   fullFrom: 2500,
   fullDepth: 15,
-  humanlikeDepth: 8,
-  humanlikeMultiPV: 12,
-  // From two BotCalibration runs, aimed at human ACPL for each rating.
-  anchors: [
-    { elo: 600, temperatureCp: 250, blunderChance: 0.21 },
-    { elo: 800, temperatureCp: 190, blunderChance: 0.14 },
-    { elo: 1000, temperatureCp: 135, blunderChance: 0.08 },
-    { elo: 1300, temperatureCp: 80, blunderChance: 0.035 },
-    { elo: 1500, temperatureCp: 60, blunderChance: 0.02 },
+  sightMultiPV: 16,
+  // Calibrated 2026-12-20 on Stockfish 18 lite: self-play from 18 openings plus hung-piece and
+  // mate-in-1 probes (docs/reference/engine-measurements.md). Keep in step with gh-pages config/bots.json.
+  sight: [
+    { elo: 600, depth: 1, temperatureCp: 90, blunderChance: 0.38 },
+    { elo: 800, depth: 1, temperatureCp: 75, blunderChance: 0.28 },
+    { elo: 1000, depth: 2, temperatureCp: 55, blunderChance: 0.18 },
+    { elo: 1300, depth: 2, temperatureCp: 40, blunderChance: 0.09 },
+    { elo: 1500, depth: 3, temperatureCp: 32, blunderChance: 0.05 },
   ],
 }
 
 /** Every value inside safe bounds, anchors sorted; no anchors falls back to the built-in ones. */
 export function sanitizedTuning(t: BotTuning): BotTuning {
-  const cleanAnchors = t.anchors
-    .filter((a) => Number.isFinite(a.temperatureCp) && Number.isFinite(a.blunderChance))
+  const cleanAnchors = t.sight
+    .filter((a) => Number.isFinite(a.depth) && Number.isFinite(a.temperatureCp) && Number.isFinite(a.blunderChance))
     .map((a) => ({
       elo: clamp(a.elo, 0, 4000),
+      depth: clamp(a.depth, 1, 12),
       temperatureCp: clamp(a.temperatureCp, 1, 1000),
       blunderChance: clamp(a.blunderChance, 0, 0.5),
     }))
@@ -82,9 +93,8 @@ export function sanitizedTuning(t: BotTuning): BotTuning {
     limitedMovetimeMs: clamp(t.limitedMovetimeMs, 100, 5000),
     fullFrom: clamp(t.fullFrom, 1500, 4000),
     fullDepth: clamp(t.fullDepth, 4, 22),
-    humanlikeDepth: clamp(t.humanlikeDepth, 1, 16),
-    humanlikeMultiPV: clamp(t.humanlikeMultiPV, 2, 20),
-    anchors: cleanAnchors.length === 0 ? builtIn.anchors.map((a) => ({ ...a })) : cleanAnchors,
+    sightMultiPV: clamp(t.sightMultiPV, 2, 20),
+    sight: cleanAnchors.length === 0 ? builtIn.sight.map((a) => ({ ...a })) : cleanAnchors,
   }
 }
 
@@ -113,31 +123,32 @@ export function botStyle(elo: number, tuning: BotTuning = BotTuning.current): Bo
       movetimeMs: tuning.limitedMovetimeMs,
     }
   }
-  const anchors = tuning.anchors
+  const anchors = tuning.sight
+  let depth: number
   let temperature: number
   let blunder: number
   const first = anchors[0]
   const last = anchors[anchors.length - 1]
   const i = anchors.findIndex((a) => a.elo >= elo)
   if (first && elo <= first.elo) {
-    temperature = first.temperatureCp
-    blunder = first.blunderChance
+    ;({ depth, temperatureCp: temperature, blunderChance: blunder } = first)
   } else if (last && elo >= last.elo) {
-    temperature = last.temperatureCp
-    blunder = last.blunderChance
+    ;({ depth, temperatureCp: temperature, blunderChance: blunder } = last)
   } else if (i > 0) {
     const a = anchors[i - 1]
     const b = anchors[i]
     const t = (elo - a.elo) / Math.max(b.elo - a.elo, 1)
+    depth = a.depth + (b.depth - a.depth) * t
     temperature = a.temperatureCp + (b.temperatureCp - a.temperatureCp) * t
     blunder = a.blunderChance + (b.blunderChance - a.blunderChance) * t
   } else {
-    temperature = 100 // unreachable: sanitized tunings have anchors
+    depth = 2 // unreachable: sanitized tunings have anchors
+    temperature = 80
     blunder = 0.05
   }
   return {
     kind: 'humanlike',
-    style: { depth: tuning.humanlikeDepth, multiPV: tuning.humanlikeMultiPV, temperatureCp: temperature, blunderChance: blunder },
+    style: { depth: Math.max(1, roundHalfAway(depth)), multiPV: tuning.sightMultiPV, temperatureCp: temperature, blunderChance: blunder },
   }
 }
 
@@ -150,23 +161,33 @@ function randomElement<T>(items: readonly T[], rng: RandomSource): T | undefined
 }
 
 /**
- * A humanlike bot's move: usually one of the engine's top lines, weighted by
- * `exp(-cpLoss / temperature)`, sometimes (`blunderChance`) a random legal move. `lines` are
- * scored from the side to move. Falls back to a random legal move when no line is usable.
+ * When the best line beats the next by this much (a free piece, a mate), the bot has seen it and
+ * never makes a careless move instead: people at every rating notice those far more reliably
+ * than they avoid quiet mistakes.
+ */
+export const OBVIOUS_GAIN_CP = 250
+
+/**
+ * A humanlike bot's move from its shallow search's lines (scored from the side to move):
+ * usually weighted by `exp(-(best - cp) / temperature)`, sometimes (`blunderChance`, never when
+ * the best line is obvious) another of the lines at random. Falls back to a random legal move
+ * only when no line is usable.
  */
 export function pickHumanlikeMove(lines: PVLine[], legalMoves: string[], style: HumanlikeStyle, rng: RandomSource = Math.random): string {
   const candidates: { move: string; cp: number }[] = []
   for (const line of lines) {
     const move = line.pv[0]
-    if (move === undefined || !legalMoves.includes(move)) continue
+    if (move === undefined || !legalMoves.includes(move) || candidates.some((c) => c.move === move)) continue
     candidates.push({ move, cp: toCp(line.score, 'w') })
   }
   if (candidates.length === 0) return randomElement(legalMoves, rng) ?? ''
   // Swift `max(by:)` keeps the first of equal maxima.
   let best = candidates[0]
   for (const c of candidates) if (c.cp > best.cp) best = c
-  if (legalMoves.length > 1 && rng() < style.blunderChance) {
-    return randomElement(legalMoves.filter((m) => m !== best.move), rng) ?? best.move
+  const others = candidates.filter((c) => c.move !== best.move)
+  const obvious = others.every((c) => best.cp - c.cp >= OBVIOUS_GAIN_CP)
+  if (others.length > 0 && !obvious && rng() < style.blunderChance) {
+    return randomElement(others, rng)?.move ?? best.move
   }
   const temperature = Math.max(style.temperatureCp, 1)
   const weights = candidates.map((c) => Math.exp(-(best.cp - c.cp) / temperature))

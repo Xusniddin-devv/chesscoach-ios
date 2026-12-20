@@ -37,11 +37,23 @@ function pickCounts(style: HumanlikeStyle, runs = 4000): Record<string, number> 
 describe('Levels', () => {
   test('botStylesAcrossTheLadder', () => {
     const t = BotTuning.builtIn
-    expect(botStyle(600, t)).toEqual({ kind: 'humanlike', style: { depth: 8, multiPV: 12, temperatureCp: 250, blunderChance: 0.21 } })
-    const s = botStyle(900, t)
+    const first = t.sight[0]
+    expect(botStyle(first.elo, t)).toEqual({
+      kind: 'humanlike',
+      style: { depth: first.depth, multiPV: t.sightMultiPV, temperatureCp: first.temperatureCp, blunderChance: first.blunderChance },
+    })
+    const mid: BotTuning = {
+      ...t,
+      sight: [
+        { elo: 800, depth: 1, temperatureCp: 120, blunderChance: 0.2 },
+        { elo: 1000, depth: 2, temperatureCp: 80, blunderChance: 0.1 },
+      ],
+    }
+    const s = botStyle(900, mid) // halfway: depth 1.5 rounds up
     if (s.kind !== 'humanlike') throw new Error('900 should be humanlike')
-    expect(s.style.temperatureCp).toBe(162.5)
-    expect(Math.abs(s.style.blunderChance - 0.11)).toBeLessThan(1e-9)
+    expect(s.style.depth).toBe(2)
+    expect(s.style.temperatureCp).toBe(100)
+    expect(Math.abs(s.style.blunderChance - 0.15)).toBeLessThan(1e-9)
     expect(botStyle(1600, t)).toEqual({ kind: 'limited', uciElo: 1400, movetimeMs: 800 })
     expect(botStyle(1500, t)).toEqual({ kind: 'limited', uciElo: 1320, movetimeMs: 800 })
     expect(botStyle(2300, t)).toEqual({ kind: 'limited', uciElo: 2100, movetimeMs: 800 })
@@ -49,12 +61,14 @@ describe('Levels', () => {
   })
 
   test('everyLadderBotIsWeakerThanTheOneAbove', () => {
-    let last = { temperature: Infinity, blunder: Infinity }
+    // Humanlike bots: a higher rating never looks shallower, nor raises temperature or blunder chance.
+    let last = { depth: 0, temperature: Infinity, blunder: Infinity }
     for (const bot of Bot.all) {
       const style = botStyle(bot.elo, BotTuning.builtIn)
       if (style.kind === 'humanlike') {
-        expect(style.style.temperatureCp <= last.temperature && style.style.blunderChance <= last.blunder).toBe(true)
-        last = { temperature: style.style.temperatureCp, blunder: style.style.blunderChance }
+        const s = style.style
+        expect(s.depth >= last.depth && s.temperatureCp <= last.temperature && s.blunderChance <= last.blunder).toBe(true)
+        last = { depth: s.depth, temperature: s.temperatureCp, blunder: s.blunderChance }
       } else if (style.kind === 'limited') {
         expect(style.uciElo >= 1320 && style.uciElo <= 3190).toBe(true)
       } else {
@@ -64,22 +78,23 @@ describe('Levels', () => {
   })
 
   test('tuningIsSanitized', () => {
-    const t: BotTuning = { ...BotTuning.builtIn, anchors: [...BotTuning.builtIn.anchors] }
-    t.humanlikeMultiPV = 500
+    const t: BotTuning = { ...BotTuning.builtIn, sight: [...BotTuning.builtIn.sight] }
+    t.sightMultiPV = 500
     t.limitedMovetimeMs = 0
-    t.anchors = [{ elo: 1000, temperatureCp: NaN, blunderChance: 0.1 }]
+    t.sight = [{ elo: 1000, depth: 2, temperatureCp: NaN, blunderChance: 0.1 }]
     const clean = sanitizedTuning(t)
-    expect(clean.humanlikeMultiPV === 20 && clean.limitedMovetimeMs === 100).toBe(true)
-    expect(clean.anchors).toEqual(BotTuning.builtIn.anchors)
+    expect(clean.sightMultiPV === 20 && clean.limitedMovetimeMs === 100).toBe(true)
+    expect(clean.sight).toEqual(BotTuning.builtIn.sight)
     const swapped = sanitizedTuning({
-      humanlikeBelow: 1500, uciEloOffset: 0, limitedMovetimeMs: 800, fullFrom: 2500, fullDepth: 15, humanlikeDepth: 8, humanlikeMultiPV: 8,
-      anchors: [
-        { elo: 1200, temperatureCp: 50, blunderChance: 0.9 },
-        { elo: 600, temperatureCp: 150, blunderChance: 0.1 },
+      humanlikeBelow: 1500, uciEloOffset: 0, limitedMovetimeMs: 800, fullFrom: 2500, fullDepth: 15, sightMultiPV: 8,
+      sight: [
+        { elo: 1200, depth: 99, temperatureCp: 50, blunderChance: 0.9 },
+        { elo: 600, depth: 0, temperatureCp: 150, blunderChance: 0.1 },
       ],
     })
-    expect(swapped.anchors.map((a) => a.elo)).toEqual([600, 1200])
-    expect(swapped.anchors[1].blunderChance).toBe(0.5)
+    expect(swapped.sight.map((a) => a.elo)).toEqual([600, 1200])
+    expect(swapped.sight.map((a) => a.depth)).toEqual([1, 12])
+    expect(swapped.sight[1].blunderChance).toBe(0.5)
   })
 
   test('tuningDecodesFromJSON', () => {
@@ -101,11 +116,26 @@ describe('Levels', () => {
     expect(counts.g2g4 === undefined && counts.a2a3 === undefined).toBe(true)
   })
 
-  test('blunderChancePlaysMovesOutsideTheLines', () => {
-    const counts = pickCounts({ depth: 8, multiPV: 8, temperatureCp: 1, blunderChance: 0.2 })
-    const random = (counts.g2g4 ?? 0) + (counts.a2a3 ?? 0)
-    expect(random).toBeGreaterThanOrEqual(300)
-    expect(random).toBeLessThanOrEqual(500)
+  test('blunderChancePlaysAnotherLineNeverAnOffListMove', () => {
+    const counts = pickCounts({ depth: 2, multiPV: 8, temperatureCp: 1, blunderChance: 0.2 })
+    // 0.2 × 4000 careless picks, split over the two lines that are not the best one
+    const careless = (counts.d2d4 ?? 0) + (counts.f2f3 ?? 0)
+    expect(careless).toBeGreaterThanOrEqual(650)
+    expect(careless).toBeLessThanOrEqual(950)
+    expect(counts.g2g4 === undefined && counts.a2a3 === undefined).toBe(true)
+  })
+
+  test('anObviousWinIsNeverSkippedCarelessly', () => {
+    // A free queen: 600 cp ahead of the next line, so the careless branch never fires.
+    const lines: PVLine[] = [
+      { multipv: 1, depth: 2, score: { cp: 650 }, pv: ['e4d5'] },
+      { multipv: 2, depth: 2, score: { cp: 50 }, pv: ['g1f3'] },
+      { multipv: 3, depth: 2, score: { cp: 40 }, pv: ['b1c3'] },
+    ]
+    const rng = seeded(3)
+    for (let i = 0; i < 500; i++) {
+      expect(pickHumanlikeMove(lines, ['e4d5', 'g1f3', 'b1c3'], { depth: 2, multiPV: 8, temperatureCp: 60, blunderChance: 0.5 }, rng)).toBe('e4d5')
+    }
   })
 
   test('pickerFallsBackToALegalMove', () => {

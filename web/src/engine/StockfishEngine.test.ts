@@ -99,13 +99,14 @@ describe('StockfishEngine (real WASM)', { timeout: 30_000 }, () => {
   })
 
   test('humanlikeOpponentTakesAFreeQueen', async () => {
+    // A free queen is an obvious win (OBVIOUS_GAIN_CP), so even the weakest bots take it: the
+    // careless branch never fires and exd5 outscores every other line by ~500 cp.
     const fen = 'rnb1kbnr/ppp1pppp/8/3q4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3'
-    let takes = 0
-    for (let i = 0; i < 20; i++) if ((await e.opponentMove(fen, [], 1000)) === 'e4d5') takes += 1
-    // iOS asserts >= 15. The lite net scores exd5 about +720 against +220 for the next lines at
-    // depth 8, so the 135 cp temperature leaves exd5 about 77% of picks (iOS full net: ~90%).
-    // >= 10 keeps the check meaningful without failing on chance (p < 0.002).
-    expect(takes).toBeGreaterThanOrEqual(10)
+    for (const [elo, atLeast] of [[1000, 19], [600, 16]]) {
+      let takes = 0
+      for (let i = 0; i < 20; i++) if ((await e.opponentMove(fen, [], elo)) === 'e4d5') takes += 1
+      expect(takes).toBeGreaterThanOrEqual(atLeast)
+    }
   })
 
   test('cancelledAnalyzeDoesNotRestartEngine', async () => {
