@@ -1,0 +1,23 @@
+# Cloudflare Pages response headers. No Cross-Origin-Opener/Embedder-Policy: the Paddle checkout
+# runs in an iframe and Stockfish is the single-threaded build (no SharedArrayBuffer needed).
+
+# Vite's content-hashed bundles never change under the same name.
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# The service worker and the app shell must always be revalidated so updates arrive.
+/sw.js
+  Cache-Control: no-cache
+/registerSW.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

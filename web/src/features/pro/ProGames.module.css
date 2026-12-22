@@ -1,0 +1,172 @@
+/* Pro games page layout and the World Championship match card. */
+
+.phone {
+  min-height: 100dvh;
+}
+.phoneBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: 0;
+}
+.phoneSection {
+  margin-top: var(--space-m);
+}
+
+/* MARK: Match card */
+
+.match {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: 20px 24px 18px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .match:hover .matchLink {
+    text-decoration: underline;
+  }
+}
+.matchHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+.matchEvent {
+  font-size: var(--type-headline-size);
+  font-weight: 700;
+}
+.matchBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-m);
+}
+.matchSide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: var(--space-m);
+  row-gap: 2px;
+  align-items: center;
+}
+.matchPhoto {
+  grid-row: 1 / 3;
+  grid-column: 1;
+}
+.matchName {
+  grid-column: 2;
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  align-self: end;
+}
+.matchRating {
+  grid-column: 2;
+  align-self: start;
+}
+.matchPoints {
+  grid-column: 3;
+  grid-row: 1;
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  align-self: end;
+}
+.matchWins {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+}
+.matchLead {
+  color: var(--color-accent);
+}
+/* The right player mirrors the left: photo on the outside, points towards the middle. */
+.matchRight {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.matchRight .matchPhoto {
+  grid-column: 3;
+}
+.matchRight .matchName,
+.matchRight .matchRating {
+  grid-column: 2;
+  text-align: right;
+  justify-self: end;
+}
+.matchRight .matchPoints {
+  grid-column: 1;
+}
+.matchRight .matchWins {
+  grid-column: 1;
+  justify-self: start;
+}
+.matchMiddle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--space-s);
+}
+.matchDraws {
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+.matchMeta {
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.matchLive {
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.matchLink {
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* Phones: each player stacked (photo, name, points), the draws between them. */
+@media (max-width: 899px) {
+  .match {
+    padding: var(--space-m);
+  }
+  .matchBody {
+    gap: var(--space-s);
+  }
+  .matchSide,
+  .matchRight {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    justify-items: center;
+    text-align: center;
+  }
+  .matchSide > *,
+  .matchRight > * {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    justify-self: center !important;
+    text-align: center !important;
+  }
+  .matchName {
+    font-size: var(--type-subheadline-size);
+    white-space: normal;
+  }
+  .matchPoints {
+    font-size: 34px;
+    margin-top: 6px;
+  }
+  .matchMiddle {
+    padding: 0;
+  }
+}

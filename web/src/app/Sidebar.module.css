@@ -1,0 +1,158 @@
+/* Desktop sidebar: the page colour with a hairline, rows of icon + label. */
+.side {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: 20px var(--space-sm) var(--space-m);
+  background: var(--color-background);
+  border-right: 1px solid var(--color-surface2);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.compact {
+  width: 72px;
+  align-items: stretch;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 var(--space-sm);
+  margin-bottom: var(--space-s);
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.brand img {
+  flex: none;
+  border-radius: 8px;
+}
+.compact .brand {
+  justify-content: center;
+  padding: 0;
+}
+.compact .brand span {
+  display: none;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.flex {
+  flex: 1;
+}
+
+.item,
+.play {
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+  padding: 0 var(--space-sm);
+  border-radius: 12px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.item > :first-child,
+.play > :first-child {
+  flex: none;
+}
+.label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.active {
+  background: var(--color-surface2);
+  color: var(--color-accent);
+}
+@media (hover: hover) {
+  .item:hover:not(.active) {
+    color: var(--color-text);
+    background: var(--color-surface);
+  }
+  .play:hover {
+    background: var(--color-accent-pressed);
+  }
+}
+
+/* Play: the one filled row. */
+.play {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  margin-bottom: var(--space-xs);
+}
+
+.compact .item,
+.compact .play {
+  justify-content: center;
+  padding: 0;
+}
+.compact .label {
+  display: none;
+}
+
+/* Coach Pro for free users. */
+.pro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.proCoach {
+  position: absolute;
+  right: 8px;
+  top: -34px;
+}
+.proText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.proName {
+  font-size: var(--type-headline-size);
+  font-weight: 700;
+}
+.proPrice {
+  font-family: var(--font-mono);
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.proButton {
+  appearance: none;
+  border: 0;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-weight: 700;
+  cursor: pointer;
+}
+.proButton:active {
+  background: var(--color-accent-pressed);
+}

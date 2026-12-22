@@ -1,0 +1,211 @@
+.blank {
+  min-height: 100dvh;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-surface2);
+  animation: rise 250ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.cardTitle {
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-headline-weight);
+}
+.cardText {
+  margin-top: var(--space-xs);
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.sides {
+  display: flex;
+  gap: var(--space-s);
+}
+.side {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s);
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: rgb(42 46 49 / 0.5);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sideOn {
+  background: var(--color-surface2);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.sideText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.sideName {
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-headline-weight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sideDetail {
+  font-size: var(--type-caption-size);
+  color: var(--color-text-secondary);
+}
+.revealTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+.revealRows {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+.revealRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+.revealSan {
+  min-width: 52px;
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-headline-weight);
+}
+.revealLabel {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.points {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.points span {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.points small {
+  font-size: var(--type-caption-size);
+  color: var(--color-text-secondary);
+}
+
+.scorePage {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.score {
+  flex: 1;
+  padding: var(--space-m) 20px var(--space-l);
+}
+.scoreLabel {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.scoreLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-s);
+}
+.scoreBig {
+  font-size: 96px;
+  font-weight: 800;
+  letter-spacing: -4px;
+  line-height: 1.05;
+}
+.scoreOf {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+.scoreSummary {
+  margin: var(--space-xs) 0 var(--space-l);
+  font-size: var(--type-body-size);
+}
+.scoreTitle {
+  margin: 0 0 var(--space-sm);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-s);
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 var(--space-sm) 0 6px;
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+.chipSan {
+  flex: 1;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.chipPoints {
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+.scoreButtons {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m) calc(var(--space-s) + env(safe-area-inset-bottom));
+  background: var(--color-background);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+/* Pro games: the coach reading the game first, and the free player's daily limit. */
+.readingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.lockedCard {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-m);
+  padding: var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.lockedWords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  flex: 1;
+}
+.lockedText {
+  margin: 0;
+  font-size: var(--type-body-size);
+  line-height: 1.35;
+}

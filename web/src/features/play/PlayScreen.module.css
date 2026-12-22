@@ -1,0 +1,35 @@
+.blank {
+  min-height: 100dvh;
+  background: var(--color-background);
+}
+.boardWrap {
+  position: relative;
+}
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-l) var(--space-m) var(--space-m);
+}
+.confirm p {
+  margin: 0 0 var(--space-xs);
+  text-align: center;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.danger {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: var(--color-surface2);
+  color: var(--color-danger);
+  font: inherit;
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-headline-weight);
+  cursor: pointer;
+}
+.danger:active {
+  filter: brightness(1.15);
+}

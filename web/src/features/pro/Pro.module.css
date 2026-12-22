@@ -1,0 +1,372 @@
+/* Pro games: board rows, event rows, the live streams list and the daily GM card. Filled
+   surfaces and hairlines like the rest of the app; colour only for "Live" and a win. */
+
+.flex {
+  flex: 1;
+}
+.metaText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+}
+
+/* Live: an accent dot and the word. */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* MARK: Board rows */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.list > * + * {
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+}
+.gameRow {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px var(--space-m);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .gameRow:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+.gameRow:active {
+  background: rgb(255 255 255 / 0.05);
+}
+.busy {
+  opacity: 0.5;
+}
+.gameMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+}
+.player {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--type-subheadline-size);
+}
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  align-self: center;
+}
+.swatchWhite {
+  background: var(--color-board-light);
+}
+.swatchBlack {
+  background: #3c4143;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+.title {
+  flex: none;
+  font-weight: 700;
+  font-size: var(--type-footnote-size);
+  color: var(--color-accent);
+  margin-right: 1px;
+}
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.rating,
+.fed {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+}
+.score {
+  flex: none;
+  min-width: 18px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.scoreWin {
+  color: var(--color-text);
+}
+
+/* MARK: Events */
+
+.eventRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px var(--space-m);
+  color: var(--color-text);
+  text-decoration: none;
+  min-width: 0;
+}
+@media (hover: hover) {
+  .eventRow:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+.eventImage {
+  flex: none;
+  width: 88px;
+  height: 44px;
+  border-radius: var(--radius-small);
+  object-fit: cover;
+  background: var(--color-surface2);
+}
+.eventText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.eventName {
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eventLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+/* MARK: Notices */
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: 12px var(--space-m);
+  border-radius: var(--radius-medium);
+  background: var(--color-surface);
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.noticeAction {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+.empty {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.coachLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+
+/* MARK: Phone feed cards (Home) */
+
+.feedCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-l);
+  padding: var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.feedHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+.feedHead h2 {
+  margin: 0;
+  font-size: var(--type-headline-size);
+  font-weight: 700;
+}
+
+/* MARK: Live streams */
+
+.streams {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.stream {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text);
+  text-decoration: none;
+  min-width: 0;
+}
+@media (hover: hover) {
+  .stream:hover .streamName {
+    color: var(--color-accent);
+  }
+}
+.streamImage {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-small);
+  object-fit: cover;
+  background: var(--color-surface2);
+}
+.streamText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.streamName {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  min-width: 0;
+}
+.streamService {
+  font-size: var(--type-caption-size);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+.streamStatus {
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* MARK: Daily GM card */
+
+.dailyBoard {
+  width: 100%;
+}
+.dailyCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+/* Phones (Home's feed): the board on the left, the words and the button beside it. */
+.dailyRow {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: var(--space-m);
+  align-items: stretch;
+}
+.dailyRow .dailyFoot {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+}
+.dailyRow .dailyText .metaText {
+  white-space: normal;
+}
+.boardButton {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: block;
+  background: none;
+  cursor: pointer;
+}
+.dailyFoot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-m);
+}
+.dailyText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.dailyTitle {
+  font-size: var(--type-headline-size);
+  font-weight: 700;
+}
+.dailyButton {
+  width: auto;
+  min-width: 120px;
+}
+.dailyRow .dailyButton {
+  width: 100%;
+}
+
+/* MARK: Desktop header of pushed pages */
+.deskHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  min-width: 0;
+}
+.deskTitles {
+  min-width: 0;
+}
+.deskTitles h1 {
+  margin: 0;
+  font-size: var(--type-large-title-size);
+  font-weight: var(--type-large-title-weight);
+  letter-spacing: -0.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deskTitles p {
+  margin: 2px 0 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}

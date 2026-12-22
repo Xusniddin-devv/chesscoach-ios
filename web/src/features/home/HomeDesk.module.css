@@ -1,0 +1,231 @@
+/* Home on desktop. */
+.today {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: center;
+  padding: 24px 28px 28px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+/* The bubble sits on the card: one step lighter. */
+.todayCoach [data-testid='coach-says'] > div {
+  background: var(--color-surface2);
+  overflow-wrap: break-word;
+}
+.todayCoach [data-testid='coach-says'] > div::before {
+  background: var(--color-surface2);
+}
+.todayPlan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  min-width: 0;
+}
+.todayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+.todayHead h2 {
+  margin: 0;
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+}
+.todayHead span {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+@container main (max-width: 640px) {
+  .today {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.grid {
+  display: grid;
+  gap: 20px 16px;
+}
+.tile {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  color: var(--color-text);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .tile:hover {
+    opacity: 0.85;
+  }
+}
+.link {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-text);
+  }
+}
+.muted {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+/* Sparring ladder */
+.ladder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+}
+.bots {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px;
+}
+.bot {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 16px;
+  text-decoration: none;
+}
+.botNext {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+.beaten {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+.botElo {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.botNext .botElo {
+  color: var(--color-accent);
+}
+.playNext {
+  flex: none;
+  width: auto;
+  min-width: 170px;
+}
+
+/* Daily puzzle */
+.boardButton {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  display: block;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.dailyFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+.dailyTitle {
+  font-size: var(--type-headline-size);
+  font-weight: 700;
+}
+.solve {
+  width: auto;
+  min-width: 120px;
+}
+.solved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+
+/* Progress */
+.ratingRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+.rating {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.tier {
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.goal {
+  margin-top: -8px;
+}
+.week {
+  display: flex;
+  justify-content: space-between;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface2);
+  color: var(--color-on-accent);
+}
+.dotOn {
+  background: var(--color-accent);
+}
+.dotToday:not(.dotOn) {
+  box-shadow: inset 0 0 0 2px rgb(255 106 26 / 0.6);
+}
+.dayName {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.streakLine {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.streakLine b {
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}

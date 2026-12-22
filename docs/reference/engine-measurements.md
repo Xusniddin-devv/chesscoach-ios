@@ -34,6 +34,34 @@ Net loading (the 104 MB big net) dominates a session, so Task 4 should keep one 
 - Small-only was not measured. The planned way (`EvalFile` = small net) does not work: the big and small nets have different architectures, so Stockfish 18 cannot load the small file as `EvalFile` and exits the process at the first `go` (`nnue/network.cpp`, "The engine will be terminated now"). Forcing small-only needs a patch to `Eval::use_smallnet` in the vendored engine (decision pending).
 - Device numbers are pending (owner's iPhone). Until then the default stays big+small nets, 1 thread, 64 MB hash.
 
+## Bot calibration (2026-12-20): shallow sight
+
+The 2026-11-25 picker matched human ACPL but not human mistakes: below 1500 it drew from 12 lines
+at depth 8 with a high temperature and played a random legal move 8–21% of the time, so Cadet
+(1000) took a piece you had just hung only ~6 times in 10 and made moves no person would.
+Now a humanlike bot searches shallow (depth 1–3: quiescence still sees hanging pieces, recaptures
+and mate in 1, deeper tactics go unseen), weighs 16 lines, and a careless move is another of
+those lines, never a random one, and never when the best line is obviously better
+(`obviousGainCp` 250: a free piece, a mate).
+
+`python3 scripts/bot-calibration.py` (web engine, Stockfish 18 lite, run under node): self-play
+from 18 openings × 40 plies, loss at depth 10 clamped to 1000; probes are 26 positions with a
+piece just hung and 30 bank mate-in-1s. Human ACPL reference as below.
+
+| Bot | ACPL old → new | ≥300 cp blunders / 40 moves, old → new | Takes a hung piece, old → new | Mates in 1, old → new |
+|---|---|---|---|---|
+| Pip 600 | 135 → 113 | 4.9 → 3.0 | 35% → 62% | 81% → 98% |
+| Ron 800 | 112 → 90 | 3.4 → 1.6 | 48% → 70% | 87% → 97% |
+| Cadet 1000 | 78 → 68 | 1.7 → 1.2 | 62% → 82% | 92% → 98% |
+| Blaze 1300 | 54 → 57 | 0.7 → 0.8 | 82% → 88% | 97% → 99% |
+
+Shipped in `BotTuning.builtIn.sight`: depth 1/1/2/2/3,
+temperature 90/75/55/40/32 cp, careless chance 0.38/0.28/0.18/0.09/0.05 at 600/800/1000/1300/1500,
+`sightMultiPV` 16. gh-pages `config/bots.json` still has only the old keys (old builds read
+`anchors`); a build without `sight` there keeps its built-in values. Add `sight` and
+`sightMultiPV` beside the old keys to retune remotely.
+Pip still finds nearly every mate in 1, more than a real 600 would.
+
 ## Bot calibration (2026-11-25)
 
 `BOT_CALIBRATION=1 swift test --filter BotCalibration` in `Packages/StockfishKit`: each bot plays

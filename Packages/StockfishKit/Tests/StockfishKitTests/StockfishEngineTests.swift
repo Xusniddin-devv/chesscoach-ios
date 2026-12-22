@@ -65,13 +65,16 @@ extension GlobalEngineSuite {
         }
 
         @Test func humanlikeOpponentTakesAFreeQueen() async throws {
-            // Black queen hangs on d5 to exd5; even Pip finds it almost always (blunders aside).
+            // A free queen is an obvious win (`obviousGainCp`), so even the weakest bots take it:
+            // the careless branch never fires and exd5 outscores every other line by ~500 cp.
             let fen = "rnb1kbnr/ppp1pppp/8/3q4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3"
-            var takes = 0
-            for _ in 0..<20 where try await StockfishEngine.shared.opponentMove(startFen: fen, moves: [], elo: 1000) == "e4d5" {
-                takes += 1
+            for (elo, atLeast) in [(1000, 19), (600, 16)] {
+                var takes = 0
+                for _ in 0..<20 where try await StockfishEngine.shared.opponentMove(startFen: fen, moves: [], elo: elo) == "e4d5" {
+                    takes += 1
+                }
+                #expect(takes >= atLeast, "elo \(elo): \(takes)/20")
             }
-            #expect(takes >= 15)
         }
 
         @Test func cancelledAnalyzeDoesNotRestartEngine() async throws {

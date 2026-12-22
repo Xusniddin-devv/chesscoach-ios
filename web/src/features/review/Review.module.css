@@ -1,0 +1,325 @@
+.blank {
+  min-height: 100dvh;
+  background: var(--color-background);
+}
+.missing p {
+  padding: var(--space-m);
+  color: var(--color-text-secondary);
+}
+.boardWrap {
+  position: relative;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-surface2);
+  animation: fade 250ms ease-out;
+}
+.cardAvatar {
+  margin-top: -4px;
+}
+.cardWords {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+  min-width: 0;
+}
+.lockedText {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.upgrade {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Move list sheet */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m) var(--space-l);
+}
+.grabber {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-surface2);
+  margin-bottom: var(--space-s);
+}
+.summary {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-m);
+  margin-bottom: var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.summaryHead {
+  display: flex;
+  align-items: baseline;
+  padding-bottom: var(--space-xs);
+}
+.summaryRow {
+  display: flex;
+  align-items: center;
+  padding: var(--space-s) 0;
+  border-top: 1px solid var(--color-surface2);
+  font-size: var(--type-subheadline-size);
+}
+.summaryGlyph {
+  width: 22px;
+  font-size: var(--type-badge-glyph-size);
+  font-weight: var(--type-badge-glyph-weight);
+}
+.flex {
+  flex: 1;
+}
+.column {
+  width: 72px;
+  text-align: right;
+  font-size: var(--type-caption-size);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.summaryRow .column {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text);
+}
+.numeral {
+  font-family: var(--font-mono);
+  font-size: var(--type-numeral-size);
+  font-weight: var(--type-numeral-weight);
+  color: var(--color-text);
+}
+.rows {
+  padding: var(--space-s) 0;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: 2px var(--space-sm);
+}
+.rowNumber {
+  width: 36px;
+  flex: none;
+  font-size: var(--type-subheadline-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+}
+.listCell {
+  flex: 1;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0 var(--space-s);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--type-body-size);
+  text-align: left;
+  cursor: pointer;
+}
+.listCurrent {
+  background: var(--color-surface2);
+  font-weight: 600;
+}
+.listGlyph {
+  font-size: var(--type-badge-glyph-size);
+  font-weight: var(--type-badge-glyph-weight);
+}
+
+/* Masters: the line under the coach's card and the sheet. */
+.cardWords {
+  flex: 1;
+}
+.gmLine {
+  appearance: none;
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-surface2);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.gmIcon {
+  flex: none;
+  color: var(--color-accent);
+}
+.gmText {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.gmYou {
+  display: block;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+.gmChevron {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+.gmHead h2 {
+  margin: 0;
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+}
+.gmHead p {
+  margin: 2px 0 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.gmRows {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.gmRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--color-surface2);
+}
+.gmRow:last-child {
+  border-bottom: 0;
+}
+.gmRowMine .gmSan {
+  color: var(--class-mistake);
+}
+.gmSan {
+  flex: none;
+  width: 54px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+}
+.gmTags {
+  flex: none;
+  width: 56px;
+  display: flex;
+}
+.gmTag,
+.gmTagYou {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-surface2);
+  color: var(--color-text-secondary);
+}
+.gmTagYou {
+  background: color-mix(in srgb, var(--class-mistake) 22%, var(--color-surface));
+  color: var(--class-mistake);
+}
+.gmBar {
+  flex: 1;
+  min-width: 40px;
+  height: 8px;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--color-surface2);
+}
+.gmCount {
+  flex: none;
+  width: 52px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.gmShare {
+  flex: none;
+  width: 40px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+.gmNote {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.gmGame {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px var(--space-m);
+  border: 0;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gmGame:disabled {
+  opacity: 0.7;
+}
+.gmGameText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gmGameTitle {
+  font-size: 17px;
+  font-weight: 600;
+}
+.gmGameMeta {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
