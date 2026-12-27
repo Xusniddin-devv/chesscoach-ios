@@ -1,6 +1,6 @@
 @font-face{font-family:SFX;src:url(file:///System/Library/Fonts/SFNS.ttf);font-weight:100 900}
 *{margin:0;box-sizing:border-box}
-body{width:1320px;height:2868px;overflow:hidden;background:#0d0f10;font-family:SFX,"Kohinoor Devanagari",sans-serif;color:#ECEEEE;position:relative}
+body{width:1320px;height:2868px;overflow:hidden;background:#0d0f10;font-family:SFX,"Kohinoor Devanagari","Apple SD Gothic Neo",sans-serif;color:#ECEEEE;position:relative}
 .bg{position:absolute;inset:0;background:url(bg/plate-9x16.png) center 70%/cover}
 .bg.flip{transform:scaleX(-1)}
 .grid{position:absolute;left:-30%;right:-30%;bottom:-6%;height:46%;transform:perspective(900px) rotateX(62deg);transform-origin:bottom;

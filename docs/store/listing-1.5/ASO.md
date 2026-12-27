@@ -40,13 +40,25 @@ The long-tail terms are weak: the leaders for "chess coach", "chess game review"
 
 **Competitor names stay out of keywords.** The description and promotional text name chess.com and Lichess as import sources, which is a factual integration and passed review. Putting them in the keyword field breaks guideline 2.3.7.
 
-## Languages the US store also reads
+## Global: which listing each country's store reads
 
-According to ASO vendors' tests (AppTweak, AppFollow), the US store indexes English (US) plus Spanish (Mexico), Russian, Chinese (Simplified and Traditional), Arabic, French, Portuguese (Brazil), Vietnamese and Korean. Keywords are not combined across languages.
+Source: [Appfigures' table](https://appfigures.com/resources/guides/extend-keyword-list) of the languages Apple indexes per storefront (updated April 2023; Apple can change it, so check in App Store Connect). A store with no listing in its language shows the primary listing, English (US).
 
-- **Russian** is already live, so its keywords also count in the US.
-- **Spanish:** check in App Store Connect which Spanish the listing is. If it is Spain, add **Spanish (Mexico)** (`store-es-MX.json`). That covers Mexico and Latin America, and the US store reads it too. Its keyword field carries a few leftover English words for the US.
-- **Optional:** `store-fr-FR-optional.json` and `store-pt-BR-optional.json` are **English** text for French and Portuguese (Brazil) listings. They add about 320 characters of new US keywords. French and Brazilian users already see the English listing today, so nothing changes for them. Skip this if you would rather translate those listings properly later.
+- **English (U.K.) is the main listing for most of the world:** UK, India, Turkey, Indonesia, Poland, Philippines, Singapore, Nigeria, South Africa and most smaller stores. It is also the second indexed language in Germany, France, Brazil, Italy, Spain, Japan, Netherlands and Russia. ChessC had no English (U.K.) listing. `store-en-GB.json` gives it the same name and subtitle as the US, plus British "analyser" (it shows in UK autocomplete).
+- **Australia and Canada** read only English (Australia) and English (Canada). `store-en-AU.json` and `store-en-CA.json` copy the US listing.
+- **Big chess markets in their own language.** Each listing is built from that store's autocomplete (28 Dec):
+  - Germany (`de-DE`): schach lernen, schach analyse, schach offline
+  - France (`fr-FR`): échecs apprendre, échecs hors ligne
+  - Brazil (`pt-BR`): xadrez aprender, xadrez offline
+  - Italy (`it`): scacchi impara, scacchi offline
+  - Turkey (`tr`): satranç öğrenme, satranç internetsiz
+  - Japan (`ja`): チェス 初心者, チェス ai, チェス タクティクス
+
+  English searches in those countries are covered by the English (U.K.) listing.
+- **The US store also reads** Spanish (Mexico), Russian, Korean, French, Portuguese (Brazil), Chinese, Arabic and Vietnamese. French and Portuguese now carry real translations for France and Brazil. The two optional files put extra English keywords into Chinese (Simplified) and Vietnamese, for the US store only: ChessC isn't sold in China, and Vietnam sees the English listing today anyway.
+- **Spanish:** check which Spanish the listing is. Mexico and Spain both show the Spanish name today. `store-es-MX.json` and `store-es-ES.json` cover both.
+
+The app itself is in English, Spanish, Russian, Hindi, Uzbek and Korean. German, French, Portuguese, Italian, Turkish and Japanese users get a listing in their language and an app in English. The product page lists the app's languages, so nothing is hidden. Translating the app into those languages would lift conversion there later.
 
 ## Ranking and download levers beyond the text
 
@@ -69,9 +81,9 @@ According to ASO vendors' tests (AppTweak, AppFollow), the US store indexes Engl
 
 - **Today, no review needed:** paste the promotional text for en-US, Russian, Spanish and Hindi.
 - **With the 1.5 version:**
-  1. Paste the name, subtitle and keywords for each language.
+  1. Paste the name, subtitle and keywords for each language, and add Korean as a new language.
   2. Add Spanish (Mexico) if it is missing.
-  3. Add the optional French and Portuguese (Brazil) listings if you want them.
+  3. Add the new languages: English (U.K.), English (Australia), English (Canada), German, French, Portuguese (Brazil), Italian, Turkish and Japanese. Optionally add Chinese (Simplified) and Vietnamese with the English text.
   4. Upload new screenshots.
   5. Submit.
 - **About two weeks after release:** run the rank checks again, and swap out keywords that still don't rank.

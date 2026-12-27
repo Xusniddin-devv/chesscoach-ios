@@ -11,6 +11,7 @@
 		<string>ru</string>
 		<string>es</string>
 		<string>hi</string>
+		<string>ko</string>
 	</array>
 	<!-- RevenueCat Redemption Links (web purchases): WEB_REDEMPTION_SCHEME in Config/App.xcconfig. -->
 	<key>CFBundleURLTypes</key>
