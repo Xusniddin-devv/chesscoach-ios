@@ -11,7 +11,7 @@ bg/knight-hero.png (the coach cut out of the header art).
 import os, subprocess, sys
 
 S = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.dirname(S)
+OUT = os.environ.get('SHOTS_OUT') or os.path.dirname(S)
 CAPS = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(S, 'captures')
 CH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
@@ -20,40 +20,40 @@ T = {
    app='Chess Coach', h1='Your own<br><em>chess coach</em>', sub='It learns from the games you play.',
    l1=('Stockfish 18', 'On your iPhone'), l2=('No ads', 'No tracking'),
    s2=('A coach that<br><em>explains</em> every<br>mistake', 'Hmm. That piece<br>can be taken.', 'Blunder caught'),
-   s3=('Every move,<br><em>graded</em>', 'Here’s where<br>it turned.', 'Brilliant', 'Blunder'),
-   s4=('Your mistakes<br>become <em>puzzles</em>', 'You missed this.<br>Try again!', 'From your own games'),
+   s3=('Game review:<br><em>every move<br>graded</em>', 'Here’s where<br>it turned.', 'Brilliant', 'Blunder'),
+   s4=('Your blunders<br>become <em>puzzles</em>', 'You missed this.<br>Try again!', 'From your own games'),
    s5=('A plan for<br><em>each day</em>', 'Ten minutes<br>a day. Let’s go!'),
-   s6=('Bots rated<br><em>600 to 2300</em>', 'Start with Pip.<br>Work up to Vera.'),
+   s6=('AI bots rated<br><em>600 to 2300</em>', 'Start with Pip.<br>Work up to Vera.'),
    s7=('See what costs<br>you <em>points</em>', 'You miss free<br>captures.'),
    s8=('Pay once,<br><em>keep it forever</em>', 'Monthly, yearly<br>or for life.')),
  'ru': dict(
    app='Chess Coach', h1='Твой личный<br><em>шахматный<br>тренер</em>', sub='Учится на твоих партиях.',
    l1=('Stockfish 18', 'На твоём iPhone'), l2=('Без рекламы', 'Без трекинга'),
    s2=('Тренер, который<br><em>объясняет</em><br>каждую ошибку', 'Хм. Эту фигуру<br>можно взять.', 'Зевок пойман'),
-   s3=('Каждый ход<br><em>оценён</em>', 'Вот где всё<br>изменилось.', 'Блестящий', 'Зевок'),
-   s4=('Твои ошибки<br>становятся<br><em>задачами</em>', 'Ты это упустил.<br>Попробуй снова!', 'Из твоих партий'),
+   s3=('Разбор партии:<br><em>каждый ход<br>оценён</em>', 'Вот где всё<br>изменилось.', 'Блестящий', 'Зевок'),
+   s4=('Твои зевки<br>становятся<br><em>задачами</em>', 'Ты это упустил.<br>Попробуй снова!', 'Из твоих партий'),
    s5=('План на<br><em>каждый день</em>', 'Десять минут<br>в день. Вперёд!'),
-   s6=('Боты от<br><em>600 до 2300</em>', 'Начни с Pip.<br>Дойди до Vera.'),
+   s6=('ИИ-боты<br><em>от 600 до 2300</em>', 'Начни с Pip.<br>Дойди до Vera.'),
    s7=('Узнай, что<br>стоит тебе<br><em>очков</em>', 'Ты упускаешь<br>бесплатные взятия.'),
    s8=('Плати один раз,<br><em>пользуйся<br>всегда</em>', 'Месяц, год<br>или навсегда.')),
  'es': dict(
    app='Chess Coach', h1='Tu propio<br><em>entrenador<br>de ajedrez</em>', sub='Aprende de las partidas que juegas.',
    l1=('Stockfish 18', 'En tu iPhone'), l2=('Sin anuncios', 'Sin rastreo'),
    s2=('Un entrenador que<br><em>explica</em> cada<br>error', 'Mmm. Esa pieza<br>se puede capturar.', 'Error detectado'),
-   s3=('Cada jugada,<br><em>evaluada</em>', 'Aquí cambió<br>la partida.', 'Brillante', 'Error grave'),
+   s3=('Análisis:<br><em>cada jugada<br>evaluada</em>', 'Aquí cambió<br>la partida.', 'Brillante', 'Error grave'),
    s4=('Tus errores<br>se vuelven<br><em>problemas</em>', 'Se te escapó esto.<br>¡Inténtalo otra vez!', 'De tus propias partidas'),
    s5=('Un plan para<br><em>cada día</em>', 'Diez minutos<br>al día. ¡Vamos!'),
-   s6=('Bots de<br><em>600 a 2300</em>', 'Empieza con Pip.<br>Llega hasta Vera.'),
+   s6=('Bots con IA<br><em>de 600 a 2300</em>', 'Empieza con Pip.<br>Llega hasta Vera.'),
    s7=('Descubre qué te<br>cuesta <em>puntos</em>', 'Te dejas capturas<br>gratis.'),
    s8=('Paga una vez,<br><em>úsalo siempre</em>', 'Mensual, anual<br>o para siempre.')),
  'hi': dict(
    app='Chess Coach', h1='तुम्हारा अपना<br><em>शतरंज कोच</em>', sub='तुम्हारे खेले गेम से सीखता है।',
    l1=('Stockfish 18', 'तुम्हारे iPhone पर'), l2=('कोई विज्ञापन नहीं', 'कोई ट्रैकिंग नहीं'),
    s2=('ऐसा कोच जो हर<br>गलती <em>समझाए</em>', 'हम्म। यह मोहरा<br>पिट सकता है।', 'ब्लंडर पकड़ा'),
-   s3=('हर चाल का<br><em>ग्रेड</em>', 'यहीं से गेम<br>पलटा।', 'ब्रिलियंट', 'ब्लंडर'),
+   s3=('गेम रिव्यू:<br><em>हर चाल का<br>ग्रेड</em>', 'यहीं से गेम<br>पलटा।', 'ब्रिलियंट', 'ब्लंडर'),
    s4=('तुम्हारी गलतियाँ<br>बनें <em>पज़ल</em>', 'यह छूट गया था।<br>फिर कोशिश करो!', 'तुम्हारे अपने गेम से'),
    s5=('हर दिन का<br><em>प्लान</em>', 'रोज़ दस मिनट।<br>चलो शुरू करें!'),
-   s6=('बॉट्स<br><em>600 से 2300</em> तक', 'Pip से शुरू करो।<br>Vera तक पहुँचो।'),
+   s6=('AI बॉट्स<br><em>600 से 2300</em> तक', 'Pip से शुरू करो।<br>Vera तक पहुँचो।'),
    s7=('देखो किससे<br><em>पॉइंट</em> कटते हैं', 'तुम फ़्री कैप्चर<br>छोड़ देते हो।'),
    s8=('एक बार पेमेंट,<br><em>हमेशा के लिए</em>', 'महीना, साल<br>या हमेशा।')),
 }
@@ -121,12 +121,14 @@ for lang, t in T.items():
 <div class="top"><div class="app"><img src="file://{S}/icon.png"><span>{t['app']}</span></div>
 <h1>{t['h1']}</h1><p>{t['sub']}</p></div>
 <div class="laurels">{laurel(*t['l1'])}{laurel(*t['l2'])}</div>''', BANNER)
-    h, b, c = t['s2']; tilt(lang, '02', h, 'coach', 'concerned', b, chip(640, 1420, '#FF3B46', '??', c))
-    h, b, c1, c2 = t['s3']; tilt(lang, '03', h, 'review', 'thinking', b,
+    # Order for 1.5 ASO (2026-12-28): the first three show in search results, so game review and
+    # puzzles follow the banner. Each slide keeps its own tilt side (RIGHT or left) from before.
+    h, b, c1, c2 = t['s3']; tilt(lang, '02', h, 'review', 'thinking', b,
                                  chip(80, 1020, '#26C2A3', '!!', c1) + chip(760, 1240, '#FF3B46', '??', c2), **RIGHT)
-    h, b, c = t['s4']; tilt(lang, '04', h, 'puzzles', 'neutral', b, chip(560, 760, '#FF6A1A', '♞', c))
-    h, b = t['s5']; tilt(lang, '05', h, 'home', 'pleased', b, **RIGHT)
-    h, b = t['s6']; tilt(lang, '06', h, 'bots', 'neutral', b)
-    h, b = t['s7']; tilt(lang, '07', h, 'profile', 'thinking', b, **RIGHT)
+    h, b, c = t['s4']; tilt(lang, '03', h, 'puzzles', 'neutral', b, chip(560, 760, '#FF6A1A', '♞', c))
+    h, b = t['s5']; tilt(lang, '04', h, 'home', 'pleased', b, **RIGHT)
+    h, b, c = t['s2']; tilt(lang, '05', h, 'coach', 'concerned', b, chip(640, 1420, '#FF3B46', '??', c))
+    h, b = t['s7']; tilt(lang, '06', h, 'profile', 'thinking', b, **RIGHT)
+    h, b = t['s6']; tilt(lang, '07', h, 'bots', 'neutral', b)
     h, b = t['s8']; tilt(lang, '08', h, 'paywall', 'pleased', b)
     print(lang)

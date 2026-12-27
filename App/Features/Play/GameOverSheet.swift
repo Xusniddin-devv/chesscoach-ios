@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import ChessCore
 
 /// The result panel over the final position, chess.com style: both players facing each other
@@ -27,6 +28,7 @@ struct GameOverSheet: View {
     private var user: Piece.Color { session.userColor }
 
     @State private var contentHeight: CGFloat = 0
+    @Environment(\.requestReview) private var requestReview
     @State private var barHeight: CGFloat = 0
 
     private var detent: PresentationDetent {
@@ -72,6 +74,7 @@ struct GameOverSheet: View {
         .presentationDetents([detent])
         .presentationBackground(DS.Color.surface)
         .presentationBackgroundInteraction(.enabled(upThrough: detent))
+        .onAppear { if model.outcome == .won { requestReview.ifGoodMoment(.wonGame, after: .seconds(2.5)) } }
     }
 
     // MARK: Header

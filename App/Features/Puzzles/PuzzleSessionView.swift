@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import SwiftData
 import ChessCore
 
@@ -12,6 +13,7 @@ struct PuzzleSessionView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.requestReview) private var requestReview
     @State private var model: PuzzleSessionModel?
 
     var body: some View {
@@ -27,6 +29,9 @@ struct PuzzleSessionView: View {
             #if DEBUG
             await Self.debugSolve(next)
             #endif
+        }
+        .onChange(of: model?.solvedCount ?? 0) { _, solved in
+            if solved == ReviewPrompt.puzzleRun { requestReview.ifGoodMoment(.puzzleRun, after: .seconds(2)) }
         }
     }
 

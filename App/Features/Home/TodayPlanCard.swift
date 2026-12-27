@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import SwiftData
 import ChessCore
 
@@ -13,6 +14,7 @@ struct TodayPlanCard: View {
 
     @Environment(\.modelContext) private var context
     @Environment(Entitlements.self) private var entitlements
+    @Environment(\.requestReview) private var requestReview
     @Query(sort: \TrainingPlanRecord.created, order: .reverse) private var plans: [TrainingPlanRecord]
     @Query(sort: \UserProfile.updated, order: .reverse) private var profiles: [UserProfile]
     @Query private var progress: [PuzzleProgress]
@@ -59,6 +61,7 @@ struct TodayPlanCard: View {
                     .font(DS.Font.subheadline)
                     .foregroundStyle(DS.Color.textSecondary)
                     .padding(.top, DS.Spacing.m)
+                    .onAppear { requestReview.ifGoodMoment(.planDone) }
             }
         }
         .fullScreenCover(item: $session) { PuzzleSessionView(setup: $0) }
