@@ -16,3 +16,7 @@ Config/Secrets.xcconfig
 
 # Third-party design references (Mobbin, Dribbble, other apps): local only, never public
 docs/design/references/
+
+# Raw simulator captures for the store screenshots (regenerate with gen.py)
+docs/store/screenshots/source/captures/
+__pycache__/

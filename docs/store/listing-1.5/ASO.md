@@ -67,11 +67,13 @@ The app itself is in English, Spanish, Russian, Hindi, Uzbek and Korean. German,
    1. "Your own chess coach": reviews the games you play
    2. "Game review: every move graded"
    3. "Your blunders become puzzles"
-   4. "A coach that explains every mistake"
-   5. "AI bots rated 600 to 2300"
-   6. "A plan for each day"
-   7. "See what costs you points"
+   4. "A plan for each day"
+   5. "A coach that explains every mistake"
+   6. "See what costs you points"
+   7. "AI bots rated 600 to 2300"
    8. "Pay once, keep it forever"
+
+   The screens are real simulator captures of one imported chess.com account (`source/captures/`, gitignored). `python3 docs/store/screenshots/source/gen.py <captures dir> en ru es hi ko` rebuilds them. The paywall shot shows the regular prices, so it stays true after the launch offer ends on Feb 1.
 
    Apple is reported to read screenshot captions for search since 2025. Don't write chess.com or Lichess on screenshots; say "your online games".
 3. **In-app events** show in search and on the product page. One needs a real time-limited thing in the app, for example a New Year puzzle challenge.
@@ -84,6 +86,6 @@ The app itself is in English, Spanish, Russian, Hindi, Uzbek and Korean. German,
   1. Paste the name, subtitle and keywords for each language, and add Korean as a new language.
   2. Add Spanish (Mexico) if it is missing.
   3. Add the new languages: English (U.K.), English (Australia), English (Canada), German, French, Portuguese (Brazil), Italian, Turkish and Japanese. Optionally add Chinese (Simplified) and Vietnamese with the English text.
-  4. Upload new screenshots.
+  4. Upload new screenshots (6.9-inch, 1320×2868) from `docs/store/screenshots/`: `en` for every English listing and for German, French, Portuguese, Italian, Turkish and Japanese; `ru`, `es` (both Spanish listings), `hi` and `ko` for their own languages.
   5. Submit.
 - **About two weeks after release:** run the rank checks again, and swap out keywords that still don't rank.
