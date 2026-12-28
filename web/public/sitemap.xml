@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The home page and the static pages (public/<name>/index.html). The app's own screens are one
+     page to a search engine: each names https://chessc.uz/ as its canonical address. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://chessc.uz/</loc></url>
+  <url><loc>https://chessc.uz/pricing/</loc></url>
+  <url><loc>https://chessc.uz/terms/</loc></url>
+  <url><loc>https://chessc.uz/privacy/</loc></url>
+  <url><loc>https://chessc.uz/refunds/</loc></url>
+</urlset>

@@ -82,8 +82,9 @@ export default defineConfig(({ mode }) => ({
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,webp,png,ico,wasm,json,txt}'],
         // Alternative piece sets, character sets and board looks load on first use instead.
-        // The share image is for link previews, never shown in the app.
-        globIgnores: ['assets/pieces/{glass,marble,metal,wood}/**', 'assets/characters/**', 'assets/boards/**', 'og-image.jpg'],
+        // The share image is for link previews, never shown in the app. Text files at the top
+        // level (robots.txt, the IndexNow key) are for search engines; the licences are a folder down.
+        globIgnores: ['assets/pieces/{glass,marble,metal,wood}/**', 'assets/characters/**', 'assets/boards/**', 'og-image.jpg', '*.txt'],
         // Pages come from the network first, so a deploy shows up on the next load. A precached
         // app shell must never be the first choice: right after a deploy the edge can still hand
         // the worker the previous index.html under the new revision, and that stale shell then
