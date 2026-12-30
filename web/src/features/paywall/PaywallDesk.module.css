@@ -1,0 +1,121 @@
+/* The paywall on desktop: what Pro does on the left, the one tile and Buy on the right. Full
+   screen at the end of onboarding / at launch; a centred 880 px modal from a Pro feature. */
+.page {
+  min-height: 100dvh;
+  display: flex;
+}
+.split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  animation: appear 260ms ease-out;
+}
+.left {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  background: var(--color-surface);
+}
+.right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-l);
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 48px 32px 24px;
+}
+.close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.headline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 40px;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+.tileWrap {
+  width: 280px;
+}
+.note {
+  margin: 0;
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.freeLink {
+  text-align: left;
+  padding: 0;
+}
+.links nav {
+  justify-content: flex-start;
+}
+
+/* The in-app modal. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 0.55);
+  animation: fade 200ms ease-out;
+}
+.inModal {
+  flex: none;
+  width: min(880px, 100%);
+  min-height: 0;
+  max-height: calc(100dvh - 48px);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--color-background);
+}
+.inModal .left {
+  padding: 40px 32px;
+}
+.inModal .right {
+  padding: 56px 36px 20px;
+}
+.inModal .headline {
+  font-size: 32px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .split,
+  .layer {
+    animation: none;
+  }
+}

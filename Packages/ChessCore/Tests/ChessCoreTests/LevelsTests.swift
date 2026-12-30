@@ -4,9 +4,14 @@ import Testing
 
 @Test func botStylesAcrossTheLadder() {
     let t = BotTuning.builtIn
-    #expect(botStyle(elo: 600, tuning: t) == .humanlike(HumanlikeStyle(depth: 8, multiPV: 12, temperatureCp: 250, blunderChance: 0.21)))
-    if case .humanlike(let s) = botStyle(elo: 900, tuning: t) {  // halfway between 800 and 1000
-        #expect(s.temperatureCp == 162.5 && abs(s.blunderChance - 0.11) < 1e-9)
+    let first = t.sight[0]
+    #expect(botStyle(elo: first.elo, tuning: t) == .humanlike(HumanlikeStyle(
+        depth: first.depth, multiPV: t.sightMultiPV, temperatureCp: first.temperatureCp, blunderChance: first.blunderChance)))
+    var mid = t
+    mid.sight = [.init(elo: 800, depth: 1, temperatureCp: 120, blunderChance: 0.2),
+                 .init(elo: 1000, depth: 2, temperatureCp: 80, blunderChance: 0.1)]
+    if case .humanlike(let s) = botStyle(elo: 900, tuning: mid) {  // halfway: depth 1.5 rounds up
+        #expect(s.depth == 2 && s.temperatureCp == 100 && abs(s.blunderChance - 0.15) < 1e-9)
     } else {
         Issue.record("900 should be humanlike")
     }
@@ -17,13 +22,13 @@ import Testing
 }
 
 @Test func everyLadderBotIsWeakerThanTheOneAbove() {
-    // Humanlike bots: a higher rating never raises temperature or blunder chance.
-    var last = (temperature: Double.infinity, blunder: Double.infinity)
+    // Humanlike bots: a higher rating never looks shallower, nor raises temperature or blunder chance.
+    var last = (depth: 0, temperature: Double.infinity, blunder: Double.infinity)
     for bot in Bot.all {
         switch botStyle(elo: bot.elo, tuning: .builtIn) {
         case .humanlike(let s):
-            #expect(s.temperatureCp <= last.temperature && s.blunderChance <= last.blunder)
-            last = (s.temperatureCp, s.blunderChance)
+            #expect(s.depth >= last.depth && s.temperatureCp <= last.temperature && s.blunderChance <= last.blunder)
+            last = (s.depth, s.temperatureCp, s.blunderChance)
         case .limited(let elo, _):
             #expect(elo >= 1320 && elo <= 3190)
         case .full:
@@ -34,17 +39,18 @@ import Testing
 
 @Test func tuningIsSanitized() {
     var t = BotTuning.builtIn
-    t.humanlikeMultiPV = 500
+    t.sightMultiPV = 500
     t.limitedMovetimeMs = 0
-    t.anchors = [.init(elo: 1000, temperatureCp: .nan, blunderChance: 0.1)]
+    t.sight = [.init(elo: 1000, depth: 2, temperatureCp: .nan, blunderChance: 0.1)]
     let clean = t.sanitized()
-    #expect(clean.humanlikeMultiPV == 20 && clean.limitedMovetimeMs == 100)
-    #expect(clean.anchors == BotTuning.builtIn.anchors)
+    #expect(clean.sightMultiPV == 20 && clean.limitedMovetimeMs == 100)
+    #expect(clean.sight == BotTuning.builtIn.sight)
     let swapped = BotTuning(humanlikeBelow: 1500, uciEloOffset: 0, limitedMovetimeMs: 800, fullFrom: 2500,
-                            fullDepth: 15, humanlikeDepth: 8, humanlikeMultiPV: 8,
-                            anchors: [.init(elo: 1200, temperatureCp: 50, blunderChance: 0.9),
-                                      .init(elo: 600, temperatureCp: 150, blunderChance: 0.1)]).sanitized()
-    #expect(swapped.anchors.map(\.elo) == [600, 1200] && swapped.anchors[1].blunderChance == 0.5)
+                            fullDepth: 15, sightMultiPV: 8,
+                            sight: [.init(elo: 1200, depth: 99, temperatureCp: 50, blunderChance: 0.9),
+                                    .init(elo: 600, depth: 0, temperatureCp: 150, blunderChance: 0.1)]).sanitized()
+    #expect(swapped.sight.map(\.elo) == [600, 1200] && swapped.sight.map(\.depth) == [1, 12])
+    #expect(swapped.sight[1].blunderChance == 0.5)
 }
 
 @Test func tuningDecodesFromJSON() throws {
@@ -93,10 +99,24 @@ private func pickCounts(_ style: HumanlikeStyle, runs: Int = 4000) -> [String: I
     #expect(counts["g2g4"] == nil && counts["a2a3"] == nil)
 }
 
-@Test func blunderChancePlaysMovesOutsideTheLines() {
-    let counts = pickCounts(HumanlikeStyle(depth: 8, multiPV: 8, temperatureCp: 1, blunderChance: 0.2))
-    let random = counts["g2g4", default: 0] + counts["a2a3", default: 0]
-    #expect((300...500).contains(random))  // 0.2 × 4000 × 2 of the 4 non-best moves
+@Test func blunderChancePlaysAnotherLineNeverAnOffListMove() {
+    let counts = pickCounts(HumanlikeStyle(depth: 2, multiPV: 8, temperatureCp: 1, blunderChance: 0.2))
+    // 0.2 × 4000 careless picks, split over the two lines that are not the best one
+    #expect((650...950).contains(counts["d2d4", default: 0] + counts["f2f3", default: 0]))
+    #expect(counts["g2g4"] == nil && counts["a2a3"] == nil)
+}
+
+@Test func anObviousWinIsNeverSkippedCarelessly() {
+    // A free queen: 600 cp ahead of the next line, so the careless branch never fires.
+    let lines = [PVLine(multipv: 1, depth: 2, score: Score(cp: 650), pv: ["e4d5"]),
+                 PVLine(multipv: 2, depth: 2, score: Score(cp: 50), pv: ["g1f3"]),
+                 PVLine(multipv: 3, depth: 2, score: Score(cp: 40), pv: ["b1c3"])]
+    var rng = SeededRNG(state: 3)
+    let style = HumanlikeStyle(depth: 2, multiPV: 8, temperatureCp: 60, blunderChance: 0.5)
+    let picks = (0..<500).map { _ in
+        pickHumanlikeMove(lines: lines, legalMoves: ["e4d5", "g1f3", "b1c3"], style: style, using: &rng)
+    }
+    #expect(picks.allSatisfy { $0 == "e4d5" })
 }
 
 @Test func pickerFallsBackToALegalMove() {

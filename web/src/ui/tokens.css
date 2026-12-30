@@ -1,0 +1,109 @@
+/* Design tokens, from App/DesignSystem/Tokens.swift (DS) and docs/design/decisions.md.
+   Sizes are iOS points at the default Dynamic Type size, used 1:1 as CSS px. */
+
+:root {
+  /* Colour (DS.Color) */
+  --color-background: #131516;
+  --color-surface: #1d2022;
+  --color-surface2: #2a2e31;
+  --color-text: #eceeee;
+  --color-text-secondary: rgb(236 238 238 / 0.6);
+  --color-accent: #ff6a1a;
+  --color-accent-pressed: #cc4f0c;
+  --color-on-accent: #ffffff;
+  --color-danger: #ff3b46;
+  --color-board-light: #d6d9d8;
+  --color-board-dark: #7d8483;
+  /* Board looks (App/Board/BoardLook.swift BoardTheme): stone = the default colours above;
+     walnut / marble / ice also have textures in /assets/boards/. */
+  --board-walnut-light: #e4d0b9;
+  --board-walnut-dark: #694a37;
+  --board-marble-light: #dddddd;
+  --board-marble-dark: #75776a;
+  --board-ice-light: #cdd9e3;
+  --board-ice-dark: #4f7999;
+  /* Dark text / glyph colour on light fills. */
+  --color-ink: #131516;
+
+  /* Move-class badge fills (DS.Color.moveClass); glyph = ink, 2 pt ring = background. */
+  --class-brilliant: #22b3a6;
+  --class-great: #4f8ce0;
+  --class-best: #6daa3c;
+  --class-excellent: #a4c766;
+  --class-good: #93b07c;
+  --class-book: #b48a62;
+  --class-forced: #aeb2b1;
+  --class-inaccuracy: #f2c14e;
+  --class-mistake: #f59a2e;
+  --class-miss: #f2786b;
+  --class-blunder: #ff3b46;
+  --class-glyph: var(--color-ink);
+  --class-ring: var(--color-background);
+
+  /* Radius (DS.Radius) */
+  --radius-small: 8px;
+  --radius-medium: 14px;
+  --radius-large: 20px;
+
+  /* Spacing, 4 pt grid (DS.Spacing). Screen margin and card padding = m. */
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-sm: 12px;
+  --space-m: 16px;
+  --space-l: 24px;
+  --space-xl: 32px;
+
+  /* Fonts: system words, mono numbers (clocks, Elo, accuracy, scores, move numbers). */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Roboto Mono', 'Liberation Mono', monospace;
+
+  /* Type scale (DS.Font, iOS default Dynamic Type sizes). */
+  --type-large-title-size: 34px; /* .largeTitle bold */
+  --type-large-title-weight: 700;
+  --type-title-size: 22px; /* .title2 bold */
+  --type-title-weight: 700;
+  --type-title3-size: 20px; /* .title3 */
+  --type-headline-size: 17px; /* .headline semibold */
+  --type-headline-weight: 600;
+  --type-body-size: 17px; /* .body regular */
+  --type-body-weight: 400;
+  --type-callout-size: 16px; /* .callout */
+  --type-subheadline-size: 15px; /* .subheadline regular */
+  --type-footnote-size: 13px; /* .footnote; SectionLabel 13 semibold */
+  --type-caption-size: 12px; /* .caption regular */
+  --type-label-size: 11px; /* .caption2 semibold */
+  --type-label-weight: 600;
+  --type-numeral-large-size: 34px; /* .largeTitle mono semibold */
+  --type-numeral-large-weight: 600;
+  --type-numeral-size: 17px; /* .headline mono medium */
+  --type-numeral-weight: 500;
+  --type-clock-size: 20px; /* .title3 mono semibold */
+  --type-clock-weight: 600;
+  --type-badge-glyph-size: 12px; /* fixed, heavy */
+  --type-badge-glyph-weight: 800;
+
+  /* Fixed component sizes from decisions.md. */
+  --badge-size: 22px;
+  --badge-ring: 2px;
+  --player-bar-height: 44px;
+  --move-strip-height: 36px;
+
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

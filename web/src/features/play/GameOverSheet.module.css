@@ -1,0 +1,201 @@
+.sheet {
+  display: flex;
+  flex-direction: column;
+}
+.content {
+  padding: 44px var(--space-m) var(--space-l);
+}
+.header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+.confetti {
+  position: absolute;
+  left: calc(-1 * var(--space-m));
+  right: calc(-1 * var(--space-m));
+  top: -44px;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.player {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.playerAvatar {
+  position: relative;
+  margin-bottom: 4px;
+}
+.winnerRing {
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--color-accent);
+  border-radius: 18px;
+}
+.playerName {
+  font-size: var(--type-headline-size);
+  font-weight: var(--type-headline-weight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.playerDetail {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.score {
+  position: relative;
+  width: 128px;
+  flex: none;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+}
+.scoreText {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.reason {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.accuracyRow {
+  display: flex;
+  align-items: baseline;
+  margin-top: var(--space-l);
+}
+.accuracy {
+  flex: 1;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+.accuracyLabel {
+  width: 96px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.chipsRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+  margin-top: var(--space-sm);
+}
+.chipsRow > * {
+  flex: 1;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 3px;
+  border-radius: 999px;
+  background: var(--color-background);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.chipBadge {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.analysing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+.analysingBar {
+  position: relative;
+  width: 72px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-background);
+  overflow: hidden;
+}
+.analysingBar span {
+  position: absolute;
+  inset: 0;
+  background: var(--color-text-secondary);
+  transform-origin: left;
+  transition: transform 300ms;
+}
+.gap {
+  margin-top: var(--space-m);
+}
+.moment {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: var(--space-l);
+  padding: var(--space-sm);
+  border-radius: var(--radius-large);
+  background: var(--color-background);
+  animation: fade 350ms ease-out;
+}
+.momentText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.momentTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.momentLine {
+  font-size: 15px;
+}
+.buttons {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-s) var(--space-m);
+  background: var(--color-surface);
+}
+.buttonRow {
+  display: flex;
+  gap: var(--space-sm);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

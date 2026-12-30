@@ -12,13 +12,17 @@ public enum BotStyle: Equatable, Sendable {
 }
 
 public struct HumanlikeStyle: Equatable, Sendable {
-    /// Search depth of the full-strength pass that scores the candidate moves.
+    /// How far the bot looks: the depth of the search that scores its candidate moves. Shallow
+    /// on purpose: Stockfish's quiescence search still sees a hanging piece, a recapture or a
+    /// mate in one, but deeper tactics (a fork two moves away, a pin that wins later) go unseen,
+    /// which is how people at these ratings actually lose material.
     public var depth: Int
-    /// Candidate moves scored by that pass.
+    /// Candidate moves the bot weighs (MultiPV of that search).
     public var multiPV: Int
-    /// Softmax temperature over the candidates' centipawn loss: higher plays worse moves.
+    /// Softmax temperature over how much worse each candidate looks: higher plays looser moves.
     public var temperatureCp: Double
-    /// Chance of a random legal move instead (a hung piece, a missed threat).
+    /// Chance of playing another of the candidates instead of weighing them (a careless move it
+    /// didn't check). Always a move the search put on its list, never a random legal move.
     public var blunderChance: Double
 
     public init(depth: Int, multiPV: Int, temperatureCp: Double, blunderChance: Double) {
@@ -33,13 +37,16 @@ public struct HumanlikeStyle: Equatable, Sendable {
 /// replaced at run time by a downloaded copy (`BotTuningSync` in the app), so strength can be
 /// tuned without a new build. Every value is clamped by `sanitized()` before use.
 public struct BotTuning: Codable, Equatable, Sendable {
-    public struct Anchor: Codable, Equatable, Sendable {
+    public struct SightAnchor: Codable, Equatable, Sendable {
         public var elo: Int
+        /// Search depth (rounded when interpolated).
+        public var depth: Int
         public var temperatureCp: Double
         public var blunderChance: Double
 
-        public init(elo: Int, temperatureCp: Double, blunderChance: Double) {
+        public init(elo: Int, depth: Int, temperatureCp: Double, blunderChance: Double) {
             self.elo = elo
+            self.depth = depth
             self.temperatureCp = temperatureCp
             self.blunderChance = blunderChance
         }
@@ -54,43 +61,43 @@ public struct BotTuning: Codable, Equatable, Sendable {
     /// Ratings from this up play at full strength (lesson opponents use 3000).
     public var fullFrom: Int
     public var fullDepth: Int
-    public var humanlikeDepth: Int
-    public var humanlikeMultiPV: Int
-    /// Temperature and blunder chance by rating, interpolated linearly between anchors.
-    public var anchors: [Anchor]
+    /// Candidate moves a humanlike bot weighs.
+    public var sightMultiPV: Int
+    /// Depth, temperature and blunder chance by rating, interpolated linearly between anchors.
+    public var sight: [SightAnchor]
 
     public init(humanlikeBelow: Int, uciEloOffset: Int, limitedMovetimeMs: Int, fullFrom: Int,
-                fullDepth: Int, humanlikeDepth: Int, humanlikeMultiPV: Int, anchors: [Anchor]) {
+                fullDepth: Int, sightMultiPV: Int, sight: [SightAnchor]) {
         self.humanlikeBelow = humanlikeBelow
         self.uciEloOffset = uciEloOffset
         self.limitedMovetimeMs = limitedMovetimeMs
         self.fullFrom = fullFrom
         self.fullDepth = fullDepth
-        self.humanlikeDepth = humanlikeDepth
-        self.humanlikeMultiPV = humanlikeMultiPV
-        self.anchors = anchors
+        self.sightMultiPV = sightMultiPV
+        self.sight = sight
     }
 
     public static let builtIn = BotTuning(
         humanlikeBelow: 1500, uciEloOffset: 200, limitedMovetimeMs: 800,
-        fullFrom: 2500, fullDepth: 15, humanlikeDepth: 8, humanlikeMultiPV: 12,
-        // From two BotCalibration runs, aimed at human ACPL for each rating (docs/reference/
-        // engine-measurements.md). Keep in step with gh-pages config/bots.json.
-        anchors: [
-            Anchor(elo: 600, temperatureCp: 250, blunderChance: 0.21),
-            Anchor(elo: 800, temperatureCp: 190, blunderChance: 0.14),
-            Anchor(elo: 1000, temperatureCp: 135, blunderChance: 0.08),
-            Anchor(elo: 1300, temperatureCp: 80, blunderChance: 0.035),
-            Anchor(elo: 1500, temperatureCp: 60, blunderChance: 0.02),
+        fullFrom: 2500, fullDepth: 15, sightMultiPV: 16,
+        // Calibrated 2026-12-20 on Stockfish 18 lite: self-play from 18 openings plus hung-piece and
+        // mate-in-1 probes (docs/reference/engine-measurements.md). Keep in step with gh-pages config/bots.json.
+        sight: [
+            SightAnchor(elo: 600, depth: 1, temperatureCp: 90, blunderChance: 0.38),
+            SightAnchor(elo: 800, depth: 1, temperatureCp: 75, blunderChance: 0.28),
+            SightAnchor(elo: 1000, depth: 2, temperatureCp: 55, blunderChance: 0.18),
+            SightAnchor(elo: 1300, depth: 2, temperatureCp: 40, blunderChance: 0.09),
+            SightAnchor(elo: 1500, depth: 3, temperatureCp: 32, blunderChance: 0.05),
         ])
 
     /// Every value inside safe bounds, anchors sorted; no anchors falls back to the built-in ones.
     public func sanitized() -> BotTuning {
         func clamp<T: Comparable>(_ v: T, _ lo: T, _ hi: T) -> T { min(max(v, lo), hi) }
-        let cleanAnchors = anchors
+        let cleanAnchors = sight
             .filter { $0.temperatureCp.isFinite && $0.blunderChance.isFinite }
-            .map { Anchor(elo: clamp($0.elo, 0, 4000), temperatureCp: clamp($0.temperatureCp, 1, 1000),
-                          blunderChance: clamp($0.blunderChance, 0, 0.5)) }
+            .map { SightAnchor(elo: clamp($0.elo, 0, 4000), depth: clamp($0.depth, 1, 12),
+                               temperatureCp: clamp($0.temperatureCp, 1, 1000),
+                               blunderChance: clamp($0.blunderChance, 0, 0.5)) }
             .sorted { $0.elo < $1.elo }
         return BotTuning(
             humanlikeBelow: clamp(humanlikeBelow, 0, 4000),
@@ -98,9 +105,8 @@ public struct BotTuning: Codable, Equatable, Sendable {
             limitedMovetimeMs: clamp(limitedMovetimeMs, 100, 5000),
             fullFrom: clamp(fullFrom, 1500, 4000),
             fullDepth: clamp(fullDepth, 4, 22),
-            humanlikeDepth: clamp(humanlikeDepth, 1, 16),
-            humanlikeMultiPV: clamp(humanlikeMultiPV, 2, 20),
-            anchors: cleanAnchors.isEmpty ? BotTuning.builtIn.anchors : cleanAnchors)
+            sightMultiPV: clamp(sightMultiPV, 2, 20),
+            sight: cleanAnchors.isEmpty ? BotTuning.builtIn.sight : cleanAnchors)
     }
 
     /// The tuning bots use now. Starts as `builtIn`; the app swaps in a downloaded copy.
@@ -120,39 +126,50 @@ public func botStyle(elo: Int, tuning: BotTuning = .current) -> BotStyle {
         return .limited(uciElo: min(max(elo - tuning.uciEloOffset, lowest), highest),
                         movetimeMs: tuning.limitedMovetimeMs)
     }
-    let anchors = tuning.anchors
-    let temperature: Double, blunder: Double
+    let anchors = tuning.sight
+    let depth: Double, temperature: Double, blunder: Double
     if let first = anchors.first, elo <= first.elo {
-        (temperature, blunder) = (first.temperatureCp, first.blunderChance)
+        (depth, temperature, blunder) = (Double(first.depth), first.temperatureCp, first.blunderChance)
     } else if let last = anchors.last, elo >= last.elo {
-        (temperature, blunder) = (last.temperatureCp, last.blunderChance)
+        (depth, temperature, blunder) = (Double(last.depth), last.temperatureCp, last.blunderChance)
     } else if let i = anchors.firstIndex(where: { $0.elo >= elo }), i > 0 {
         let a = anchors[i - 1], b = anchors[i]
         let t = Double(elo - a.elo) / Double(max(b.elo - a.elo, 1))
+        depth = Double(a.depth) + Double(b.depth - a.depth) * t
         temperature = a.temperatureCp + (b.temperatureCp - a.temperatureCp) * t
         blunder = a.blunderChance + (b.blunderChance - a.blunderChance) * t
     } else {
-        (temperature, blunder) = (100, 0.05)  // unreachable: sanitized tunings have anchors
+        (depth, temperature, blunder) = (2, 80, 0.05)  // unreachable: sanitized tunings have anchors
     }
-    return .humanlike(HumanlikeStyle(depth: tuning.humanlikeDepth, multiPV: tuning.humanlikeMultiPV,
+    return .humanlike(HumanlikeStyle(depth: max(1, Int(depth.rounded())), multiPV: tuning.sightMultiPV,
                                      temperatureCp: temperature, blunderChance: blunder))
 }
 
-/// A humanlike bot's move: usually one of the engine's top lines, weighted by
-/// `exp(-cpLoss / temperature)`, sometimes (`blunderChance`) a random legal move. `lines` are
-/// scored from the side to move. Falls back to a random legal move when no line is usable.
+/// When the best line beats the next by this much (a free piece, a mate), the bot has seen it
+/// and never makes a careless move instead: people at every rating notice those far more
+/// reliably than they avoid quiet mistakes.
+public let obviousGainCp: Double = 250
+
+/// A humanlike bot's move from its shallow search's lines (scored from the side to move):
+/// usually weighted by `exp(-(best - cp) / temperature)`, sometimes (`blunderChance`, never when
+/// the best line is obvious) another of the lines at random. Falls back to a random legal move
+/// only when no line is usable.
 public func pickHumanlikeMove<R: RandomNumberGenerator>(
     lines: [PVLine], legalMoves: [String], style: HumanlikeStyle, using rng: inout R
 ) -> String {
-    let candidates: [(move: String, cp: Double)] = lines.compactMap { line in
-        guard let move = line.pv.first, legalMoves.contains(move) else { return nil }
-        return (move, toCp(line.score, sideToMove: .white))
+    var candidates: [(move: String, cp: Double)] = []
+    for line in lines {
+        guard let move = line.pv.first, legalMoves.contains(move),
+              !candidates.contains(where: { $0.move == move }) else { continue }
+        candidates.append((move, toCp(line.score, sideToMove: .white)))
     }
     guard let best = candidates.max(by: { $0.cp < $1.cp }) else {
         return legalMoves.randomElement(using: &rng) ?? ""
     }
-    if legalMoves.count > 1, Double.random(in: 0..<1, using: &rng) < style.blunderChance {
-        return legalMoves.filter { $0 != best.move }.randomElement(using: &rng) ?? best.move
+    let others = candidates.filter { $0.move != best.move }
+    let obvious = others.allSatisfy { best.cp - $0.cp >= obviousGainCp }
+    if !others.isEmpty, !obvious, Double.random(in: 0..<1, using: &rng) < style.blunderChance {
+        return others.randomElement(using: &rng)?.move ?? best.move
     }
     let temperature = max(style.temperatureCp, 1)
     let weights = candidates.map { exp(-(best.cp - $0.cp) / temperature) }

@@ -1,0 +1,71 @@
+/* Tab and list screens: one centred column (max 720 px on desktop), 20 px margins. */
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: calc(var(--space-sm) + env(safe-area-inset-top)) 20px var(--space-xl);
+}
+.largeTitle {
+  margin: var(--space-sm) 0 var(--space-s);
+  font-size: var(--type-large-title-size);
+  font-weight: var(--type-large-title-weight);
+  letter-spacing: -0.5px;
+}
+.secondary {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.caption {
+  font-size: var(--type-caption-size);
+  color: var(--color-text-secondary);
+}
+.sectionTop {
+  margin-top: 30px;
+  margin-bottom: var(--space-sm);
+}
+.plainButton {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.plainButton:active {
+  opacity: 0.75;
+}
+.loading {
+  min-height: 60vh;
+}
+
+/* The coach saying one line above a tab (Puzzles, Learn). */
+.coachRow {
+  display: flex;
+  align-items: flex-end;
+}
+.coachBubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 18px;
+  padding: var(--space-sm) var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.coachBubble > span {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.32;
+}
+.coachBubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 14px;
+  width: 14px;
+  height: 12px;
+  background: var(--color-surface);
+  clip-path: path('M8 0 Q6 6 0 10 Q6 9 9 9 Z');
+}

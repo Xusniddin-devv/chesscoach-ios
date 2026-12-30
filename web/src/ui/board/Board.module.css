@@ -1,0 +1,115 @@
+.board {
+  position: relative;
+  flex: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.interactive {
+  touch-action: none;
+  cursor: pointer;
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-small);
+  overflow: hidden;
+}
+
+.squares,
+.texture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.texture {
+  background-size: 100% 100%;
+}
+
+.highlight,
+.tint,
+.moveHint,
+.captureHint,
+.rankLabel,
+.fileLabel {
+  position: absolute;
+  width: 12.5%;
+  height: 12.5%;
+  pointer-events: none;
+}
+.highlight {
+  background: var(--color-accent);
+  opacity: 0.3;
+}
+.moveHint::after {
+  content: '';
+  position: absolute;
+  left: 35%;
+  top: 35%;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgb(19 21 22 / 0.22);
+}
+.captureHint::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid rgb(19 21 22 / 0.22);
+}
+
+.rankLabel,
+.fileLabel {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: 1;
+  padding: 3px;
+}
+.fileLabel {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 2px 3px;
+}
+
+.pieces {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12.5%;
+  height: 12.5%;
+  object-fit: contain;
+  will-change: transform;
+  transition: transform 220ms cubic-bezier(0.25, 0.9, 0.3, 1);
+  -webkit-user-drag: none;
+}
+
+.arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.badge {
+  position: absolute;
+  pointer-events: none;
+  z-index: 6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    transition: none;
+  }
+}

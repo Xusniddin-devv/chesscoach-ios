@@ -1,0 +1,8 @@
+# Cloudflare Pages. No rules on purpose.
+#
+# Pages serves a file whenever one exists (/pricing/, /terms/, /privacy/, /refunds/, /assets/*,
+# /sw.js), and because there is no top-level 404.html it treats the project as a single-page app:
+# any other path gets /index.html with 200, and React Router takes it from there.
+#
+# The usual `/* /index.html 200` must not be added: Pages rejects it ("Infinite loop detected in
+# this rule and has been ignored", checked with `wrangler pages dev dist` on 2026-12-13).

@@ -1,0 +1,78 @@
+/* The two provider buttons, stacked, the same width and height (Google's large button is 40 px). */
+.buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-s);
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+.buttons.start {
+  margin: 0;
+}
+.google {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+  color-scheme: normal;
+}
+
+/* Sign in with Apple, black (HIG): Apple's logo, system font, title at ~40% of the height. A
+   hairline keeps the black button's edge on the dark app background, like Google's dark one. */
+.apple {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  width: 100%;
+  padding: 0 var(--space-m);
+  border: 1px solid #8e918f;
+  border-radius: 20px;
+  background: #000;
+  color: #fff;
+  font: 500 16px/1 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.apple:active:not(:disabled) {
+  opacity: 0.8;
+}
+.apple:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.appleLogo {
+  flex: none;
+  width: 15px;
+  height: 18px;
+  margin-top: -2px;
+}
+
+.status {
+  margin: 0;
+  text-align: center;
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+}
+.error {
+  color: var(--color-danger);
+}
+
+/* The paywall's sign-in step and Settings' signed-out row. */
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.reason {
+  margin: 0;
+  text-align: center;
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+}
+.reason.start {
+  text-align: left;
+}

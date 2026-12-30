@@ -1,0 +1,330 @@
+.phone {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+  background: var(--color-background);
+  overflow: hidden;
+}
+.narrationPad {
+  padding: var(--space-xs) var(--space-m) 0;
+}
+.region {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+.boardSlot {
+  position: relative;
+  flex: none;
+}
+.answers {
+  align-self: stretch;
+  padding: 0 var(--space-m);
+}
+
+.desktop {
+  display: flex;
+  height: 100dvh;
+  background: var(--color-background);
+}
+.boardColumn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.panel {
+  flex: none;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-m) 0 0;
+  border-left: 1px solid var(--color-surface2);
+}
+.panel > .narration {
+  margin: 0 var(--space-m);
+}
+.spacer {
+  flex: 1;
+}
+
+/* Top row: X, segmented bar, figure. */
+.topRow {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 52px;
+  padding: 0 var(--space-m) 0 var(--space-xs);
+}
+.close {
+  appearance: none;
+  border: 0;
+  background: none;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.close:active {
+  opacity: 0.6;
+}
+.figure {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+}
+.segments {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  height: 14px;
+}
+.segment {
+  flex: 1;
+  position: relative;
+  border-radius: 7px;
+  background: var(--color-surface2);
+  transition: background-color 300ms;
+}
+.segDone {
+  background: var(--color-accent);
+}
+.segDone::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.28);
+}
+.segMissed {
+  background: rgb(255 59 70 / 0.75);
+}
+.segCurrent {
+  box-shadow: inset 0 0 0 2px rgb(255 106 26 / 0.7);
+}
+
+/* Narration */
+.narration {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 136px;
+  flex: none;
+}
+.coach {
+  margin-left: -10px;
+}
+.lines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 16px;
+}
+.previous {
+  padding: 6px var(--space-sm);
+  border-radius: 14px;
+  background: rgb(29 32 34 / 0.55);
+  color: var(--color-text-secondary);
+  animation: fade 250ms ease-out;
+}
+.previous > span {
+  font-size: 14px;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.current {
+  position: relative;
+  padding: var(--space-sm) var(--space-m);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  animation: pop 350ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  transform-origin: bottom left;
+}
+.current > span {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.current::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 14px;
+  width: 14px;
+  height: 12px;
+  background: var(--color-surface);
+  clip-path: path('M8 0 Q6 6 0 10 Q6 9 9 9 Z');
+}
+
+/* Bottom: the hint + main button, or the band in its place. */
+.bottomArea {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.bottomRow {
+  display: flex;
+  gap: var(--space-sm);
+  padding: var(--space-s) var(--space-m) calc(var(--space-s) + env(safe-area-inset-bottom));
+}
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: 20px var(--space-l) calc(var(--space-xs) + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  color: #fff;
+  animation: slide 380ms cubic-bezier(0.2, 1.15, 0.4, 1);
+}
+.bandTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bandIcon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bandDetail > span {
+  font-size: 16px;
+  font-weight: 500;
+}
+.bandButtons {
+  display: flex;
+  gap: 10px;
+  padding-top: var(--space-xs);
+}
+
+/* Answer pills */
+.pills {
+  display: flex;
+  gap: 10px;
+}
+.pillSan {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .current,
+  .previous {
+    animation: fade 200ms;
+  }
+}
+
+/* ≥ 1280 px: coach · board · progress and buttons. */
+.wide {
+  display: grid;
+  grid-template-columns: clamp(280px, 20vw, 360px) minmax(0, 1fr) clamp(360px, 22vw, 420px);
+  height: 100dvh;
+  background: var(--color-background);
+}
+.wide .boardColumn {
+  min-height: 0;
+}
+.wideInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m) var(--space-m);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.wideSide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding-top: var(--space-m);
+  min-height: 0;
+}
+.wideProgress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 44px;
+  padding: 0 var(--space-m);
+}
+.narrationTall {
+  flex-direction: column;
+  align-items: flex-start;
+  height: auto;
+  gap: var(--space-sm);
+}
+.narrationTall .coach {
+  margin-left: 0;
+}
+.narrationTall .lines {
+  align-self: stretch;
+  padding-bottom: 0;
+  gap: var(--space-s);
+}
+.narrationTall .current > span {
+  -webkit-line-clamp: 8;
+}
+.narrationTall .current::before {
+  left: 54px;
+  top: -9px;
+  bottom: auto;
+  width: 18px;
+  height: 10px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}

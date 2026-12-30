@@ -1,0 +1,48 @@
+{
+    "white": 0,
+    "draws": 1,
+    "black": 0,
+    "moves": [
+        {
+            "uci": "d7d5",
+            "san": "d5",
+            "averageRating": 2280,
+            "white": 0,
+            "draws": 1,
+            "black": 0,
+            "game": {
+                "id": "l2HoHeIT",
+                "winner": null,
+                "black": {
+                    "name": "Staudner, Oliver",
+                    "rating": 2280
+                },
+                "white": {
+                    "name": "Rockenschaub, Manfred",
+                    "rating": 2220
+                },
+                "year": 1996,
+                "month": null
+            },
+            "opening": null
+        }
+    ],
+    "topGames": [
+        {
+            "uci": "d7d5",
+            "id": "l2HoHeIT",
+            "winner": null,
+            "black": {
+                "name": "Staudner, Oliver",
+                "rating": 2280
+            },
+            "white": {
+                "name": "Rockenschaub, Manfred",
+                "rating": 2220
+            },
+            "year": 1996,
+            "month": null
+        }
+    ],
+    "opening": null
+}

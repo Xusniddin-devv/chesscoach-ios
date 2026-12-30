@@ -1,0 +1,1389 @@
+{
+  "// note": "Web-only strings; merged into strings/<lang>.json by scripts/gen-strings.mjs.",
+  "Your games, progress and settings on this device are removed.": {
+    "uz": "Ushbu qurilmadagi oʻyinlaringiz, natijalaringiz va sozlamalaringiz oʻchiriladi.",
+    "ru": "Ваши партии, прогресс и настройки на этом устройстве будут удалены.",
+    "es": "Se eliminan tus partidas, tu progreso y tus ajustes en este dispositivo.",
+    "hi": "इस डिवाइस पर आपके गेम, प्रगति और सेटिंग्स हटा दिए जाएँगे।"
+  },
+  "Bring your chess.com or Lichess games. Every move is read right here on this device. Powered by Stockfish.": {
+    "uz": "chess.com yoki Lichess oʻyinlaringni olib kel. Har bir yurish shu yerning oʻzida, shu qurilmada tahlil qilinadi. Stockfish asosida.",
+    "ru": "Загрузи партии с chess.com или Lichess. Каждый ход разбирается прямо на этом устройстве. На движке Stockfish.",
+    "es": "Trae tus partidas de chess.com o Lichess. Cada jugada se analiza aquí mismo, en este dispositivo. Funciona con Stockfish.",
+    "hi": "अपने chess.com या Lichess गेम लाओ। हर चाल यहीं इसी डिवाइस पर पढ़ी जाती है। Stockfish से चलता है।"
+  },
+  "Reads your games on this device · Powered by Stockfish": {
+    "uz": "Oʻyinlaringni shu qurilmada tahlil qiladi · Stockfish asosida",
+    "ru": "Читает твои партии на этом устройстве · На движке Stockfish",
+    "es": "Lee tus partidas en este dispositivo · Funciona con Stockfish",
+    "hi": "तुम्हारे गेम इसी डिवाइस पर पढ़ता है · Stockfish से चलता है"
+  },
+  "Couldn't reach the checkout. Check your connection and try again.": {
+    "uz": "Toʻlov sahifasiga ulanib boʻlmadi. Internetni tekshirib, qayta urinib koʻr.",
+    "ru": "Не удалось открыть оплату. Проверь подключение и попробуй ещё раз.",
+    "es": "No se pudo abrir el pago. Revisa tu conexión e inténtalo de nuevo.",
+    "hi": "भुगतान पेज नहीं खुला। अपना कनेक्शन जाँचो और फिर से कोशिश करो।"
+  },
+  "Checkout isn't available right now.": {
+    "uz": "Toʻlov hozircha ishlamayapti.",
+    "ru": "Оплата сейчас недоступна.",
+    "es": "El pago no está disponible ahora mismo.",
+    "hi": "भुगतान अभी उपलब्ध नहीं है।"
+  },
+  "Continue with the free version": {
+    "uz": "Bepul versiya bilan davom etish",
+    "ru": "Продолжить с бесплатной версией",
+    "es": "Seguir con la versión gratis",
+    "hi": "मुफ़्त वर्ज़न के साथ जारी रखो"
+  },
+  "Refunds": {
+    "uz": "Pulni qaytarish",
+    "ru": "Возврат",
+    "es": "Reembolsos",
+    "hi": "रिफ़ंड"
+  },
+  "Also unlock on iPhone": {
+    "uz": "iPhone’da ham ochish",
+    "ru": "Открыть и на iPhone",
+    "es": "Desbloquear también en el iPhone",
+    "hi": "iPhone पर भी अनलॉक करो"
+  },
+  "Open this on your iPhone with Chess Coach installed.": {
+    "uz": "Buni Chess Coach oʻrnatilgan iPhone’da och.",
+    "ru": "Открой это на iPhone, где установлен Chess Coach.",
+    "es": "Ábrelo en tu iPhone con Chess Coach instalado.",
+    "hi": "इसे उस iPhone पर खोलो जिसमें Chess Coach इंस्टॉल है।"
+  },
+  "Get the iPhone app": {
+    "uz": "iPhone ilovasini olish",
+    "ru": "Приложение для iPhone",
+    "es": "Descargar la app para iPhone",
+    "hi": "iPhone ऐप लो"
+  },
+  "Support uses your Support ID to restore Coach Pro in a new browser.": {
+    "uz": "Yordam xizmati Coach Pro’ni yangi brauzerda tiklash uchun Support ID’dan foydalanadi.",
+    "ru": "По Support ID поддержка восстановит Coach Pro в новом браузере.",
+    "es": "Soporte usa tu Support ID para restaurar Coach Pro en otro navegador.",
+    "hi": "नए ब्राउज़र में Coach Pro वापस लाने के लिए सपोर्ट तुम्हारी Support ID इस्तेमाल करता है।"
+  },
+  "Lost access?": {
+    "uz": "Kirish yoʻqoldimi?",
+    "ru": "Пропал доступ?",
+    "es": "¿Perdiste el acceso?",
+    "hi": "एक्सेस खो गया?"
+  },
+  "Email support": {
+    "uz": "Yordamga yozish",
+    "ru": "Написать в поддержку",
+    "es": "Escribir a soporte",
+    "hi": "सपोर्ट को ईमेल करो"
+  },
+  "Contact support": {
+    "uz": "Yordamga murojaat",
+    "ru": "Связаться с поддержкой",
+    "es": "Contactar con soporte",
+    "hi": "सपोर्ट से संपर्क करो"
+  },
+  "Coach Pro lifetime: %@ once.": {
+    "uz": "Coach Pro umrbod: bir marta %@.",
+    "ru": "Coach Pro навсегда: %@ один раз.",
+    "es": "Coach Pro de por vida: %@ una sola vez.",
+    "hi": "Coach Pro लाइफ़टाइम: एक बार %@।"
+  },
+  "Pricing": {
+    "uz": "Narxlar",
+    "ru": "Цены",
+    "es": "Precios",
+    "hi": "कीमतें"
+  },
+  "Chess Coach for iPhone": {
+    "uz": "iPhone uchun Chess Coach",
+    "ru": "Chess Coach для iPhone",
+    "es": "Chess Coach para iPhone",
+    "hi": "iPhone के लिए Chess Coach"
+  },
+  "Install Chess Coach": {
+    "uz": "Chess Coach’ni oʻrnatish",
+    "ru": "Установи Chess Coach",
+    "es": "Instala Chess Coach",
+    "hi": "Chess Coach इंस्टॉल करो"
+  },
+  "The iPhone app is on the App Store.": {
+    "uz": "iPhone ilovasi App Store’da bor.",
+    "ru": "Приложение для iPhone есть в App Store.",
+    "es": "La app para iPhone está en el App Store.",
+    "hi": "iPhone ऐप App Store पर है।"
+  },
+  "Opens like an app and works offline.": {
+    "uz": "Ilova kabi ochiladi va internetsiz ishlaydi.",
+    "ru": "Открывается как приложение и работает без интернета.",
+    "es": "Se abre como una app y funciona sin conexión.",
+    "hi": "ऐप की तरह खुलता है और ऑफ़लाइन भी चलता है।"
+  },
+  "Install": {
+    "uz": "Oʻrnatish",
+    "ru": "Установить",
+    "es": "Instalar",
+    "hi": "इंस्टॉल करो"
+  },
+  "Not now": {
+    "uz": "Hozir emas",
+    "ru": "Не сейчас",
+    "es": "Ahora no",
+    "hi": "अभी नहीं"
+  },
+  "Install app": {
+    "uz": "Ilovani oʻrnatish",
+    "ru": "Установить приложение",
+    "es": "Instalar la app",
+    "hi": "ऐप इंस्टॉल करो"
+  },
+  "Account": {
+    "uz": "Hisob",
+    "ru": "Аккаунт",
+    "es": "Cuenta",
+    "hi": "अकाउंट"
+  },
+  "Today": {
+    "uz": "Bugun",
+    "ru": "Сегодня",
+    "es": "Hoy",
+    "hi": "आज"
+  },
+  "%lld solved": {
+    "uz": "%lld ta yechildi",
+    "ru": "Решено: %lld",
+    "es": "%lld resueltos",
+    "hi": "%lld हल किए"
+  },
+  "Every move graded": {
+    "uz": "Har bir yurish baholanadi",
+    "ru": "Оценка каждого хода",
+    "es": "Cada jugada evaluada",
+    "hi": "हर चाल की ग्रेडिंग"
+  },
+  "Why, in plain words": {
+    "uz": "Nega, oddiy tilda",
+    "ru": "Почему — простыми словами",
+    "es": "El porqué, en palabras simples",
+    "hi": "क्यों, आसान शब्दों में"
+  },
+  "Unlimited puzzles": {
+    "uz": "Cheksiz masalalar",
+    "ru": "Задачи без лимита",
+    "es": "Problemas ilimitados",
+    "hi": "अनलिमिटेड पज़ल"
+  },
+  "Every lesson": {
+    "uz": "Barcha darslar",
+    "ru": "Все уроки",
+    "es": "Todas las lecciones",
+    "hi": "हर लेसन"
+  },
+  "[Nf6] lets the queen mate on [f7]. [g6] holds.": {
+    "uz": "[Nf6] farzga [f7] da mot qoʻyishga yoʻl beradi. [g6] ushlab qoladi.",
+    "ru": "После [Nf6] ферзь матует на [f7]. [g6] держит.",
+    "es": "[Nf6] permite el mate de la dama en [f7]. [g6] aguanta.",
+    "hi": "[Nf6] से वज़ीर [f7] पर मात दे देता है। [g6] बचा लेता है।"
+  },
+  "Sign in so Pro works on every device.": {
+    "uz": "Pro har bir qurilmada ishlashi uchun kir.",
+    "ru": "Войди, чтобы Pro работал на всех устройствах.",
+    "es": "Inicia sesión para tener Pro en todos tus dispositivos.",
+    "hi": "साइन इन करो, ताकि Pro हर डिवाइस पर चले।"
+  },
+  "Sign in with Apple": {
+    "uz": "Apple orqali kirish",
+    "ru": "Вход с Apple",
+    "es": "Iniciar sesión con Apple",
+    "hi": "Apple से साइन इन करें"
+  },
+  "Signed in with %@": {
+    "uz": "%@ orqali kirilgan",
+    "ru": "Вход через %@",
+    "es": "Sesión iniciada con %@",
+    "hi": "%@ से साइन इन"
+  },
+  "Sign out": {
+    "uz": "Chiqish",
+    "ru": "Выйти",
+    "es": "Cerrar sesión",
+    "hi": "साइन आउट"
+  },
+  "Couldn't sign in. Try again.": {
+    "uz": "Kirib boʻlmadi. Qayta urinib koʻr.",
+    "ru": "Не удалось войти. Попробуй ещё раз.",
+    "es": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "hi": "साइन इन नहीं हो पाया। फिर से कोशिश करो।"
+  },
+  "Pro games": {
+    "uz": "Pro oʻyinlar",
+    "ru": "Гроссмейстеры",
+    "es": "Partidas de élite",
+    "hi": "प्रो गेम"
+  },
+  "Find %@'s move": {
+    "uz": "%@ yurishini toping",
+    "ru": "Найдите ход: %@",
+    "es": "Encuentra la jugada de %@",
+    "hi": "%@ की चाल खोजें"
+  },
+  "You guessed today's pro game. Every game, any day, comes with Coach Pro.": {
+    "uz": "Bugungi oʻyinni taxmin qildingiz. Har kuni istalgan oʻyin — Coach Pro bilan.",
+    "ru": "Сегодняшнюю партию вы уже угадали. Любые партии в любой день — с Coach Pro.",
+    "es": "Ya adivinaste la partida de hoy. Cualquier partida, cualquier día, con Coach Pro.",
+    "hi": "आज का प्रो गेम आप खेल चुके हैं। हर दिन कोई भी गेम Coach Pro के साथ।"
+  },
+  "Reading the game · %lld / %lld": {
+    "uz": "Oʻyinni oʻqiyapman · %lld / %lld",
+    "ru": "Читаю партию · %lld / %lld",
+    "es": "Leyendo la partida · %lld / %lld",
+    "hi": "गेम पढ़ रहा हूँ · %lld / %lld"
+  },
+  "I read every move first. Then you guess.": {
+    "uz": "Avval har bir yurishni oʻqib chiqaman. Keyin siz taxmin qilasiz.",
+    "ru": "Сначала я разберу каждый ход. Потом угадываете вы.",
+    "es": "Primero leo cada jugada. Luego adivinas tú.",
+    "hi": "पहले मैं हर चाल पढ़ता हूँ। फिर आप अनुमान लगाइए।"
+  },
+  "Pro games · %@": {
+    "uz": "Pro oʻyinlar · %@",
+    "ru": "Гроссмейстеры · %@",
+    "es": "Partidas de élite · %@",
+    "hi": "प्रो गेम · %@"
+  },
+  "Gukesh vs Sindarov": {
+    "uz": "Gukesh – Sindarov",
+    "ru": "Гукеш – Синдаров",
+    "es": "Gukesh vs. Sindarov",
+    "hi": "गुकेश बनाम सिंदारोव"
+  },
+  "Live · %@": {
+    "uz": "Jonli · %@",
+    "ru": "В эфире · %@",
+    "es": "En directo · %@",
+    "hi": "लाइव · %@"
+  },
+  "Live": {
+    "uz": "Jonli",
+    "ru": "В эфире",
+    "es": "En directo",
+    "hi": "लाइव"
+  },
+  "Live · the coach reads the game when it ends": {
+    "uz": "Jonli · murabbiy oʻyin tugagach tahlil qiladi",
+    "ru": "В эфире · тренер разберёт партию, когда она закончится",
+    "es": "En directo · el entrenador la analiza al terminar",
+    "hi": "लाइव · गेम खत्म होने पर कोच इसे पढ़ेगा"
+  },
+  "1 draw": {
+    "uz": "1 durang",
+    "ru": "1 ничья",
+    "es": "1 tablas",
+    "hi": "1 ड्रॉ"
+  },
+  "%lld draws": {
+    "uz": "%lld durang",
+    "ru": {
+      "one": "%lld ничья",
+      "few": "%lld ничьи",
+      "many": "%lld ничьих",
+      "other": "%lld ничьи"
+    },
+    "es": "%lld tablas",
+    "hi": "%lld ड्रॉ"
+  },
+  "Searching broadcasts…": {
+    "uz": "Translyatsiyalar qidirilmoqda…",
+    "ru": "Ищу трансляции…",
+    "es": "Buscando retransmisiones…",
+    "hi": "प्रसारण खोज रहे हैं…"
+  },
+  "%lld games": {
+    "uz": "%lld ta oʻyin",
+    "ru": {
+      "one": "%lld партия",
+      "few": "%lld партии",
+      "many": "%lld партий",
+      "other": "%lld партии"
+    },
+    "es": "%lld partidas",
+    "hi": "%lld गेम"
+  },
+  "No broadcast games between them yet.": {
+    "uz": "Ular oʻrtasidagi translyatsiya qilingan oʻyinlar hali yoʻq.",
+    "ru": "Трансляций их партий пока нет.",
+    "es": "Aún no hay partidas retransmitidas entre ellos.",
+    "hi": "इनके बीच अभी कोई प्रसारित गेम नहीं।"
+  },
+  "Games": {
+    "uz": "Oʻyinlar",
+    "ru": "Партии",
+    "es": "Partidas",
+    "hi": "गेम"
+  },
+  "%@ vs %@": {
+    "uz": "%@ – %@",
+    "ru": "%@ – %@",
+    "es": "%@ vs. %@",
+    "hi": "%@ बनाम %@"
+  },
+  "Head to head": {
+    "uz": "Oʻzaro oʻyinlar",
+    "ru": "Личные встречи",
+    "es": "Cara a cara",
+    "hi": "आमने-सामने"
+  },
+  "1 win": {
+    "uz": "1 gʻalaba",
+    "ru": "1 победа",
+    "es": "1 victoria",
+    "hi": "1 जीत"
+  },
+  "%lld wins": {
+    "uz": "%lld gʻalaba",
+    "ru": {
+      "one": "%lld победа",
+      "few": "%lld победы",
+      "many": "%lld побед",
+      "other": "%lld победы"
+    },
+    "es": "%lld victorias",
+    "hi": "%lld जीत"
+  },
+  "Change": {
+    "uz": "Oʻzgartirish",
+    "ru": "Изменить",
+    "es": "Cambiar",
+    "hi": "बदलें"
+  },
+  "Search FIDE players": {
+    "uz": "FIDE oʻyinchilarini qidirish",
+    "ru": "Поиск игроков FIDE",
+    "es": "Buscar jugadores FIDE",
+    "hi": "FIDE खिलाड़ी खोजें"
+  },
+  "Pro games need a connection.": {
+    "uz": "Bu oʻyinlar uchun internet kerak.",
+    "ru": "Для партий нужен интернет.",
+    "es": "Las partidas de élite necesitan conexión.",
+    "hi": "प्रो गेम के लिए इंटरनेट चाहिए।"
+  },
+  "No players found.": {
+    "uz": "Oʻyinchi topilmadi.",
+    "ru": "Игроки не найдены.",
+    "es": "No se encontraron jugadores.",
+    "hi": "कोई खिलाड़ी नहीं मिला।"
+  },
+  "Rounds": {
+    "uz": "Turlar",
+    "ru": "Туры",
+    "es": "Rondas",
+    "hi": "राउंड"
+  },
+  "No boards yet.": {
+    "uz": "Hali doskalar yoʻq.",
+    "ru": "Досок пока нет.",
+    "es": "Aún no hay tableros.",
+    "hi": "अभी कोई बोर्ड नहीं।"
+  },
+  "This game can't be opened offline.": {
+    "uz": "Bu oʻyinni internetsiz ochib boʻlmaydi.",
+    "ru": "Эту партию нельзя открыть без интернета.",
+    "es": "Esta partida no se puede abrir sin conexión.",
+    "hi": "यह गेम ऑफ़लाइन नहीं खुल सकता।"
+  },
+  "Show all %lld boards": {
+    "uz": "Barcha %lld doskani koʻrsatish",
+    "ru": "Показать все доски (%lld)",
+    "es": "Ver los %lld tableros",
+    "hi": "सभी %lld बोर्ड दिखाएँ"
+  },
+  "Event": {
+    "uz": "Turnir",
+    "ru": "Турнир",
+    "es": "Torneo",
+    "hi": "टूर्नामेंट"
+  },
+  "Where": {
+    "uz": "Qayerda",
+    "ru": "Где",
+    "es": "Dónde",
+    "hi": "कहाँ"
+  },
+  "When": {
+    "uz": "Qachon",
+    "ru": "Когда",
+    "es": "Cuándo",
+    "hi": "कब"
+  },
+  "Time control": {
+    "uz": "Vaqt nazorati",
+    "ru": "Контроль времени",
+    "es": "Ritmo de juego",
+    "hi": "टाइम कंट्रोल"
+  },
+  "Players": {
+    "uz": "Oʻyinchilar",
+    "ru": "Игроки",
+    "es": "Jugadores",
+    "hi": "खिलाड़ी"
+  },
+  "On now": {
+    "uz": "Hozir",
+    "ru": "Сейчас идут",
+    "es": "Ahora",
+    "hi": "अभी चल रहे"
+  },
+  "Uzbekistan": {
+    "uz": "Oʻzbekiston",
+    "ru": "Узбекистан",
+    "es": "Uzbekistán",
+    "hi": "उज़्बेकिस्तान"
+  },
+  "Recent": {
+    "uz": "Yaqinda",
+    "ru": "Недавние",
+    "es": "Recientes",
+    "hi": "हाल के"
+  },
+  "%@ vs %@: every game": {
+    "uz": "%@ – %@: barcha oʻyinlar",
+    "ru": "%@ – %@: все партии",
+    "es": "%@ vs. %@: todas las partidas",
+    "hi": "%@ बनाम %@: सभी गेम"
+  },
+  "Offline · from %@": {
+    "uz": "Oflayn · %@ holati",
+    "ru": "Офлайн · данные на %@",
+    "es": "Sin conexión · de las %@",
+    "hi": "ऑफ़लाइन · %@ का"
+  },
+  "Live now": {
+    "uz": "Hozir efirda",
+    "ru": "Сейчас в эфире",
+    "es": "En directo ahora",
+    "hi": "अभी लाइव"
+  },
+  "Play again": {
+    "uz": "Yana oʻynash",
+    "ru": "Ещё раз",
+    "es": "Jugar otra vez",
+    "hi": "फिर खेलें"
+  },
+  "Your free game today": {
+    "uz": "Bugungi bepul oʻyiningiz",
+    "ru": "Бесплатная партия на сегодня",
+    "es": "Tu partida gratis de hoy",
+    "hi": "आज का आपका मुफ़्त गेम"
+  },
+  "Free once a day": {
+    "uz": "Kuniga bir marta bepul",
+    "ru": "Бесплатно раз в день",
+    "es": "Gratis una vez al día",
+    "hi": "दिन में एक बार मुफ़्त"
+  },
+  "Guess the GM's move": {
+    "uz": "Grossmeyster yurishini toping",
+    "ru": "Угадайте ход гроссмейстера",
+    "es": "Adivina la jugada del GM",
+    "hi": "GM की चाल का अनुमान लगाइए"
+  },
+  "Your rating line starts after two days of games.": {
+    "uz": "Reyting chizigʻi ikki kunlik oʻyindan keyin chiqadi.",
+    "ru": "Линия рейтинга появится после двух дней игр.",
+    "es": "Tu línea de rating aparece tras dos días de partidas.",
+    "hi": "आपकी रेटिंग रेखा दो दिन के खेल के बाद दिखेगी।"
+  },
+  "Range": {
+    "uz": "Oraliq",
+    "ru": "Период",
+    "es": "Periodo",
+    "hi": "अवधि"
+  },
+  "1M": {
+    "uz": "1O",
+    "ru": "1М",
+    "es": "1M",
+    "hi": "1म"
+  },
+  "3M": {
+    "uz": "3O",
+    "ru": "3М",
+    "es": "3M",
+    "hi": "3म"
+  },
+  "All": {
+    "uz": "Hammasi",
+    "ru": "Всё",
+    "es": "Todo",
+    "hi": "सब"
+  },
+  "Rating from %lld to %lld": {
+    "uz": "Reyting %lld dan %lld gacha",
+    "ru": "Рейтинг от %lld до %lld",
+    "es": "Rating de %lld a %lld",
+    "hi": "रेटिंग %lld से %lld तक"
+  },
+  "This challenge link doesn't work.": {
+    "uz": "Bu chaqiruv havolasi ishlamayapti.",
+    "ru": "Эта ссылка на вызов не работает.",
+    "es": "Este enlace de reto no funciona.",
+    "hi": "यह चुनौती लिंक काम नहीं कर रहा।"
+  },
+  "Ask for a new one, or start your own.": {
+    "uz": "Yangisini soʻra yoki oʻzingnikini boshla.",
+    "ru": "Попроси новую или начни свой.",
+    "es": "Pide uno nuevo o empieza el tuyo.",
+    "hi": "नया लिंक माँगें या अपना शुरू करें।"
+  },
+  "Puzzle Rush": {
+    "uz": "Pazl Rush",
+    "ru": "Puzzle Rush",
+    "es": "Puzzle Rush",
+    "hi": "पज़ल रश"
+  },
+  "A friend": {
+    "uz": "Doʻsting",
+    "ru": "Друг",
+    "es": "Un amigo",
+    "hi": "एक दोस्त"
+  },
+  "Puzzle challenge": {
+    "uz": "Pazl chaqiruvi",
+    "ru": "Вызов на задачи",
+    "es": "Reto de problemas",
+    "hi": "पज़ल चुनौती"
+  },
+  "puzzle solved": {
+    "uz": "pazl yechildi",
+    "ru": "задача решена",
+    "es": "problema resuelto",
+    "hi": "पज़ल हल"
+  },
+  "puzzles solved": {
+    "uz": "pazl yechildi",
+    "ru": "задач решено",
+    "es": "problemas resueltos",
+    "hi": "पज़ल हल"
+  },
+  "of %lld solved": {
+    "uz": "%lld tadan yechildi",
+    "ru": "из %lld решено",
+    "es": "de %lld resueltos",
+    "hi": "%lld में से हल"
+  },
+  "Your own Puzzle Rush": {
+    "uz": "Oʻzingning Pazl Rushing",
+    "ru": "Свой Puzzle Rush",
+    "es": "Tu propio Puzzle Rush",
+    "hi": "अपना पज़ल रश"
+  },
+  "More puzzles": {
+    "uz": "Yana pazllar",
+    "ru": "Ещё задачи",
+    "es": "Más problemas",
+    "hi": "और पज़ल"
+  },
+  "%@ scored %lld.": {
+    "uz": "%1$@ %2$lld ball oldi.",
+    "ru": "%1$@ набрал %2$lld.",
+    "es": "%1$@ hizo %2$lld.",
+    "hi": "%1$@ ने %2$lld बनाए।"
+  },
+  "Beat it.": {
+    "uz": "Undan oʻt.",
+    "ru": "Побей.",
+    "es": "Supéralo.",
+    "hi": "इसे हराएँ।"
+  },
+  "The same puzzles. Three minutes, three strikes.": {
+    "uz": "Xuddi shu pazllar. Uch daqiqa, uch xato.",
+    "ru": "Те же задачи. Три минуты, три ошибки.",
+    "es": "Los mismos problemas. Tres minutos, tres fallos.",
+    "hi": "वही पज़ल। तीन मिनट, तीन गलतियाँ।"
+  },
+  "The same %lld puzzles. One try each.": {
+    "uz": "Xuddi shu %lld ta pazl. Har biriga bitta urinish.",
+    "ru": "Те же %lld задач. По одной попытке.",
+    "es": "Los mismos %lld problemas. Un intento cada uno.",
+    "hi": "वही %lld पज़ल। हर एक में एक कोशिश।"
+  },
+  "To beat": {
+    "uz": "Oʻtish kerak",
+    "ru": "Побить",
+    "es": "A superar",
+    "hi": "हराना है"
+  },
+  "On the clock": {
+    "uz": "Vaqt",
+    "ru": "На часах",
+    "es": "En el reloj",
+    "hi": "घड़ी पर"
+  },
+  "of %lld solved first try": {
+    "uz": "%lld tadan birinchi urinishda",
+    "ru": "из %lld с первой попытки",
+    "es": "de %lld al primer intento",
+    "hi": "%lld में से पहली कोशिश में"
+  },
+  "Best %lld": {
+    "uz": "Eng yaxshi %lld",
+    "ru": "Рекорд %lld",
+    "es": "Récord %lld",
+    "hi": "सर्वश्रेष्ठ %lld"
+  },
+  "Three minutes. Three strikes.": {
+    "uz": "Uch daqiqa. Uch xato.",
+    "ru": "Три минуты. Три ошибки.",
+    "es": "Tres minutos. Tres fallos.",
+    "hi": "तीन मिनट। तीन गलतियाँ।"
+  },
+  "%lld of %lld strikes": {
+    "uz": "%lld / %lld xato",
+    "ru": "Ошибок: %lld из %lld",
+    "es": "%lld de %lld fallos",
+    "hi": "%lld / %lld गलतियाँ"
+  },
+  "Time left %@": {
+    "uz": "Qolgan vaqt %@",
+    "ru": "Осталось %@",
+    "es": "Tiempo restante %@",
+    "hi": "बचा समय %@"
+  },
+  "End run": {
+    "uz": "Tugatish",
+    "ru": "Закончить",
+    "es": "Terminar",
+    "hi": "खत्म करें"
+  },
+  "Solved": {
+    "uz": "Yechildi",
+    "ru": "Решено",
+    "es": "Resueltos",
+    "hi": "हल"
+  },
+  "solved": {
+    "uz": "yechildi",
+    "ru": "решено",
+    "es": "resueltos",
+    "hi": "हल"
+  },
+  "Challenge a friend": {
+    "uz": "Doʻstni chaqir",
+    "ru": "Вызови друга",
+    "es": "Reta a un amigo",
+    "hi": "दोस्त को चुनौती दें"
+  },
+  "I solved %lld in Puzzle Rush. Beat it:": {
+    "uz": "Pazl Rushda %lld ta yechdim. Oʻzib koʻr:",
+    "ru": "Я решил %lld в Puzzle Rush. Побей:",
+    "es": "Resolví %lld en Puzzle Rush. Supéralo:",
+    "hi": "मैंने पज़ल रश में %lld हल किए। हराकर दिखाओ:"
+  },
+  "I solved %lld of %lld. Beat it:": {
+    "uz": "%2$lld tadan %1$lld tasini yechdim. Oʻzib koʻr:",
+    "ru": "Я решил %lld из %lld. Побей:",
+    "es": "Resolví %lld de %lld. Supéralo:",
+    "hi": "मैंने %2$lld में से %1$lld हल किए। हराकर दिखाओ:"
+  },
+  "Link copied.": {
+    "uz": "Havola nusxalandi.",
+    "ru": "Ссылка скопирована.",
+    "es": "Enlace copiado.",
+    "hi": "लिंक कॉपी हुआ।"
+  },
+  "Couldn't copy the link.": {
+    "uz": "Havolani nusxalab boʻlmadi.",
+    "ru": "Не удалось скопировать ссылку.",
+    "es": "No se pudo copiar el enlace.",
+    "hi": "लिंक कॉपी नहीं हो सका।"
+  },
+  "Your name (optional)": {
+    "uz": "Isming (ixtiyoriy)",
+    "ru": "Твоё имя (необязательно)",
+    "es": "Tu nombre (opcional)",
+    "hi": "आपका नाम (वैकल्पिक)"
+  },
+  "Send the link": {
+    "uz": "Havolani yubor",
+    "ru": "Отправить ссылку",
+    "es": "Enviar el enlace",
+    "hi": "लिंक भेजें"
+  },
+  "your friend": {
+    "uz": "doʻsting",
+    "ru": "твой друг",
+    "es": "tu amigo",
+    "hi": "आपका दोस्त"
+  },
+  "You beat %@.": {
+    "uz": "Sen %@ dan oʻzding.",
+    "ru": "Ты обошёл: %@.",
+    "es": "Superaste a %@.",
+    "hi": "आपने %@ को हराया।"
+  },
+  "%@ stays ahead.": {
+    "uz": "%@ oldinda qoldi.",
+    "ru": "%@ впереди.",
+    "es": "%@ sigue por delante.",
+    "hi": "%@ आगे है।"
+  },
+  "A tie with %@.": {
+    "uz": "%@ bilan durang.",
+    "ru": "Ничья: %@.",
+    "es": "Empate con %@.",
+    "hi": "%@ के साथ बराबरी।"
+  },
+  "Your friend": {
+    "uz": "Doʻsting",
+    "ru": "Твой друг",
+    "es": "Tu amigo",
+    "hi": "आपका दोस्त"
+  },
+  "Challenge back": {
+    "uz": "Javob chaqiruvi",
+    "ru": "Ответный вызов",
+    "es": "Devolver el reto",
+    "hi": "वापस चुनौती दें"
+  },
+  "Challenge": {
+    "uz": "Chaqiruv",
+    "ru": "Вызов",
+    "es": "Reto",
+    "hi": "चुनौती"
+  },
+  "Each puzzle a little harder.": {
+    "uz": "Har bir pazl biroz qiyinroq.",
+    "ru": "Каждая задача чуть сложнее.",
+    "es": "Cada problema, un poco más difícil.",
+    "hi": "हर पज़ल थोड़ा कठिन।"
+  },
+  "Your best": {
+    "uz": "Eng yaxshi natijang",
+    "ru": "Твой рекорд",
+    "es": "Tu récord",
+    "hi": "आपका सर्वश्रेष्ठ"
+  },
+  "Today's free run is done. Another one tomorrow.": {
+    "uz": "Bugungi bepul urinish tugadi. Ertaga yana bittasi.",
+    "ru": "Бесплатный забег на сегодня использован. Следующий завтра.",
+    "es": "La partida gratis de hoy ya está hecha. Otra mañana.",
+    "hi": "आज का मुफ़्त रन हो गया। अगला कल।"
+  },
+  "Unlimited runs with Pro": {
+    "uz": "Pro bilan cheksiz urinishlar",
+    "ru": "Без ограничений с Pro",
+    "es": "Partidas ilimitadas con Pro",
+    "hi": "Pro के साथ असीमित रन"
+  },
+  "Free: one run a day": {
+    "uz": "Bepul: kuniga bitta urinish",
+    "ru": "Бесплатно: один забег в день",
+    "es": "Gratis: una partida al día",
+    "hi": "मुफ़्त: दिन में एक रन"
+  },
+  "New best": {
+    "uz": "Yangi rekord",
+    "ru": "Новый рекорд",
+    "es": "Nuevo récord",
+    "hi": "नया सर्वश्रेष्ठ"
+  },
+  "Hardest solved": {
+    "uz": "Eng qiyini",
+    "ru": "Самая сложная",
+    "es": "El más difícil",
+    "hi": "सबसे कठिन हल"
+  },
+  "Image saved. Link copied.": {
+    "uz": "Rasm saqlandi. Havola nusxalandi.",
+    "ru": "Картинка сохранена. Ссылка скопирована.",
+    "es": "Imagen guardada. Enlace copiado.",
+    "hi": "छवि सेव हुई। लिंक कॉपी हुआ।"
+  },
+  "Couldn't make the image.": {
+    "uz": "Rasmni yaratib boʻlmadi.",
+    "ru": "Не удалось создать картинку.",
+    "es": "No se pudo crear la imagen.",
+    "hi": "छवि नहीं बन सकी।"
+  },
+  "Share": {
+    "uz": "Ulashish",
+    "ru": "Поделиться",
+    "es": "Compartir",
+    "hi": "शेयर करें"
+  },
+  "accuracy vs %@": {
+    "uz": "%@ ga qarshi aniqlik",
+    "ru": "точность против %@",
+    "es": "de precisión contra %@",
+    "hi": "%@ के ख़िलाफ़ सटीकता"
+  },
+  "Game review": {
+    "uz": "Oʻyin tahlili",
+    "ru": "Разбор партии",
+    "es": "Análisis de partida",
+    "hi": "गेम समीक्षा"
+  },
+  "of %@'s moves guessed": {
+    "uz": "%@ yurishlari topildi",
+    "ru": "ходов %@ угадано",
+    "es": "jugadas de %@ adivinadas",
+    "hi": "%@ की चालें बूझीं"
+  },
+  "puzzle in 3 minutes": {
+    "uz": "pazl 3 daqiqada",
+    "ru": "задача за 3 минуты",
+    "es": "problema en 3 minutos",
+    "hi": "पज़ल 3 मिनट में"
+  },
+  "puzzles in 3 minutes": {
+    "uz": "pazl 3 daqiqada",
+    "ru": "задач за 3 минуты",
+    "es": "problemas en 3 minutos",
+    "hi": "पज़ल 3 मिनट में"
+  },
+  "solved first try": {
+    "uz": "birinchi urinishda yechildi",
+    "ru": "решено с первой попытки",
+    "es": "resueltos al primer intento",
+    "hi": "पहली कोशिश में हल"
+  },
+  "a friend": {
+    "uz": "doʻst",
+    "ru": "друг",
+    "es": "un amigo",
+    "hi": "एक दोस्त"
+  },
+  "beat %@": {
+    "uz": "%@ dan oʻzdim",
+    "ru": "обыграл %@",
+    "es": "gané a %@",
+    "hi": "%@ को हराया"
+  },
+  "lost to %@": {
+    "uz": "%@ ga yutqazdim",
+    "ru": "уступил %@",
+    "es": "perdí contra %@",
+    "hi": "%@ से हारा"
+  },
+  "tied with %@": {
+    "uz": "%@ bilan durang",
+    "ru": "ничья с %@",
+    "es": "empate con %@",
+    "hi": "%@ से बराबरी"
+  },
+  "Drill": {
+    "uz": "Mashq",
+    "ru": "Тренировка",
+    "es": "Práctica",
+    "hi": "अभ्यास"
+  },
+  "Drills on your own lines are part of Pro.": {
+    "uz": "Oʻz variantlaringni mashq qilish Pro tarkibida.",
+    "ru": "Тренировка твоих линий входит в Pro.",
+    "es": "Practicar tus propias líneas es parte de Pro.",
+    "hi": "अपनी लाइनों का अभ्यास Pro का हिस्सा है।"
+  },
+  "Unlock drills": {
+    "uz": "Mashqlarni ochish",
+    "ru": "Открыть тренировки",
+    "es": "Desbloquear prácticas",
+    "hi": "अभ्यास अनलॉक करें"
+  },
+  "This line can't be drilled. Try another.": {
+    "uz": "Bu variantni mashq qilib boʻlmaydi. Boshqasini tanla.",
+    "ru": "Эту линию нельзя потренировать. Попробуй другую.",
+    "es": "Esta línea no se puede practicar. Prueba otra.",
+    "hi": "इस लाइन का अभ्यास नहीं हो सकता। दूसरी आज़माओ।"
+  },
+  "**Line fixed.** Play it in your next game.": {
+    "uz": "**Variant tuzatildi.** Keyingi oʻyinda shunday oʻyna.",
+    "ru": "**Линия исправлена.** Сыграй так в следующей партии.",
+    "es": "**Línea corregida.** Juégala en tu próxima partida.",
+    "hi": "**लाइन ठीक हो गई।** अगले गेम में इसे खेलो।"
+  },
+  "**The spot.** You played %@ here. Find better.": {
+    "uz": "**Oʻsha joy.** Bu yerda %@ yurgansan. Yaxshirogʻini top.",
+    "ru": "**То самое место.** Здесь ты сыграл %@. Найди лучше.",
+    "es": "**El punto.** Aquí jugaste %@. Encuentra algo mejor.",
+    "hi": "**वही जगह।** यहाँ तुमने %@ खेला था। बेहतर चाल ढूँढो।"
+  },
+  "**The spot.** Here you left the book. Find the best move.": {
+    "uz": "**Oʻsha joy.** Shu yerda nazariyadan chiqqansan. Eng yaxshi yurishni top.",
+    "ru": "**То самое место.** Здесь ты вышел из теории. Найди лучший ход.",
+    "es": "**El punto.** Aquí saliste de la teoría. Encuentra la mejor jugada.",
+    "hi": "**वही जगह।** यहाँ तुम थ्योरी से बाहर गए थे। सबसे अच्छी चाल ढूँढो।"
+  },
+  "**Keep going.** The next move of the line.": {
+    "uz": "**Davom et.** Variantning keyingi yurishi.",
+    "ru": "**Дальше.** Следующий ход линии.",
+    "es": "**Sigue.** La siguiente jugada de la línea.",
+    "hi": "**जारी रखो।** लाइन की अगली चाल।"
+  },
+  "**Your move.** As you play it.": {
+    "uz": "**Sening yurishing.** Doim qanday oʻynasang.",
+    "ru": "**Твой ход.** Как ты обычно играешь.",
+    "es": "**Tu jugada.** Como la juegas siempre.",
+    "hi": "**तुम्हारी चाल।** जैसे तुम खेलते हो।"
+  },
+  "Line fixed": {
+    "uz": "Variant tuzatildi",
+    "ru": "Линия исправлена",
+    "es": "Línea corregida",
+    "hi": "लाइन ठीक हो गई"
+  },
+  "Next line": {
+    "uz": "Keyingi variant",
+    "ru": "Следующая линия",
+    "es": "Siguiente línea",
+    "hi": "अगली लाइन"
+  },
+  "That’s the fix": {
+    "uz": "Ana tuzatish",
+    "ru": "Вот исправление",
+    "es": "Esa es la corrección",
+    "hi": "यही सुधार है"
+  },
+  "Fix %@": {
+    "uz": "%@ ni tuzat",
+    "ru": "Исправь %@",
+    "es": "Corregir %@",
+    "hi": "%@ सुधारो"
+  },
+  "You lose most in the %@ as White": {
+    "uz": "Oq bilan eng koʻp %@ da yutqazasan",
+    "ru": "Белыми ты чаще всего проигрываешь в: %@",
+    "es": "Con blancas pierdes más en la %@",
+    "hi": "सफ़ेद से तुम सबसे ज़्यादा %@ में हारते हो"
+  },
+  "You lose most in the %@ as Black": {
+    "uz": "Qora bilan eng koʻp %@ da yutqazasan",
+    "ru": "Чёрными ты чаще всего проигрываешь в: %@",
+    "es": "Con negras pierdes más en la %@",
+    "hi": "काले से तुम सबसे ज़्यादा %@ में हारते हो"
+  },
+  "%lld of %lld lost": {
+    "uz": "%2$lld tadan %1$lld tasi yutqazilgan",
+    "ru": "Проиграно %lld из %lld",
+    "es": "%lld de %lld perdidas",
+    "hi": "%2$lld में से %1$lld हारे"
+  },
+  "Your best: the %@ as White": {
+    "uz": "Oq bilan eng yaxshing: %@",
+    "ru": "Твоё лучшее белыми: %@",
+    "es": "Tu mejor con blancas: la %@",
+    "hi": "सफ़ेद से तुम्हारा सबसे अच्छा: %@"
+  },
+  "Your best: the %@ as Black": {
+    "uz": "Qora bilan eng yaxshing: %@",
+    "ru": "Твоё лучшее чёрными: %@",
+    "es": "Tu mejor con negras: la %@",
+    "hi": "काले से तुम्हारा सबसे अच्छा: %@"
+  },
+  "Move %lld of the %@ costs you most": {
+    "uz": "%2$@ dagi %1$lld-yurish senga eng qimmatga tushadi",
+    "ru": "Дороже всего тебе обходится %lld-й ход в: %@",
+    "es": "La jugada %lld de la %@ es la que más te cuesta",
+    "hi": "%2$@ की चाल %1$lld तुम्हें सबसे महँगी पड़ती है"
+  },
+  "Move %lld costs you most": {
+    "uz": "%lld-yurish senga eng qimmatga tushadi",
+    "ru": "Дороже всего тебе обходится %lld-й ход",
+    "es": "La jugada %lld es la que más te cuesta",
+    "hi": "चाल %lld तुम्हें सबसे महँगी पड़ती है"
+  },
+  "%@ in %lld games": {
+    "uz": "%lld ta oʻyinda %@",
+    "ru": {
+      "one": "%@ в %lld партии",
+      "few": "%@ в %lld партиях",
+      "many": "%@ в %lld партиях",
+      "other": "%@ в %lld партиях"
+    },
+    "es": "%@ en %lld partidas",
+    "hi": "%lld गेम में %@"
+  },
+  "You leave the book at move %lld as White": {
+    "uz": "Oq bilan %lld-yurishda nazariyadan chiqasan",
+    "ru": "Белыми ты выходишь из теории на %lld-м ходу",
+    "es": "Con blancas sales de la teoría en la jugada %lld",
+    "hi": "सफ़ेद से तुम चाल %lld पर थ्योरी छोड़ते हो"
+  },
+  "You leave the book at move %lld as Black": {
+    "uz": "Qora bilan %lld-yurishda nazariyadan chiqasan",
+    "ru": "Чёрными ты выходишь из теории на %lld-м ходу",
+    "es": "Con negras sales de la teoría en la jugada %lld",
+    "hi": "काले से तुम चाल %lld पर थ्योरी छोड़ते हो"
+  },
+  "Score %lld%%": {
+    "uz": "Natija %lld%%",
+    "ru": "Результат %lld%%",
+    "es": "Puntuación %lld%%",
+    "hi": "स्कोर %lld%%"
+  },
+  "1 game": {
+    "uz": "1 ta oʻyin",
+    "ru": "1 партия",
+    "es": "1 partida",
+    "hi": "1 गेम"
+  },
+  "Your main line as White": {
+    "uz": "Oq bilan asosiy varianting",
+    "ru": "Твоя главная линия белыми",
+    "es": "Tu línea principal con blancas",
+    "hi": "सफ़ेद से तुम्हारी मुख्य लाइन"
+  },
+  "Your main line as Black": {
+    "uz": "Qora bilan asosiy varianting",
+    "ru": "Твоя главная линия чёрными",
+    "es": "Tu línea principal con negras",
+    "hi": "काले से तुम्हारी मुख्य लाइन"
+  },
+  "Your line": {
+    "uz": "Sening varianting",
+    "ru": "Твоя линия",
+    "es": "Tu línea",
+    "hi": "तुम्हारी लाइन"
+  },
+  "%@ went wrong · 1 game": {
+    "uz": "%@ xato boʻldi · 1 ta oʻyin",
+    "ru": "%@ — ошибка · 1 партия",
+    "es": "%@ salió mal · 1 partida",
+    "hi": "%@ गलत रहा · 1 गेम"
+  },
+  "%@ went wrong · %lld games": {
+    "uz": "%@ xato boʻldi · %lld ta oʻyin",
+    "ru": {
+      "one": "%@ — ошибка · %lld партия",
+      "few": "%@ — ошибка · %lld партии",
+      "many": "%@ — ошибка · %lld партий",
+      "other": "%@ — ошибка · %lld партии"
+    },
+    "es": "%@ salió mal · %lld partidas",
+    "hi": "%@ गलत रहा · %lld गेम"
+  },
+  "%@ left the book · 1 loss": {
+    "uz": "%@ nazariyadan chiqdi · 1 ta magʻlubiyat",
+    "ru": "%@ — выход из теории · 1 поражение",
+    "es": "%@ salió de la teoría · 1 derrota",
+    "hi": "%@ थ्योरी से बाहर · 1 हार"
+  },
+  "%@ left the book · %lld losses": {
+    "uz": "%@ nazariyadan chiqdi · %lld ta magʻlubiyat",
+    "ru": {
+      "one": "%@ — выход из теории · %lld поражение",
+      "few": "%@ — выход из теории · %lld поражения",
+      "many": "%@ — выход из теории · %lld поражений",
+      "other": "%@ — выход из теории · %lld поражения"
+    },
+    "es": "%@ salió de la teoría · %lld derrotas",
+    "hi": "%@ थ्योरी से बाहर · %lld हार"
+  },
+  "Drill it": {
+    "uz": "Mashq qilish",
+    "ru": "Потренировать",
+    "es": "Practicar",
+    "hi": "अभ्यास करें"
+  },
+  "Your whole repertoire and drills with Pro": {
+    "uz": "Butun repertuar va mashqlar Pro bilan",
+    "ru": "Весь твой репертуар и тренировки в Pro",
+    "es": "Todo tu repertorio y prácticas con Pro",
+    "hi": "पूरा रिपर्टॉयर और अभ्यास Pro के साथ"
+  },
+  "See all": {
+    "uz": "Hammasi",
+    "ru": "Все",
+    "es": "Ver todo",
+    "hi": "सब देखें"
+  },
+  "Your openings": {
+    "uz": "Debyutlaring",
+    "ru": "Твои дебюты",
+    "es": "Tus aperturas",
+    "hi": "तुम्हारी ओपनिंग्स"
+  },
+  "Side": {
+    "uz": "Tomon",
+    "ru": "Сторона",
+    "es": "Bando",
+    "hi": "पक्ष"
+  },
+  "Play or import a few games and your openings show up here.": {
+    "uz": "Bir nechta oʻyin oʻyna yoki import qil — debyutlaring shu yerda chiqadi.",
+    "ru": "Сыграй или импортируй несколько партий, и здесь появятся твои дебюты.",
+    "es": "Juega o importa algunas partidas y aquí aparecerán tus aperturas.",
+    "hi": "कुछ गेम खेलो या इम्पोर्ट करो, तुम्हारी ओपनिंग्स यहाँ दिखेंगी।"
+  },
+  "Lines to fix": {
+    "uz": "Tuzatiladigan variantlar",
+    "ru": "Линии для исправления",
+    "es": "Líneas por corregir",
+    "hi": "सुधारने वाली लाइनें"
+  },
+  "In short": {
+    "uz": "Qisqasi",
+    "ru": "Коротко",
+    "es": "En resumen",
+    "hi": "संक्षेप में"
+  },
+  "Your tree": {
+    "uz": "Variantlar daraxti",
+    "ru": "Твоё дерево",
+    "es": "Tu árbol",
+    "hi": "तुम्हारा ट्री"
+  },
+  "Line": {
+    "uz": "Variant",
+    "ru": "Линия",
+    "es": "Línea",
+    "hi": "लाइन"
+  },
+  "%@ went wrong here": {
+    "uz": "Bu yerda %@ xato boʻldi",
+    "ru": "Здесь %@ — ошибка",
+    "es": "Aquí %@ salió mal",
+    "hi": "यहाँ %@ गलत रहा"
+  },
+  "%@ left the book here": {
+    "uz": "Bu yerda %@ nazariyadan chiqdi",
+    "ru": "Здесь %@ — выход из теории",
+    "es": "Aquí %@ salió de la teoría",
+    "hi": "यहाँ %@ थ्योरी से बाहर गया"
+  },
+  "Your moves": {
+    "uz": "Sening yurishlaring",
+    "ru": "Твои ходы",
+    "es": "Tus jugadas",
+    "hi": "तुम्हारी चालें"
+  },
+  "Their replies": {
+    "uz": "Raqib javoblari",
+    "ru": "Ответы соперников",
+    "es": "Sus respuestas",
+    "hi": "उनके जवाब"
+  },
+  "No games past this move.": {
+    "uz": "Bu yurishdan keyin oʻyinlar yoʻq.",
+    "ru": "После этого хода партий нет.",
+    "es": "No hay partidas después de esta jugada.",
+    "hi": "इस चाल के बाद कोई गेम नहीं।"
+  },
+  "You played %@ here. Find better.": {
+    "uz": "Bu yerda %@ yurgansan. Yaxshirogʻini top.",
+    "ru": "Здесь ты сыграл %@. Найди лучше.",
+    "es": "Aquí jugaste %@. Encuentra algo mejor.",
+    "hi": "यहाँ तुमने %@ खेला था। बेहतर चाल ढूँढो।"
+  },
+  "Here you left the book. Find the best move.": {
+    "uz": "Shu yerda nazariyadan chiqqansan. Eng yaxshi yurishni top.",
+    "ru": "Здесь ты вышел из теории. Найди лучший ход.",
+    "es": "Aquí saliste de la teoría. Encuentra la mejor jugada.",
+    "hi": "यहाँ तुम थ्योरी से बाहर गए थे। सबसे अच्छी चाल ढूँढो।"
+  },
+  "Play your White moves. Then fix the spot.": {
+    "uz": "Oq yurishlaringni qil. Soʻng xato joyni tuzat.",
+    "ru": "Сыграй свои ходы белыми. Потом исправь место.",
+    "es": "Juega tus jugadas con blancas. Luego corrige el punto.",
+    "hi": "अपनी सफ़ेद चालें खेलो। फिर वह जगह सुधारो।"
+  },
+  "Play your Black moves. Then fix the spot.": {
+    "uz": "Qora yurishlaringni qil. Soʻng xato joyni tuzat.",
+    "ru": "Сыграй свои ходы чёрными. Потом исправь место.",
+    "es": "Juega tus jugadas con negras. Luego corrige el punto.",
+    "hi": "अपनी काली चालें खेलो। फिर वह जगह सुधारो।"
+  },
+  "GMs here played %@ too (%lld%%)": {
+    "uz": "GMlar ham bu yerda %@ yurgan (%lld%%)",
+    "ru": "Гроссмейстеры тоже играли здесь %@ (%lld%%)",
+    "es": "Los GM también jugaron %@ aquí (%lld%%)",
+    "hi": "GM ने भी यहाँ %@ खेला (%lld%%)"
+  },
+  "GMs here played %@ (%lld%%)": {
+    "uz": "GMlar bu yerda %@ yurgan (%lld%%)",
+    "ru": "Гроссмейстеры здесь играли %@ (%lld%%)",
+    "es": "Los GM aquí jugaron %@ (%lld%%)",
+    "hi": "GM ने यहाँ %@ खेला (%lld%%)"
+  },
+  "you played %@": {
+    "uz": "sen %@ yurgansan",
+    "ru": "ты сыграл %@",
+    "es": "tú jugaste %@",
+    "hi": "तुमने %@ खेला"
+  },
+  "Masters here": {
+    "uz": "Bu yerda ustalar",
+    "ru": "Мастера здесь",
+    "es": "Maestros aquí",
+    "hi": "यहाँ मास्टर्स"
+  },
+  "1 master game": {
+    "uz": "1 ta ustalar oʻyini",
+    "ru": "1 партия мастеров",
+    "es": "1 partida de maestros",
+    "hi": "1 मास्टर गेम"
+  },
+  "%@ master games": {
+    "uz": "%@ ta ustalar oʻyini",
+    "ru": "Партий мастеров: %@",
+    "es": "%@ partidas de maestros",
+    "hi": "%@ मास्टर गेम"
+  },
+  "you": {
+    "uz": "sen",
+    "ru": "ты",
+    "es": "tú",
+    "hi": "तुम"
+  },
+  "engine": {
+    "uz": "dvijok",
+    "ru": "движок",
+    "es": "motor",
+    "hi": "इंजन"
+  },
+  "No master played %@ here.": {
+    "uz": "Bu yerda hech bir usta %@ yurmagan.",
+    "ru": "Здесь никто из мастеров не играл %@.",
+    "es": "Ningún maestro jugó %@ aquí.",
+    "hi": "यहाँ किसी मास्टर ने %@ नहीं खेला।"
+  },
+  "A master game": {
+    "uz": "Ustalar oʻyini",
+    "ru": "Партия мастеров",
+    "es": "Una partida de maestros",
+    "hi": "एक मास्टर गेम"
+  },
+  "Opening…": {
+    "uz": "Ochilmoqda…",
+    "ru": "Открываем…",
+    "es": "Abriendo…",
+    "hi": "खुल रहा है…"
+  },
+  "White won": {
+    "uz": "Oq yutdi",
+    "ru": "Победа белых",
+    "es": "Ganaron blancas",
+    "hi": "सफ़ेद जीता"
+  },
+  "Black won": {
+    "uz": "Qora yutdi",
+    "ru": "Победа чёрных",
+    "es": "Ganaron negras",
+    "hi": "काला जीता"
+  },
+  "White %lld · draws %lld · Black %lld": {
+    "uz": "Oq %lld · durang %lld · Qora %lld",
+    "ru": "Белые %lld · ничьи %lld · чёрные %lld",
+    "es": "Blancas %lld · tablas %lld · negras %lld",
+    "hi": "सफ़ेद %lld · ड्रॉ %lld · काला %lld"
+  },
+  "Weekly report by email": {
+    "uz": "Haftalik hisobot emailga",
+    "ru": "Еженедельный отчёт на почту",
+    "es": "Informe semanal por correo",
+    "hi": "ईमेल पर साप्ताहिक रिपोर्ट"
+  },
+  "Every Monday to %@: games, accuracy, puzzles and what to work on. Only these numbers leave this device. Turn off anytime.": {
+    "uz": "Har dushanba %@ manziliga: oʻyinlar, aniqlik, pazllar va nima ustida ishlash kerakligi. Qurilmadan faqat shu raqamlar chiqadi. Istalgan payt oʻchirish mumkin.",
+    "ru": "Каждый понедельник на %@: партии, точность, задачи и над чем поработать. С устройства уходят только эти цифры. Отключается в любой момент.",
+    "es": "Cada lunes a %@: partidas, precisión, problemas y en qué trabajar. Solo esos números salen de este dispositivo. Desactívalo cuando quieras.",
+    "hi": "हर सोमवार %@ पर: गेम, सटीकता, पज़ल और किस पर काम करना है। इस डिवाइस से सिर्फ़ ये आँकड़े जाते हैं। कभी भी बंद करो।"
+  },
+  "Couldn't change the weekly report. Try again.": {
+    "uz": "Haftalik hisobotni oʻzgartirib boʻlmadi. Qayta urinib koʻr.",
+    "ru": "Не удалось изменить еженедельный отчёт. Попробуй ещё раз.",
+    "es": "No se pudo cambiar el informe semanal. Inténtalo de nuevo.",
+    "hi": "साप्ताहिक रिपोर्ट नहीं बदल पाए। फिर से कोशिश करो।"
+  },
+  "Sign in again to turn on the weekly report.": {
+    "uz": "Haftalik hisobotni yoqish uchun qayta kir.",
+    "ru": "Войди снова, чтобы включить еженедельный отчёт.",
+    "es": "Vuelve a iniciar sesión para activar el informe semanal.",
+    "hi": "साप्ताहिक रिपोर्ट चालू करने के लिए फिर से साइन इन करो।"
+  },
+  "Your sign-in shared no email address.": {
+    "uz": "Kirishda email manzil berilmadi.",
+    "ru": "При входе не был передан адрес почты.",
+    "es": "Tu inicio de sesión no compartió ningún correo.",
+    "hi": "साइन इन में कोई ईमेल पता नहीं मिला।"
+  },
+  "your sign-in email": {
+    "uz": "kirishdagi emailing",
+    "ru": "почту входа",
+    "es": "tu correo de inicio de sesión",
+    "hi": "तुम्हारा साइन-इन ईमेल"
+  },
+  "ChessC moved to chessc.uz": {
+    "uz": "ChessC endi chessc.uz manzilida",
+    "ru": "ChessC переехал на chessc.uz",
+    "es": "ChessC se mudó a chessc.uz",
+    "hi": "ChessC अब chessc.uz पर है"
+  },
+  "Your games, puzzles and settings live in this browser. Move them in one tap.": {
+    "uz": "Oʻyinlaring, pazllaring va sozlamalaring shu brauzerda. Bir bosishda koʻchir.",
+    "ru": "Твои партии, задачи и настройки хранятся в этом браузере. Перенеси их одним нажатием.",
+    "es": "Tus partidas, problemas y ajustes están en este navegador. Muévelos con un toque.",
+    "hi": "तुम्हारे गेम, पज़ल और सेटिंग्स इसी ब्राउज़र में हैं। एक टैप में ले चलो।"
+  },
+  "Move my progress": {
+    "uz": "Natijalarimni koʻchirish",
+    "ru": "Перенести мой прогресс",
+    "es": "Mover mi progreso",
+    "hi": "मेरी प्रगति ले चलो"
+  },
+  "Moving…": {
+    "uz": "Koʻchirilmoqda…",
+    "ru": "Переносим…",
+    "es": "Moviendo…",
+    "hi": "ले जा रहे हैं…"
+  },
+  "Start fresh on chessc.uz": {
+    "uz": "chessc.uz da noldan boshlash",
+    "ru": "Начать заново на chessc.uz",
+    "es": "Empezar de cero en chessc.uz",
+    "hi": "chessc.uz पर नए सिरे से शुरू करो"
+  },
+  "Moved %d games. Opening chessc.uz…": {
+    "uz": "%d ta oʻyin koʻchirildi. chessc.uz ochilmoqda…",
+    "ru": "Перенесено партий: %d. Открываем chessc.uz…",
+    "es": "%d partidas movidas. Abriendo chessc.uz…",
+    "hi": "%d गेम ले आए। chessc.uz खुल रहा है…"
+  },
+  "That didn't work. Allow pop-ups for this site and try again.": {
+    "uz": "Boʻlmadi. Bu sayt uchun qalqib chiquvchi oynalarga ruxsat ber va qayta urin.",
+    "ru": "Не получилось. Разреши всплывающие окна для этого сайта и попробуй снова.",
+    "es": "No funcionó. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.",
+    "hi": "नहीं हुआ। इस साइट के लिए पॉप-अप की अनुमति दो और फिर से कोशिश करो।"
+  },
+  "Open ChessC": {
+    "uz": "ChessC ni ochish",
+    "ru": "Открыть ChessC",
+    "es": "Abrir ChessC",
+    "hi": "ChessC खोलो"
+  },
+  "Already have an account? Sign in": {
+    "uz": "Hisobing bormi? Kirish",
+    "ru": "Уже есть аккаунт? Войти",
+    "es": "¿Ya tienes cuenta? Inicia sesión",
+    "hi": "पहले से अकाउंट है? साइन इन करो"
+  },
+  "Sign in to bring your coach back.": {
+    "uz": "Murabbiyingni qaytarish uchun kir.",
+    "ru": "Войди, чтобы вернуть своего тренера.",
+    "es": "Inicia sesión para recuperar a tu entrenador.",
+    "hi": "अपना कोच वापस लाने के लिए साइन इन करो।"
+  },
+  "No coach saved for this account yet. Let's set one up.": {
+    "uz": "Bu hisobda hali murabbiy saqlanmagan. Keling, sozlab olamiz.",
+    "ru": "Для этого аккаунта тренер ещё не сохранён. Давай настроим.",
+    "es": "Aún no hay un entrenador guardado en esta cuenta. Vamos a configurarlo.",
+    "hi": "इस अकाउंट में अभी कोई कोच सेव नहीं है। चलो सेट करते हैं।"
+  },
+  "Couldn't load your coach. Try again.": {
+    "uz": "Murabbiyingni yuklab boʻlmadi. Yana urinib koʻr.",
+    "ru": "Не удалось загрузить тренера. Попробуй ещё раз.",
+    "es": "No se pudo cargar tu entrenador. Inténtalo de nuevo.",
+    "hi": "तुम्हारा कोच लोड नहीं हो सका। फिर से कोशिश करो।"
+  }
+}

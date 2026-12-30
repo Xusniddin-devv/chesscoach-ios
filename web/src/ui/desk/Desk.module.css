@@ -1,0 +1,114 @@
+/* Desktop pages: content padded 40 px, a main column + 340 px rail with a 32 px gutter, the
+   block at most 1240 px wide and centred in the space beside the sidebar. */
+.page {
+  padding: 32px 40px 64px;
+}
+.inner {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+@container content (min-width: 1500px) {
+  .inner {
+    max-width: 1320px;
+  }
+}
+@container content (min-width: 1620px) {
+  .inner {
+    max-width: 1440px;
+  }
+}
+@container content (max-width: 860px) {
+  .page {
+    padding: 24px 28px 48px;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  min-height: 48px;
+  margin-bottom: var(--space-l);
+}
+.title {
+  margin: 0;
+  font-size: var(--type-large-title-size);
+  font-weight: var(--type-large-title-weight);
+  letter-spacing: -0.5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+@container content (min-width: 1010px) {
+  .withRail {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+@container content (min-width: 1500px) {
+  .withRail {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+@container content (min-width: 1620px) {
+  .withRail {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}
+.main {
+  container: main / inline-size;
+}
+.main,
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  min-width: 0;
+}
+/* Below the main column the rail's cards sit two abreast. */
+@container content (max-width: 1009px) {
+  .rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    align-items: start;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: 20px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.cardHead,
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+.cardTitle {
+  margin: 0;
+  font-size: var(--type-headline-size);
+  font-weight: 700;
+}
+.cardTrailing {
+  font-size: var(--type-subheadline-size);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.sectionHead {
+  margin-bottom: calc(var(--space-sm) - var(--space-l));
+}
+.sectionTitle {
+  margin: 0;
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+}

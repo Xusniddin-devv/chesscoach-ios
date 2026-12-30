@@ -1,0 +1,167 @@
+/* Head-to-head: the scoreboard card (two players, points, draws) and the FIDE search. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  padding: 20px;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+.players {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-m);
+}
+.player {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+.right {
+  align-items: flex-end;
+  text-align: right;
+}
+.photo {
+  margin-bottom: var(--space-s);
+}
+.name {
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.points {
+  margin-top: var(--space-s);
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--color-text-secondary);
+}
+.lead {
+  color: var(--color-accent);
+}
+.middle {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: 40px;
+}
+.draws {
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.meta {
+  margin: 0;
+  font-size: var(--type-footnote-size);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+.change,
+.preset,
+.cancel {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-top: var(--space-s);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+.preset {
+  align-self: flex-start;
+  margin-top: 0;
+}
+.cancel {
+  margin: 0;
+  flex: none;
+}
+.title {
+  margin: var(--space-m) 0 0;
+  font-size: var(--type-title-size);
+  font-weight: var(--type-title-weight);
+}
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: var(--color-surface2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--type-body-size);
+  outline: none;
+}
+.input:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.result {
+  appearance: none;
+  border: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 8px 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.resultName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-subheadline-size);
+}
+@media (max-width: 899px) {
+  .card {
+    padding: var(--space-m);
+  }
+  .name {
+    font-size: var(--type-subheadline-size);
+    white-space: normal;
+  }
+  .points {
+    font-size: 34px;
+  }
+  .middle {
+    padding-top: 30px;
+  }
+}

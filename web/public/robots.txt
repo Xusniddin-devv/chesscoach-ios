@@ -1,0 +1,7 @@
+# ChessC – Chess Coach, https://chessc.uz
+# Everything is open, /api/ included: a search engine fetches it while drawing a screen, and a
+# blocked request leaves that screen saying it has no connection.
+User-agent: *
+Allow: /
+
+Sitemap: https://chessc.uz/sitemap.xml
