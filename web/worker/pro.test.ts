@@ -17,14 +17,33 @@ class FakeCache {
   }
 }
 
+/**
+ * Cloudflare's cache as it answers on chessc.uz: a kept copy comes back with its age and with the
+ * zone's Browser Cache TTL (4 hours) in place of the max-age it was stored with.
+ */
+class EdgeCache extends FakeCache {
+  age = 0
+  async match(key: string) {
+    const kept = await super.match(key)
+    if (!kept) return undefined
+    const out = new Response(kept.body, kept)
+    out.headers.set('cache-control', 'public, max-age=14400')
+    out.headers.set('age', String(this.age))
+    return out
+  }
+}
+
 let calls: { url: string; init?: RequestInit }[]
-let reply: (url: string) => Response | Promise<Response>
+let reply: (url: string, init?: RequestInit) => Response | Promise<Response>
 const fakeFetch = (async (url: string, init?: RequestInit) => {
   calls.push({ url, init })
-  return reply(url)
+  return reply(url, init)
 }) as unknown as typeof fetch
 
-const get = (path: string, cache: FakeCache) => handlePro(new Request(`https://chessc.test${path}`), undefined, { fetch: fakeFetch, cache })
+const get = (path: string, cache: FakeCache, more: { token?: string; now?: () => number } = {}) =>
+  handlePro(new Request(`https://chessc.test${path}`), undefined, { fetch: fakeFetch, cache, ...more })
+
+const sent = (call: { init?: RequestInit }) => new Headers(call.init?.headers)
 
 beforeEach(() => {
   calls = []
@@ -89,6 +108,32 @@ describe('handlePro', () => {
     expect(calls).toHaveLength(1)
   })
 
+  test('a cached answer keeps the lifetime it was stored with, not the four hours the cache layer writes', async () => {
+    const cache = new EdgeCache()
+    reply = () => new Response(fixture('streamer-live.json'), { status: 200 })
+    const first = await get('/api/pro/streamers', cache)
+    expect(first.headers.get('cache-control')).toBe('public, max-age=60')
+    cache.age = 17
+    const second = await get('/api/pro/streamers', cache)
+    expect(second.headers.get('x-pro-cache')).toBe('hit')
+    // With `age: 17` a browser or URLSession keeps it 43 s more.
+    expect(second.headers.get('cache-control')).toBe('public, max-age=60')
+    expect(second.headers.get('age')).toBe('17')
+    expect(second.headers.has('x-pro-ttl')).toBe(false)
+  })
+
+  test('a copy cached before answers carried their lifetime is not kept by the app at all', async () => {
+    const cache = new EdgeCache()
+    cache.store.set(
+      cacheKey(new URL('https://chessc.test/api/pro/streamers')),
+      new Response('[]', { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' } }),
+    )
+    const res = await get('/api/pro/streamers', cache)
+    expect(res.headers.get('x-pro-cache')).toBe('hit')
+    expect(res.headers.get('cache-control')).toBe('public, max-age=0')
+    expect(calls).toHaveLength(0)
+  })
+
   test('serves the last good copy when Lichess rate-limits', async () => {
     const cache = new FakeCache()
     reply = () => new Response(fixture('streamer-live.json'), { status: 200 })
@@ -121,8 +166,178 @@ describe('handlePro', () => {
   })
 })
 
+const ITALIAN = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'
+
+// Lichess sees every Cloudflare worker as one address and gives anonymous requests from it few
+// round and event answers a minute (429 "Use an oauth token to get more requests per minute.").
+describe('the Lichess token', () => {
+  const ROUND = fixture('broadcast-round-wc13.json')
+
+  test('lichess.org is asked as the token account; the explorer never sees the token', async () => {
+    reply = () => new Response(ROUND, { status: 200 })
+    const res = await get('/api/pro/round/S4C6oJ1k', new FakeCache(), { token: 'lip_test' })
+    expect(calls[0].url).toBe('https://lichess.org/api/broadcast/-/-/S4C6oJ1k')
+    expect(sent(calls[0]).get('authorization')).toBe('Bearer lip_test')
+    expect(res.headers.get('x-pro-lichess')).toBe('token')
+    reply = () => new Response(fixture('masters-italian.json'), { status: 200 })
+    const masters = await get(`/api/pro/masters?fen=${encodeURIComponent(ITALIAN)}`, new FakeCache(), { token: 'lip_test' })
+    expect(calls[1].url.startsWith('https://explorer.lichess.org/')).toBe(true)
+    expect(sent(calls[1]).has('authorization')).toBe(false)
+    expect(masters.headers.get('x-pro-lichess')).toBe('anonymous')
+  })
+
+  // The token's scope reads its account's private studies, and a round's PGN address answers for
+  // any study id: sent there, the token would hand those studies to whoever has an id.
+  test('only round and event lookups carry the token', async () => {
+    const withToken = (path: string) => get(path, new FakeCache(), { token: 'lip_test' })
+    const tour = await withToken('/api/pro/tour/qfkdt8mn')
+    expect(sent(calls[0]).get('authorization')).toBe('Bearer lip_test')
+    expect(tour.headers.get('x-pro-lichess')).toBe('token')
+    const without = [
+      '/api/pro/round/S4C6oJ1k.pgn',
+      '/api/pro/tour/qfkdt8mn.pgn',
+      '/api/pro/top',
+      '/api/pro/search?q=carlsen',
+      '/api/pro/streamers',
+      '/api/pro/fide?q=carlsen',
+    ]
+    for (const path of without) {
+      calls = []
+      const res = await withToken(path)
+      expect(calls, path).toHaveLength(1)
+      expect(calls[0].url.startsWith('https://lichess.org/'), path).toBe(true)
+      expect(sent(calls[0]).has('authorization'), path).toBe(false)
+      expect(res.headers.get('x-pro-lichess'), path).toBe('anonymous')
+    }
+  })
+
+  test('without a token the request is anonymous', async () => {
+    reply = () => new Response(ROUND, { status: 200 })
+    const res = await get('/api/pro/round/S4C6oJ1k', new FakeCache())
+    expect(sent(calls[0]).has('authorization')).toBe(false)
+    expect(res.headers.get('x-pro-lichess')).toBe('anonymous')
+    await get('/api/pro/round/S4C6oJ1k', new FakeCache(), { token: '  ' })
+    expect(sent(calls[1]).has('authorization')).toBe(false)
+  })
+
+  test('a token Lichess no longer knows (401) is left out and the request made again', async () => {
+    reply = (_url, init) =>
+      new Headers(init?.headers).has('authorization')
+        ? new Response('{"error":"No such token"}', { status: 401 })
+        : new Response(ROUND, { status: 200 })
+    const res = await get('/api/pro/round/S4C6oJ1k', new FakeCache(), { token: 'lip_gone' })
+    expect(res.status).toBe(200)
+    expect((await res.json()).games[0].players[0].fed).toBe('UZB')
+    expect(calls).toHaveLength(2)
+    expect(sent(calls[0]).get('authorization')).toBe('Bearer lip_gone')
+    expect(sent(calls[1]).has('authorization')).toBe(false)
+    expect(res.headers.get('x-pro-lichess')).toBe('token-refused')
+  })
+
+  // Round and event requests made with a token need its study:read scope, or Lichess answers 403.
+  test('a token without the scope Lichess wants (403) is left out and the request made again', async () => {
+    reply = (_url, init) =>
+      new Headers(init?.headers).has('authorization')
+        ? new Response('{"error":"Missing scope: study:read"}', { status: 403 })
+        : new Response(ROUND, { status: 200 })
+    const res = await get('/api/pro/round/S4C6oJ1k', new FakeCache(), { token: 'lip_noscope' })
+    expect(res.status).toBe(200)
+    expect((await res.json()).games[0].players[0].fed).toBe('UZB')
+    expect(calls).toHaveLength(2)
+    expect(sent(calls[0]).get('authorization')).toBe('Bearer lip_noscope')
+    expect(sent(calls[1]).has('authorization')).toBe(false)
+    expect(res.headers.get('x-pro-lichess')).toBe('token-refused')
+  })
+})
+
+describe('a dead token shows from outside', () => {
+  test('refused with the token, then refused without: the error still says the token was turned down', async () => {
+    reply = (_url, init) =>
+      new Headers(init?.headers).has('authorization')
+        ? new Response('{"error":"No such token"}', { status: 401 })
+        : new Response('{"error":"Use an oauth token to get more requests per minute."}', { status: 429 })
+    const cache = new FakeCache()
+    const res = await get('/api/pro/tour/qfkdt8mn', cache, { token: 'lip_gone', now: () => 1_700_000_000_000 })
+    expect(res.status).toBe(503)
+    expect(res.headers.get('x-pro-lichess')).toBe('token-refused')
+    // Inside the quiet minute Lichess isn't asked, so there is nothing to say about the token.
+    const waiting = await get('/api/pro/tour/AAAAbbbb', cache, { token: 'lip_gone', now: () => 1_700_000_005_000 })
+    expect(waiting.status).toBe(503)
+    expect(waiting.headers.has('x-pro-lichess')).toBe(false)
+    expect(calls).toHaveLength(2)
+  })
+
+  test('the last good copy served after a refusal says how Lichess was asked', async () => {
+    const cache = new FakeCache()
+    reply = () => new Response(fixture('broadcast-round-wc13.json'), { status: 200 })
+    await get('/api/pro/round/S4C6oJ1k', cache, { token: 'lip_test' })
+    cache.store.delete(cacheKey(new URL('https://chessc.test/api/pro/round/S4C6oJ1k')))
+    reply = () => new Response('', { status: 429 })
+    const res = await get('/api/pro/round/S4C6oJ1k', cache, { token: 'lip_test' })
+    expect(res.headers.get('x-pro-cache')).toBe('stale')
+    expect(res.headers.get('x-pro-lichess')).toBe('token')
+  })
+})
+
+describe('the quiet minute after a refusal', () => {
+  const ROUND = fixture('broadcast-round-wc13.json')
+  const REFUSAL = '{"error":"Use an oauth token to get more requests per minute."}'
+
+  test('a refused kind of request is not sent again for a minute; other kinds are', async () => {
+    const cache = new FakeCache()
+    let clock = 1_700_000_000_000
+    const now = () => clock
+    reply = () => new Response(REFUSAL, { status: 429 })
+    expect((await get('/api/pro/round/S4C6oJ1k', cache, { now })).status).toBe(503)
+    expect(calls).toHaveLength(1)
+
+    clock += 30_000
+    const waiting = await get('/api/pro/round/AAAAbbbb', cache, { now })
+    expect(waiting.status).toBe(503)
+    expect(waiting.headers.get('retry-after')).toBe('30')
+    expect(calls).toHaveLength(1)
+
+    reply = () => new Response(fixture('streamer-live.json'), { status: 200 })
+    expect((await get('/api/pro/streamers', cache, { now })).status).toBe(200)
+    expect(calls).toHaveLength(2)
+
+    clock += 30_000
+    reply = () => new Response(ROUND, { status: 200 })
+    const again = await get('/api/pro/round/AAAAbbbb', cache, { now })
+    expect(again.status).toBe(200)
+    expect(again.headers.get('x-pro-cache')).toBe('miss')
+    expect(calls).toHaveLength(3)
+  })
+
+  test('the last good copy still answers during the minute, without asking Lichess', async () => {
+    const cache = new FakeCache()
+    let clock = 1_700_000_000_000
+    const now = () => clock
+    reply = () => new Response(ROUND, { status: 200 })
+    await get('/api/pro/round/S4C6oJ1k', cache, { now })
+    // The fresh copy expired; only the stale one is left.
+    cache.store.delete(cacheKey(new URL('https://chessc.test/api/pro/round/S4C6oJ1k')))
+    reply = () => new Response(REFUSAL, { status: 429 })
+    expect((await get('/api/pro/round/AAAAbbbb', cache, { now })).status).toBe(503)
+    const asked = calls.length
+
+    clock += 10_000
+    const res = await get('/api/pro/round/S4C6oJ1k', cache, { now })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('x-pro-cache')).toBe('stale')
+    expect((await res.json()).games[0].players[0].fed).toBe('UZB')
+    expect(calls).toHaveLength(asked)
+  })
+
+  test('the refusal itself tells the app when to try again', async () => {
+    reply = () => new Response(REFUSAL, { status: 429 })
+    const res = await get('/api/pro/top', new FakeCache(), { now: () => 1_700_000_000_000 })
+    expect(res.status).toBe(503)
+    expect(res.headers.get('retry-after')).toBe('60')
+  })
+})
+
 describe('masters explorer', () => {
-  const ITALIAN = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3'
   const route = (path: string) => proRoute(new URL(`https://chessc.test${path}`))
 
   test('a position of the opening goes to explorer.lichess.org, kept a week', () => {

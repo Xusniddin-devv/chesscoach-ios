@@ -10,6 +10,10 @@
 // deploy run `npx wrangler d1 migrations apply chessc --remote` once), the Monday cron below, and
 // the secret RESEND_API_KEY (`npx wrangler secret put RESEND_API_KEY`, a Resend API key for the
 // verified domain kalandarov.uz). Without the key the cron logs and sends nothing.
+// Pro games (worker/pro.js): the secret LICHESS_TOKEN (`npx wrangler secret put LICHESS_TOKEN`), a
+// Lichess personal API token with one scope, study:read (https://lichess.org/account/oauth/token;
+// with no scope Lichess answers round and event requests 403). It is sent with those two requests
+// only. Without the secret Lichess refuses most of them from a worker and Pro games show errors.
 {
   "name": "chessc",
   "main": "worker/index.js",

@@ -19,7 +19,7 @@ export default {
     const { pathname } = new URL(request.url)
     if (pathname.startsWith('/api/')) {
       if (pathname === '/api/session') return handleSession(request, env, { waitUntil: (p) => ctx.waitUntil(p) })
-      if (pathname.startsWith('/api/pro/')) return handlePro(request, ctx)
+      if (pathname.startsWith('/api/pro/')) return handlePro(request, ctx, { token: env.LICHESS_TOKEN })
       if (pathname === '/api/email' || pathname.startsWith('/api/email/')) return handleEmail(request, env)
       if (pathname === '/api/profile') return handleProfile(request, env)
       return new Response(JSON.stringify({ error: 'not_found' }), {
