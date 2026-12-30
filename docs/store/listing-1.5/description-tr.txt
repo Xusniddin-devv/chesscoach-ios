@@ -1,0 +1,37 @@
+Chess Coach, zaten oynadığın oyunları inceler ve hatalarını günlük bir plana dönüştürür.
+
+OYUNLARINI AKTAR
+chess.com veya Lichess kullanıcı adını gir. Son oyunların saniyeler içinde analiz edilir ve koç, sana en pahalıya mal olan anları gösterir.
+
+AÇIKLAYAN BİR KOÇ
+600 ile 2300 arası reytinge sahip botlarla oyna. Antrenman modunda koç bir hatadan sonra seni durdurur, neyi kaçırdığını söyler ve hamleni geri alıp yeniden denemene izin verir. İstersen Sessiz modda oyna ve oyunu sonradan incele.
+
+HATALARIN BULMACAYA DÖNÜŞÜR
+Yaptığın her vahim hata, kendi oyunlarından bir bulmacaya dönüşür. Böylece tam da sürekli yanlış yaptığın şeyi çalışırsın.
+
+TAM OYUN ANALİZİ
+Her hamle, muhteşemden vahim hataya kadar bir not alır; en iyi hamle ve arkasındaki devam yolu da gösterilir. Kendi fikirlerini tahtada dene.
+
+HER GÜN İÇİN BİR PLAN
+Seviyene göre seçilmiş bulmacalar, dersler ve bir oyun; seni devam ettiren bir seriyle birlikte.
+
+SIFIRDAN DERSLER
+Matlar, açılışlar ve oyun sonları, adım adım.
+
+TELEFONUNDA STOCKFISH 18
+Dünyanın en güçlü satranç motoru iPhone’unda çalışır. Analiz çevrimdışı da çalışır.
+
+GİZLİLİK ÖNCE GELİR
+Reklam yok, takip yok. Oyunların cihazında kalır, asla sunucularımıza gitmez.
+
+AÇIK KAYNAK
+Chess Coach, GPLv3 lisanslı özgür bir yazılımdır. Kaynak kodu GitHub’da.
+
+DİL
+Uygulamanın kendisi şimdilik İngilizce.
+
+COACH PRO
+Coach Pro ile her şeye sahip ol; yıllık veya aylık faturalandırılır. Ödeme Apple Hesabından tahsil edilir. Abonelikler, mevcut dönemin bitiminden en az 24 saat önce iptal edilmediği sürece otomatik olarak yenilenir. Bunları Apple Hesabı ayarlarından yönetebilir veya iptal edebilirsin.
+
+Kullanım Koşulları: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Gizlilik Politikası: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

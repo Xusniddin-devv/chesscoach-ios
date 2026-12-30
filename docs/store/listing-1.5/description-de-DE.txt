@@ -1,0 +1,37 @@
+Chess Coach analysiert die Partien, die du ohnehin spielst, und macht aus deinen Fehlern einen Plan für jeden Tag.
+
+IMPORTIERE DEINE PARTIEN
+Gib deinen Benutzernamen von chess.com oder Lichess ein. Deine letzten Partien werden in Sekunden analysiert, und der Coach zeigt dir die Momente, die dich am meisten gekostet haben.
+
+EIN COACH, DER ERKLÄRT
+Spiele gegen Bots mit Wertungszahlen von 600 bis 2300. Im Trainingsmodus hält dich der Coach nach einem Fehler an, sagt dir, was du übersehen hast, und lässt dich den Zug zurücknehmen und es noch einmal versuchen. Oder du spielst im stillen Modus und siehst dir die Partie danach an.
+
+DEINE FEHLER WERDEN ZU PUZZLES
+Jeder grobe Fehler wird zu einem Puzzle aus deinen eigenen Partien. So übst du genau das, was du immer wieder falsch machst.
+
+VOLLSTÄNDIGE PARTIEANALYSE
+Jeder Zug bekommt eine Bewertung, von brillant bis grober Fehler, mit dem besten Zug und der Variante dahinter. Probiere deine eigenen Ideen auf dem Brett aus.
+
+EIN PLAN FÜR JEDEN TAG
+Puzzles, Lektionen und eine Partie, passend zu deinem Niveau, und eine Serie, die dich am Ball hält.
+
+LEKTIONEN VON NULL AN
+Matt, Eröffnungen und Endspiele, Schritt für Schritt.
+
+STOCKFISH 18 AUF DEINEM IPHONE
+Die stärkste Schach-Engine der Welt läuft auf deinem iPhone. Die Analyse funktioniert offline.
+
+PRIVAT VON ANFANG AN
+Keine Werbung, kein Tracking. Deine Partien bleiben auf deinem Gerät und landen nie auf unseren Servern.
+
+OPEN SOURCE
+Chess Coach ist freie Software unter der GPLv3. Der Quellcode liegt auf GitHub.
+
+SPRACHE
+Die App selbst ist derzeit auf Englisch.
+
+COACH PRO
+Mit Coach Pro bekommst du alles, mit jährlicher oder monatlicher Abrechnung. Die Zahlung wird deinem Apple Account belastet. Abos verlängern sich automatisch, wenn sie nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums gekündigt werden. Du kannst sie in den Einstellungen deines Apple Accounts verwalten oder kündigen.
+
+Nutzungsbedingungen: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Datenschutzerklärung: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

@@ -1,0 +1,37 @@
+O Chess Coach estuda as partidas que você já joga e transforma seus erros em um plano diário.
+
+IMPORTE SUAS PARTIDAS
+Digite seu nome de usuário do chess.com ou do Lichess. Suas partidas recentes são analisadas em segundos, e o treinador mostra os momentos que mais custaram caro.
+
+UM TREINADOR QUE EXPLICA
+Jogue contra bots com rating de 600 a 2300. No modo Treino, o treinador para você depois de um erro, diz o que você deixou passar e deixa voltar o lance para tentar de novo. Ou jogue no modo Silencioso e revise a partida depois.
+
+SEUS ERROS VIRAM PUZZLES
+Cada erro grave vira um puzzle tirado das suas próprias partidas, para você treinar exatamente o que continua errando.
+
+ANÁLISE COMPLETA DA PARTIDA
+Cada lance recebe uma nota, de brilhante a erro grave, com o melhor lance e a variante por trás dele. Teste suas próprias ideias no tabuleiro.
+
+UM PLANO PARA CADA DIA
+Puzzles, lições e uma partida, escolhidos para o seu nível, com uma sequência para manter o ritmo.
+
+LIÇÕES DO ZERO
+Xeque-mate, aberturas e finais, passo a passo.
+
+STOCKFISH 18, NO SEU IPHONE
+O motor de xadrez mais forte do mundo roda no seu iPhone. A análise funciona offline.
+
+PRIVACIDADE EM PRIMEIRO LUGAR
+Sem anúncios e sem rastreamento. Suas partidas ficam no seu aparelho, nunca nos nossos servidores.
+
+CÓDIGO ABERTO
+O Chess Coach é software livre sob a GPLv3. O código-fonte está no GitHub.
+
+IDIOMA
+O app em si está em inglês por enquanto.
+
+COACH PRO
+Tenha tudo com o Coach Pro, com cobrança anual ou mensal. O pagamento é cobrado na sua Conta Apple. As assinaturas são renovadas automaticamente, a menos que sejam canceladas pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele nos ajustes da sua Conta Apple.
+
+Termos de Uso: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Política de Privacidade: https://xusniddin-devv.github.io/chesscoach-ios/privacy/
