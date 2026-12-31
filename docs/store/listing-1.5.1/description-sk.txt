@@ -1,0 +1,18 @@
+Chess Coach študuje partie, ktoré už hráte, a mení vaše chyby na plán na každý deň.
+
+• Importujte svoje partie z chess.com alebo Lichess len pomocou používateľského mena.
+• Stockfish 18 ohodnotí každý ťah a ukáže ten najlepší.
+• Z vašich vlastných hrubých chýb sa stávajú úlohy.
+• Hrajte proti botom s ratingom od 600 do 2300, zatiaľ čo tréner vysvetľuje vaše chyby.
+• Lekcie od nuly: maty, otvorenia a koncovky.
+• Analýza funguje offline. Žiadne reklamy, žiadne sledovanie.
+• Otvorený softvér pod licenciou GPLv3.
+
+JAZYK
+Samotná aplikácia je zatiaľ v angličtine.
+
+COACH PRO
+Získajte všetko s Coach Pro: ročné alebo mesačné predplatné, alebo jednorazový nákup, ktorý vám zostane navždy. Platba sa strhne z vášho účtu Apple. Predplatné sa automaticky obnovuje, ak ho nezrušíte aspoň 24 hodín pred koncom aktuálneho obdobia. Spravovať alebo zrušiť ho môžete v nastaveniach účtu Apple.
+
+Podmienky používania: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Zásady ochrany osobných údajov: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

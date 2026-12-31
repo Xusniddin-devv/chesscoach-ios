@@ -1,0 +1,18 @@
+Chess Coach phân tích những ván cờ bạn đã chơi và biến sai lầm của bạn thành kế hoạch luyện tập mỗi ngày.
+
+• Nhập ván cờ từ chess.com hoặc Lichess chỉ bằng tên người dùng.
+• Stockfish 18 chấm điểm từng nước đi và chỉ ra nước đi tốt nhất.
+• Những nước sai nghiêm trọng của chính bạn trở thành câu đố.
+• Đấu với bot có Elo từ 600 đến 2300, huấn luyện viên giải thích lỗi của bạn.
+• Bài học từ con số 0: chiếu hết, khai cuộc, tàn cuộc.
+• Phân tích hoạt động ngoại tuyến. Không quảng cáo, không theo dõi.
+• Mã nguồn mở theo giấy phép GPLv3.
+
+NGÔN NGỮ
+Hiện tại ứng dụng dùng tiếng Anh.
+
+COACH PRO
+Mở khóa mọi thứ với Coach Pro: gói đăng ký theo năm hoặc theo tháng, hoặc mua một lần và dùng mãi mãi. Khoản thanh toán được tính vào Tài khoản Apple của bạn. Gói đăng ký tự động gia hạn trừ khi bạn hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc. Quản lý hoặc hủy trong phần cài đặt Tài khoản Apple.
+
+Điều khoản sử dụng: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Chính sách quyền riêng tư: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

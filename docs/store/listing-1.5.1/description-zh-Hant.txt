@@ -1,0 +1,18 @@
+Chess Coach 會研究你已經下過的對局，並把你的失誤變成每天的訓練計畫。
+
+• 只要輸入使用者名稱，就能從 chess.com 或 Lichess 匯入對局。
+• Stockfish 18 為每一步評分，並指出最佳著法。
+• 你自己的嚴重失誤會變成謎題。
+• 與等級分 600 到 2300 的機器人對戰，教練會說明你的錯誤。
+• 從零開始的課程：將死、開局與殘局。
+• 分析可離線使用。沒有廣告，不追蹤。
+• 以 GPLv3 授權的開放原始碼軟體。
+
+語言
+App 本身目前為英文介面。
+
+COACH PRO
+透過 Coach Pro 解鎖全部功能：年訂閱或月訂閱，或是一次購買、永久擁有。款項將向你的 Apple 帳號收取。除非在目前週期結束前至少 24 小時取消，否則訂閱會自動續訂。你可以在 Apple 帳號設定中管理或取消訂閱。
+
+使用條款：https://xusniddin-devv.github.io/chesscoach-ios/terms/
+隱私權政策：https://xusniddin-devv.github.io/chesscoach-ios/privacy/

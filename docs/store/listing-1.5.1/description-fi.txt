@@ -1,0 +1,18 @@
+Chess Coach tutkii pelejä, joita jo pelaat, ja muuttaa virheesi päivittäiseksi suunnitelmaksi.
+
+• Tuo pelisi chess.comista tai Lichessistä pelkällä käyttäjänimellä.
+• Stockfish 18 arvioi jokaisen siirron ja näyttää parhaan.
+• Omista karkeista virheistäsi tulee tehtäviä.
+• Pelaa botteja vastaan, joiden vahvuusluku on 600–2300, ja valmentaja selittää virheesi.
+• Oppitunnit nollasta: matit, avaukset ja loppupelit.
+• Analyysi toimii offline-tilassa. Ei mainoksia, ei seurantaa.
+• Avointa lähdekoodia GPLv3-lisenssillä.
+
+KIELI
+Itse sovellus on toistaiseksi englanniksi.
+
+COACH PRO
+Saat kaiken Coach Prolla: vuosi- tai kuukausitilaus tai kertaosto, joka on sinun pysyvästi. Maksu veloitetaan Apple-tililtäsi. Tilaukset uusiutuvat automaattisesti, ellei niitä peruta vähintään 24 tuntia ennen kuluvan jakson päättymistä. Hallitse tai peru ne Apple-tilisi asetuksissa.
+
+Käyttöehdot: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Tietosuojakäytäntö: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

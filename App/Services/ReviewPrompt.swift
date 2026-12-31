@@ -6,15 +6,18 @@ import SwiftUI
 /// the plan is in docs/store/listing-1.5/ASO.md).
 ///
 /// Only after a good moment: a win against a bot, the day's plan finished, or three puzzles
-/// solved in one session. It asks once the user has had three good moments spread over at least
-/// two days, at most once per app version and 120 days apart. The daily plan counts once a day.
+/// solved in one session. It asks at the second good moment, the same day if it comes to that,
+/// at most once per app version and 120 days apart. The daily plan counts once a day.
 /// Apple adds its own cap (three prompts a year) and may show nothing at all, so a `true` here is
 /// a request, not a promise.
+///
+/// 1.5 waited for three moments over two days. Under the hard paywall only buyers and people
+/// from before 1.2 get this far, and most play on day one only, so 1.5.1 asks sooner (owner,
+/// 2026-12-31: every store still showed 0 or 1 ratings).
 struct ReviewPrompt {
     enum Moment: String { case wonGame, planDone, puzzleRun }
 
-    static let neededMoments = 3
-    static let minSpan: TimeInterval = 2 * 24 * 3600
+    static let neededMoments = 2
     static let minGap: TimeInterval = 120 * 24 * 3600
     /// Puzzles solved in one session that count as a good moment.
     static let puzzleRun = 3
@@ -29,7 +32,6 @@ struct ReviewPrompt {
 
     private enum Key {
         static let count = "reviewPrompt.moments"
-        static let first = "reviewPrompt.firstMoment"
         static let lastAsk = "reviewPrompt.lastAsk"
         static let lastVersion = "reviewPrompt.lastVersion"
         static let planDay = "reviewPrompt.planDay"
@@ -43,13 +45,10 @@ struct ReviewPrompt {
             if defaults.object(forKey: Key.planDay) as? Int == day { return false }
             defaults.set(day, forKey: Key.planDay)
         }
-        let first = defaults.object(forKey: Key.first) as? Date ?? t
-        if defaults.object(forKey: Key.first) == nil { defaults.set(t, forKey: Key.first) }
         let count = defaults.integer(forKey: Key.count) + 1
         defaults.set(count, forKey: Key.count)
 
-        guard count >= Self.neededMoments, t.timeIntervalSince(first) >= Self.minSpan,
-              defaults.string(forKey: Key.lastVersion) != version else { return false }
+        guard count >= Self.neededMoments, defaults.string(forKey: Key.lastVersion) != version else { return false }
         if let last = defaults.object(forKey: Key.lastAsk) as? Date, t.timeIntervalSince(last) < Self.minGap { return false }
         defaults.set(t, forKey: Key.lastAsk)
         defaults.set(version, forKey: Key.lastVersion)

@@ -1,0 +1,18 @@
+A Chess Coach azokat a játszmákat elemzi, amelyeket már lejátszottál, és a hibáidból napi tervet készít.
+
+• Importáld a játszmáidat a chess.com-ról vagy a Lichessről, csak a felhasználóneved kell hozzá.
+• A Stockfish 18 minden lépést értékel, és megmutatja a legjobbat.
+• A saját durva hibáidból feladványok lesznek.
+• Játssz 600 és 2300 közötti értékszámú botok ellen, miközben az edző elmagyarázza a hibáidat.
+• Leckék a nulláról: mattok, megnyitások és végjátékok.
+• Az elemzés offline is működik. Nincs reklám, nincs követés.
+• Nyílt forráskódú, GPLv3 licenc alatt.
+
+NYELV
+Maga az alkalmazás egyelőre angol nyelvű.
+
+COACH PRO
+A Coach Pro mindent megad: éves vagy havi előfizetés, vagy egyszeri vásárlás, amely örökre a tiéd. A fizetés az Apple-fiókodat terheli. Az előfizetések automatikusan megújulnak, hacsak nem mondod le őket legalább 24 órával az aktuális időszak vége előtt. Az Apple-fiókod beállításaiban kezelheted vagy mondhatod le őket.
+
+Felhasználási feltételek: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Adatvédelmi irányelvek: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

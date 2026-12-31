@@ -1,0 +1,18 @@
+Chess Coach studiază partidele pe care le joci deja și îți transformă greșelile într-un plan zilnic.
+
+• Importă-ți partidele de pe chess.com sau Lichess doar cu numele de utilizator.
+• Stockfish 18 notează fiecare mutare și arată cea mai bună mutare.
+• Propriile tale gafe devin probleme de rezolvat.
+• Joacă împotriva boților cu rating de la 600 la 2300, în timp ce antrenorul îți explică greșelile.
+• Lecții de la zero: maturi, deschideri și finaluri.
+• Analiza funcționează offline. Fără reclame, fără urmărire.
+• Software cu sursă deschisă, sub licența GPLv3.
+
+LIMBĂ
+Aplicația în sine este deocamdată în limba engleză.
+
+COACH PRO
+Obține totul cu Coach Pro: un abonament anual sau lunar, ori o achiziție unică ce rămâne a ta pentru totdeauna. Plata se debitează din contul tău Apple. Abonamentele se reînnoiesc automat, dacă nu sunt anulate cu cel puțin 24 de ore înainte de sfârșitul perioadei curente. Le poți gestiona sau anula din setările contului Apple.
+
+Termeni de utilizare: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Politica de confidențialitate: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

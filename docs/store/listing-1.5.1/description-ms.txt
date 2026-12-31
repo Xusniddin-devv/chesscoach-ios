@@ -1,0 +1,18 @@
+Chess Coach mengkaji permainan yang sudah anda mainkan dan menukar kesilapan anda menjadi pelan latihan harian.
+
+• Import permainan anda dari chess.com atau Lichess dengan nama pengguna sahaja.
+• Stockfish 18 menilai setiap langkah dan menunjukkan langkah terbaik.
+• Kesilapan besar daripada permainan anda sendiri menjadi puzzle.
+• Lawan bot dengan rating 600 hingga 2300 sambil jurulatih menerangkan kesilapan anda.
+• Pelajaran dari kosong: syah mat, pembukaan dan permainan akhir.
+• Analisis berfungsi di luar talian. Tiada iklan, tiada penjejakan.
+• Sumber terbuka di bawah GPLv3.
+
+BAHASA
+Aplikasi ini buat masa ini dalam bahasa Inggeris.
+
+COACH PRO
+Dapatkan semuanya dengan Coach Pro: langganan tahunan atau bulanan, atau pembelian sekali sahaja yang menjadi milik anda selama-lamanya. Bayaran dikenakan pada Akaun Apple anda. Langganan diperbaharui secara automatik melainkan dibatalkan sekurang-kurangnya 24 jam sebelum tempoh semasa tamat. Urus atau batalkan dalam tetapan Akaun Apple anda.
+
+Terma Penggunaan: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Dasar Privasi: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

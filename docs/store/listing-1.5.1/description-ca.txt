@@ -1,0 +1,18 @@
+Chess Coach estudia les partides que ja jugues i converteix els teus errors en un pla diari.
+
+• Importa les teves partides de chess.com o Lichess només amb el nom d'usuari.
+• Stockfish 18 puntua cada jugada i mostra la millor.
+• Els teus propis errors greus es converteixen en reptes.
+• Juga contra bots amb puntuació de 600 a 2300 mentre l'entrenador t'explica els errors.
+• Lliçons des de zero: escac i mat, obertures i finals.
+• L'anàlisi funciona sense connexió. Sense anuncis, sense seguiment.
+• Programari de codi obert sota la llicència GPLv3.
+
+IDIOMA
+L'app està disponible en castellà i en anglès.
+
+COACH PRO
+Aconsegueix-ho tot amb Coach Pro: una subscripció anual o mensual, o una compra única que és teva per sempre. El pagament es carrega al teu compte d'Apple. Les subscripcions es renoven automàticament tret que es cancel·lin almenys 24 hores abans del final del període actual. Pots gestionar-les o cancel·lar-les a la configuració del teu compte d'Apple.
+
+Condicions d'ús: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Política de privadesa: https://xusniddin-devv.github.io/chesscoach-ios/privacy/

@@ -1,0 +1,18 @@
+Chess Coach studerer partiene du allerede spiller, og gjør feilene dine om til en plan for hver dag.
+
+• Importer partiene dine fra chess.com eller Lichess med bare brukernavnet ditt.
+• Stockfish 18 vurderer hvert trekk og viser det beste.
+• Dine egne bukker blir til oppgaver.
+• Spill mot boter med rating fra 600 til 2300 mens treneren forklarer feilene dine.
+• Leksjoner fra null: matt, åpninger og sluttspill.
+• Analysen fungerer offline. Ingen reklame, ingen sporing.
+• Åpen kildekode under GPLv3.
+
+SPRÅK
+Selve appen er foreløpig på engelsk.
+
+COACH PRO
+Få alt med Coach Pro: et års- eller månedsabonnement, eller et engangskjøp som er ditt for alltid. Betalingen belastes Apple-kontoen din. Abonnementer fornyes automatisk med mindre de sies opp minst 24 timer før slutten av inneværende periode. Administrer eller si dem opp i innstillingene for Apple-kontoen din.
+
+Vilkår for bruk: https://xusniddin-devv.github.io/chesscoach-ios/terms/
+Personvernerklæring: https://xusniddin-devv.github.io/chesscoach-ios/privacy/
